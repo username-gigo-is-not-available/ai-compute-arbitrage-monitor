@@ -1,14 +1,13 @@
 import json
 import os
 
-from pydantic import Field
+from pydantic import BaseModel, Field
 
 from common.enums import OfferType
 from config.apis.api_key import required_api_key
-from config.base import SettingsBlock
 
 
-class VastAIConfig(SettingsBlock):
+class VastAIConfig(BaseModel):
     enabled: bool
     base_url: str
     limit: int

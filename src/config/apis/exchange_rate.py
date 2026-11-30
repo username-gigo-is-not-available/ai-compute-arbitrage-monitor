@@ -1,12 +1,11 @@
 import os
 
-from pydantic import Field
+from pydantic import BaseModel, Field
 
 from config.apis.api_key import required_api_key
-from config.base import SettingsBlock
 
 
-class ExchangeRateConfig(SettingsBlock):
+class ExchangeRateConfig(BaseModel):
     enabled: bool
     base_url: str
     from_currency: str
