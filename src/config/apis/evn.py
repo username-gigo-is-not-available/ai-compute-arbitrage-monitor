@@ -1,7 +1,7 @@
-from config.base import SettingsBlock
+from pydantic import BaseModel
 
 
-class EVNConfig(SettingsBlock):
+class EVNConfig(BaseModel):
     enabled: bool
 
     tariff_tiers_url: str

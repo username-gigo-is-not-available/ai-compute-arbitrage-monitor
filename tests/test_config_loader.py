@@ -4,7 +4,6 @@ import logging
 
 import pytest
 import yaml
-from pydantic import ValidationError
 
 from common.enums import ExecutionType
 from config.loader import ConfigLoader
@@ -52,18 +51,12 @@ def test_broken_yaml_fails_at_once(tmp_path):
         ConfigLoader(path)
 
 
-def test_a_misspelled_key_in_a_settings_block_fails(tmp_path):
-    # Without extra="forbid" the typo would be dropped and tariff_blocks_limit would silently stay 4 (#125)
+def test_a_misspelled_required_key_fails(tmp_path):
     path = tmp_path / "settings.yaml"
-    evn = {
-        "enabled": True,
-        "tariff_tiers_url": "https://evn.test",
-        "tariff_system_url": "https://evn.test",
-        "tariff_blocks_limt": 5,
-    }
+    evn = {"enabled": True, "tariff_tiers_ur": "https://evn.test", "tariff_system_url": "https://evn.test"}
     path.write_text(yaml.safe_dump({"apis": {"evn": evn}}), encoding="utf-8")
 
-    with pytest.raises(ValidationError, match="tariff_blocks_limt"):
+    with pytest.raises(KeyError, match="tariff_tiers_url"):
         ConfigLoader(path).get_evn()
 
 

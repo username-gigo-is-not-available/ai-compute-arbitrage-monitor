@@ -34,13 +34,32 @@ class ConfigLoader:
             raise ValueError(f"Unknown execution_type '{execution_type}' in settings; use one of: {allowed}") from None
 
     def get_evn(self) -> EVNConfig:
-        return EVNConfig(**self._raw["apis"]["evn"])
+        evn_config: dict[str, Any] = self._raw["apis"]["evn"]
+        return EVNConfig(
+            enabled=evn_config["enabled"],
+            tariff_tiers_url=evn_config["tariff_tiers_url"],
+            tariff_system_url=evn_config["tariff_system_url"],
+        )
 
     def get_vast_ai(self) -> VastAIConfig:
-        return VastAIConfig(**self._raw["apis"]["vast_ai"])
+        vast_ai_config: dict[str, Any] = self._raw["apis"]["vast_ai"]
+        return VastAIConfig(
+            enabled=vast_ai_config["enabled"],
+            base_url=vast_ai_config["base_url"],
+            limit=vast_ai_config["limit"],
+            split_at=vast_ai_config["split_at"],
+            census_parts=vast_ai_config["census_parts"],
+            request_interval_seconds=vast_ai_config["request_interval_seconds"],
+        )
 
     def get_exchange_rate(self) -> ExchangeRateConfig:
-        return ExchangeRateConfig(**self._raw["apis"]["exchange_rate"])
+        exchange_rate_config: dict[str, Any] = self._raw["apis"]["exchange_rate"]
+        return ExchangeRateConfig(
+            enabled=exchange_rate_config["enabled"],
+            base_url=exchange_rate_config["base_url"],
+            from_currency=exchange_rate_config["from_currency"],
+            to_currency=exchange_rate_config["to_currency"],
+        )
 
     def get_cluster(self) -> GCPClusterConfig:
         gcp_config: dict[str, Any] = self._raw["gcp"]
@@ -54,7 +73,12 @@ class ConfigLoader:
         )
 
     def get_http(self) -> HttpConfig:
-        return HttpConfig(**self._raw["http"])
+        http_config: dict[str, Any] = self._raw["http"]
+        return HttpConfig(
+            timeout_seconds=http_config["timeout_seconds"],
+            retry_count=http_config["retry_count"],
+            retry_delay_seconds=http_config["retry_delay_seconds"],
+        )
 
     def get_bucket(self) -> GCSBucketConfig:
         return GCSBucketConfig(bucket_name=os.environ["GCS_BUCKET_NAME"])
