@@ -6,6 +6,11 @@ class ExecutionType(StrEnum):
     GCP = auto()
 
 
+class CloudRunJobType(StrEnum):
+    DBT = auto()
+    PYTHON = auto()
+
+
 class DataStageType(StrEnum):
     BRONZE = auto()
     SILVER = auto()

@@ -63,7 +63,7 @@ def run_ingest(dataset: str, scheduled_at: str | None = None) -> None:
     spec.ingestor(
         dataset=declaration.dataset,
         config=config,
-        lakehouse_config=loader.get_lakehouse(),
+        lakehouse_config=loader.get_big_lake(),
         bronze_table=spec.bronze_table,
         http=HttpClient(loader.get_http()),
         snapshot=Snapshot.from_scheduled_at(scheduled_at),

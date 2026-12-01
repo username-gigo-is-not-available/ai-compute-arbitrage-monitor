@@ -18,8 +18,8 @@ from pyspark.sql import DataFrame
 
 from common.classes import Dataset, Snapshot
 from common.enums import DatasetName, DatasetType, DataStageType
+from config.big_lake import GCPBigLakeConfig
 from config.http import HttpConfig
-from config.lakehouse import GCPLakehouseConfig
 from ingest.base import Ingestor
 from ingest.http_client import HttpClient
 from ingest.write_strategy import AppendByDay, BronzeTable
@@ -104,7 +104,7 @@ def build_ingestor(
     return ingestor_class(
         dataset=Dataset(dataset_name=dataset_name, dataset_type=dataset_type),
         config=config,
-        lakehouse_config=GCPLakehouseConfig(catalog_id="test", project_id="test", warehouse="gs://test"),
+        lakehouse_config=GCPBigLakeConfig(catalog_id="test", project_id="test", warehouse="gs://test"),
         bronze_table=BronzeTable(
             Schema(NestedField(field_id=1, name="id", field_type=StringType(), required=False)),
             AppendByDay(column="ingested_at"),

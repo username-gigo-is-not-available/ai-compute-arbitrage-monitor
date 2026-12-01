@@ -15,7 +15,7 @@ def run_setup(dataset: str) -> None:
     loader = ConfigLoader()
     if not declaration.config(loader).enabled:
         return
-    lakehouse = loader.get_lakehouse()
+    lakehouse = loader.get_big_lake()
     catalog = lakehouse_catalog.open_catalog(lakehouse)
     bronze, silver = BRONZE_TABLES[name], SILVER_TABLES[name]
     sync_table(

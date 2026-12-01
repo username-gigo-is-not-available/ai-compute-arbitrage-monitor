@@ -15,7 +15,7 @@ DAGS = ROOT / "infra" / "airflow" / "dags"
 sys.path.insert(0, str(DAGS))
 
 from common.enums import DatasetName
-from config.execution import CloudRunConfig
+from config.cloud_run import GCPCloudRunConfig
 
 from core_dag_factory import DagFactory
 from pipeline_config import PipelineConfig
@@ -48,7 +48,7 @@ def test_local_setup_and_ingest_are_commands():
 
 
 def test_cloud_run_setup_and_ingest_pass_the_module_and_args_to_the_python_job():
-    dag = _dag(CloudRunPythonJobStrategy(CloudRunConfig(project_id="p", region_name="r", job_name="python-job")))
+    dag = _dag(CloudRunPythonJobStrategy(GCPCloudRunConfig(project_id="p", region_name="r", job_name="python-job")))
     for task_id, args in [
         ("setup", ["lakehouse.main", "compute_offers"]),
         ("ingest", ["ingest.main", "compute_offers", "{{ data_interval_end }}"]),

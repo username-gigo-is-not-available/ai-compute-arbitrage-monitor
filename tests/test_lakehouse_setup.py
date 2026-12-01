@@ -9,8 +9,8 @@ import pytest
 import yaml
 
 from common.enums import DatasetName, DataStageType
+from config.big_lake import GCPBigLakeConfig
 from config.datasets import DATASETS
-from config.lakehouse import GCPLakehouseConfig
 from ingest.tables import BRONZE_TABLES
 from lakehouse.setup import run_setup
 from refine.tables import SILVER_TABLES
@@ -28,7 +28,7 @@ def lakehouse(monkeypatch, catalog):
 
 
 def _columns(catalog, stage: DataStageType, name: DatasetName) -> list[str]:
-    table_id = GCPLakehouseConfig.stage_namespace(stage, DATASETS[name].dataset_type), name.value
+    table_id = GCPBigLakeConfig.namespace(stage, DATASETS[name].dataset_type), name.value
     return [f.name for f in catalog.load_table(table_id).schema().fields]
 
 
@@ -37,8 +37,8 @@ def test_setup_creates_both_tables_as_declared(lakehouse, name):
     run_setup(name.value)
 
     assert lakehouse.created_tables == [
-        (GCPLakehouseConfig.stage_namespace(DataStageType.BRONZE, DATASETS[name].dataset_type), name.value),
-        (GCPLakehouseConfig.stage_namespace(DataStageType.SILVER, DATASETS[name].dataset_type), name.value),
+        (GCPBigLakeConfig.namespace(DataStageType.BRONZE, DATASETS[name].dataset_type), name.value),
+        (GCPBigLakeConfig.namespace(DataStageType.SILVER, DATASETS[name].dataset_type), name.value),
     ]
     assert _columns(lakehouse, DataStageType.BRONZE, name) == [f.name for f in BRONZE_TABLES[name].schema.fields]
     assert _columns(lakehouse, DataStageType.SILVER, name) == [

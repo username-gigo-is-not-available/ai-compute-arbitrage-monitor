@@ -7,7 +7,7 @@ from pyspark.sql import DataFrame, SparkSession
 from common.classes import Dataset
 from common.enums import DataStageType
 from common.types import DatasetConfig
-from config.lakehouse import GCPLakehouseConfig
+from config.big_lake import GCPBigLakeConfig
 from refine.assets.casting import cast_to_schema
 from refine.assets.extraction import add_processed_at_column
 from refine.load_strategy import SilverTable
@@ -18,7 +18,7 @@ class Pipeline:
     session: SparkSession
     dataset: Dataset
     config: DatasetConfig
-    lakehouse_config: GCPLakehouseConfig
+    lakehouse_config: GCPBigLakeConfig
     silver_table: SilverTable
     transform_steps: list[Callable[[DataFrame], DataFrame]] = field(default_factory=list)
     logger: logging.Logger = field(init=False)

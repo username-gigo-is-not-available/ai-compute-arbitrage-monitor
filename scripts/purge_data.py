@@ -16,7 +16,7 @@ if str(_SRC) not in sys.path:
 from pyiceberg.catalog import Catalog
 
 from common.enums import DatasetType, DataStageType
-from config.lakehouse import GCPLakehouseConfig
+from config.big_lake import GCPBigLakeConfig
 from config.loader import ConfigLoader
 from lakehouse import catalog as lakehouse_catalog
 
@@ -76,12 +76,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def stage_namespaces(stage: DataStageType) -> list[str]:
-    return [GCPLakehouseConfig.stage_namespace(stage, dataset_type) for dataset_type in DatasetType]
+    return [GCPBigLakeConfig.namespace(stage, dataset_type) for dataset_type in DatasetType]
 
 
 def open_catalog() -> Catalog:
     # Module-level seam: tests replace it with a fake catalog.
-    return lakehouse_catalog.open_catalog(ConfigLoader().get_lakehouse())
+    return lakehouse_catalog.open_catalog(ConfigLoader().get_big_lake())
 
 
 def purge_iceberg_stage(catalog: Catalog, bucket: str, stage: DataStageType) -> None:

@@ -1,5 +1,5 @@
 from pydantic import BaseModel
 
 
-class GCSBucketConfig(BaseModel):
+class GCPCloudStorageConfig(BaseModel):
     bucket_name: str

@@ -6,13 +6,14 @@ from common.classes import Dataset
 from common.enums import DatasetType, DataStageType
 
 
-class GCPLakehouseConfig(BaseModel):
+class GCPBigLakeConfig(BaseModel):
     REST_ENDPOINT: ClassVar[str] = "https://biglake.googleapis.com/iceberg/v1/restcatalog"
 
     catalog_id: str
     project_id: str
     warehouse: str
 
+    @property
     def catalog_props(self) -> dict:
         return {
             "type": "rest",
@@ -22,14 +23,11 @@ class GCPLakehouseConfig(BaseModel):
         }
 
     @staticmethod
-    def stage_namespace(stage: DataStageType, dataset_type: DatasetType) -> str:
+    def namespace(stage: DataStageType, dataset_type: DatasetType) -> str:
         return f"{stage.value}_{dataset_type.value}"
 
-    def namespace(self, stage: DataStageType, dataset: Dataset) -> str:
-        return self.stage_namespace(stage, dataset.dataset_type)
-
     def table_id(self, stage: DataStageType, dataset: Dataset) -> tuple[str, str]:
-        return (self.namespace(stage, dataset), dataset.dataset_name.value)
+        return (self.namespace(stage, dataset.dataset_type), dataset.dataset_name.value)
 
     def spark_table(self, stage: DataStageType, dataset: Dataset) -> str:
         ns, tbl = self.table_id(stage, dataset)

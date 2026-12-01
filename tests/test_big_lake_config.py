@@ -1,4 +1,4 @@
-"""GCPLakehouseConfig names namespaces and tables."""
+"""GCPBigLakeConfig names namespaces and tables."""
 
 import os
 import subprocess
@@ -7,9 +7,9 @@ from pathlib import Path
 
 from common.classes import Dataset
 from common.enums import DatasetName, DatasetType, DataStageType
-from config.lakehouse import GCPLakehouseConfig
+from config.big_lake import GCPBigLakeConfig
 
-CONFIG = GCPLakehouseConfig(
+CONFIG = GCPBigLakeConfig(
     catalog_id="ai-compute-arbitrage-monitor-catalog",
     project_id="graphic-mission-505412-j7",
     warehouse="bl://projects/graphic-mission-505412-j7/catalogs/ai-compute-arbitrage-monitor-catalog",
@@ -20,12 +20,12 @@ TARIFF_TIERS = Dataset(dataset_name=DatasetName.ELECTRICITY_TARIFF_TIERS, datase
 
 class TestNamespace:
     def test_sources(self):
-        assert CONFIG.namespace(DataStageType.BRONZE, COMPUTE_OFFERS) == "bronze_sources"
-        assert CONFIG.namespace(DataStageType.SILVER, COMPUTE_OFFERS) == "silver_sources"
+        assert GCPBigLakeConfig.namespace(DataStageType.BRONZE, DatasetType.SOURCES) == "bronze_sources"
+        assert GCPBigLakeConfig.namespace(DataStageType.SILVER, DatasetType.SOURCES) == "silver_sources"
 
     def test_seeds(self):
-        assert CONFIG.namespace(DataStageType.BRONZE, TARIFF_TIERS) == "bronze_seeds"
-        assert CONFIG.namespace(DataStageType.SILVER, TARIFF_TIERS) == "silver_seeds"
+        assert GCPBigLakeConfig.namespace(DataStageType.BRONZE, DatasetType.SEEDS) == "bronze_seeds"
+        assert GCPBigLakeConfig.namespace(DataStageType.SILVER, DatasetType.SEEDS) == "silver_seeds"
 
 
 def test_table_id_is_namespace_and_name():
@@ -44,13 +44,6 @@ class TestSparkTable:
             CONFIG.spark_table(DataStageType.SILVER, TARIFF_TIERS)
             == "ai-compute-arbitrage-monitor-catalog.silver_seeds.electricity_tariff_tiers"
         )
-
-
-def test_stage_namespace_matches_namespace():
-    assert GCPLakehouseConfig.stage_namespace(DataStageType.BRONZE, DatasetType.SEEDS) == "bronze_seeds"
-    assert GCPLakehouseConfig.stage_namespace(DataStageType.BRONZE, DatasetType.SOURCES) == CONFIG.namespace(
-        DataStageType.BRONZE, COMPUTE_OFFERS
-    )
 
 
 def test_the_dag_side_of_config_does_not_import_pyiceberg():

@@ -6,8 +6,8 @@ from airflow.providers.google.cloud.operators.cloud_run import CloudRunExecuteJo
 from airflow.providers.standard.operators.bash import BashOperator
 from airflow.sdk import BaseOperator
 
-from common.enums import ExecutionType
-from config.execution import CloudRunConfig
+from common.enums import CloudRunJobType, ExecutionType
+from config.cloud_run import GCPCloudRunConfig
 from config.loader import ConfigLoader
 
 from transform_adapter import DbtAdapter
@@ -27,7 +27,9 @@ class TransformStrategy(ABC):
         execution_type = config.get_execution_type()
         dbt_adapter = DbtAdapter(config.get_dbt())
         if execution_type == ExecutionType.GCP:
-            return CloudRunTransformStrategy(cloud_run_config=config.get_cloud_run("dbt"), dbt_adapter=dbt_adapter)
+            return CloudRunTransformStrategy(
+                cloud_run_config=config.get_cloud_run(CloudRunJobType.DBT), dbt_adapter=dbt_adapter
+            )
         elif execution_type == ExecutionType.LOCAL:
             return LocalTransformStrategy(dbt_adapter=dbt_adapter)
         else:
@@ -46,7 +48,7 @@ class LocalTransformStrategy(TransformStrategy):
 
 
 class CloudRunTransformStrategy(TransformStrategy):
-    def __init__(self, cloud_run_config: CloudRunConfig, dbt_adapter: DbtAdapter) -> None:
+    def __init__(self, cloud_run_config: GCPCloudRunConfig, dbt_adapter: DbtAdapter) -> None:
         self.cloud_run_config = cloud_run_config
         self.dbt_adapter = dbt_adapter
 
