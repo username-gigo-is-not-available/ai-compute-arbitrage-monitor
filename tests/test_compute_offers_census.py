@@ -65,8 +65,7 @@ VAST_AI = VastAIConfig(
     enabled=True,
     base_url="https://console.vast.test/api/v0",
     limit=512,
-    split_at=500,
-    census_parts=32,
+    census_range_count=32,
     request_interval_seconds=0,
     api_key="test-key",
 )
@@ -99,8 +98,8 @@ def test_a_range_that_comes_back_full_fails_the_run():
     # 3,000 offers in 4 ranges is ~750 per range: over the limit, so a range would only be a sample
     ids = random.Random(1).sample(range(7_000_000, 54_000_000), 3_000)
     ingestor = _ingestor(FakeMarket(ids).get)
-    ingestor.config = ingestor.config.model_copy(update={"census_parts": 4})
-    with pytest.raises(RuntimeError, match="raise census_parts"):
+    ingestor.config = ingestor.config.model_copy(update={"census_range_count": 4})
+    with pytest.raises(RuntimeError, match="raise census_range_count"):
         ingestor.load()
 
 
@@ -110,7 +109,7 @@ def test_configured_census_costs_about_the_market_size():
     configured = ConfigLoader().get_vast_ai()
     ids = random.Random(3).sample(range(7_000_000, 54_000_000), 10_000)
     ingestor = _ingestor(FakeMarket(ids).get)
-    ingestor.config = ingestor.config.model_copy(update={"census_parts": configured.census_parts})
+    ingestor.config = ingestor.config.model_copy(update={"census_range_count": configured.census_range_count})
     offers = ingestor.load()
     assert len(offers) == 10_000
     assert ingestor.rows_used <= 11_500

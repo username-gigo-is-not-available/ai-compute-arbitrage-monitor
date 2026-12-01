@@ -33,8 +33,7 @@ VAST_AI = VastAIConfig(
     enabled=True,
     base_url="https://console.vast.test/api/v0",
     limit=512,
-    split_at=500,
-    census_parts=4,
+    census_range_count=4,
     request_interval_seconds=0,
     api_key="test-key",
 )

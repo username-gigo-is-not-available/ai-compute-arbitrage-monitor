@@ -27,22 +27,24 @@ class ComputeOffersIngestor(Ingestor[VastAIConfig, VastAIOffer]):
         # /bundles returns a random sample when more offers match than the limit (ADR-020). One request for the whole
         # market gives that sample; it is the map for splitting the market into ranges small enough to come back whole.
         data = self.request_range(start=0, end=None)
-        if len(data) < self.config.split_at:
+        if len(data) < self.config.limit:
             return data
         rows = []
         sample_ids = [row["ask_contract_id"] for row in data]
         for start, end in self.split_range(sample_ids):
             data = self.request_range(start, end)
-            if len(data) >= self.config.split_at:
-                raise RuntimeError(f"Range [{start}, {end}) came back full, so it may be a sample; raise census_parts")
+            if len(data) >= self.config.limit:
+                raise RuntimeError(
+                    f"Range [{start}, {end}) came back full, so it may be a sample; raise census_range_count"
+                )
             rows += data
         return rows
 
     def split_range(self, sample_ids: list[int]) -> list[tuple[int, int | None]]:
         # A cut after every step-th sampled id: the sample is densest where offers are, so each range holds about
-        # market size / census_parts offers. The first cut is after the smallest id, so no range is empty.
+        # market size / census_range_count offers. The first cut is after the smallest id, so no range is empty.
         ids = sorted(sample_ids)
-        step = max(1, len(ids) // self.config.census_parts)
+        step = max(1, len(ids) // self.config.census_range_count)
         cuts = ids[step::step]
         ends: list[int | None] = [*cuts, None]
         return list(zip([0, *cuts], ends, strict=True))

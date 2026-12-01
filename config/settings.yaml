@@ -4,12 +4,11 @@ apis:
   vast_ai:
     enabled: true
     base_url: "https://console.vast.ai/api/v0"
-    # /bundles silently caps a response at 512 rows (ADR-020); one of split_at rows or more may be a sample
+    # /bundles silently caps a response at 512 rows (ADR-020); a response of limit rows may be a sample
     limit: 512
-    split_at: 500
-    # A full range is re-fetched in this many parts; keep (market offers / census_parts) near 100 so no part
-    # reaches split_at. 2026-10-05: 13,069 offers at 64 parts had a 492-offer part (ADR-020).
-    census_parts: 128
+    # Keep (market offers / census_range_count) near 100 so no range comes back full.
+    # 2026-10-05: 13,069 offers in 64 ranges had a 492-offer range (ADR-020).
+    census_range_count: 128
     request_interval_seconds: 1.0
 
   exchange_rate:

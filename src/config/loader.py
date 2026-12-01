@@ -47,8 +47,7 @@ class ConfigLoader:
             enabled=vast_ai_config["enabled"],
             base_url=vast_ai_config["base_url"],
             limit=vast_ai_config["limit"],
-            split_at=vast_ai_config["split_at"],
-            census_parts=vast_ai_config["census_parts"],
+            census_range_count=vast_ai_config["census_range_count"],
             request_interval_seconds=vast_ai_config["request_interval_seconds"],
         )
 
