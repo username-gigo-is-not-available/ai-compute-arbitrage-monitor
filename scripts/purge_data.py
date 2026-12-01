@@ -76,7 +76,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def stage_namespaces(stage: DataStageType) -> list[str]:
-    return [GCPBigLakeConfig.stage_namespace(stage, dataset_type) for dataset_type in DatasetType]
+    return [GCPBigLakeConfig.namespace(stage, dataset_type) for dataset_type in DatasetType]
 
 
 def open_catalog() -> Catalog:

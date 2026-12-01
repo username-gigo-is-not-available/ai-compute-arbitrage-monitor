@@ -13,7 +13,7 @@ def configure_spark(
     builder = builder.config(f"spark.sql.catalog.{catalog_id}", "org.apache.iceberg.spark.SparkCatalog").config(
         f"spark.sql.catalog.{catalog_id}.io-impl", "org.apache.iceberg.gcp.gcs.GCSFileIO"
     )
-    for key, value in lakehouse.catalog_props().items():
+    for key, value in lakehouse.catalog_props.items():
         builder = builder.config(f"spark.sql.catalog.{catalog_id}.{key}", value)
     if execution_type == ExecutionType.LOCAL:
         builder = (

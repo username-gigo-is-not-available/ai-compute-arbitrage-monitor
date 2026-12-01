@@ -9,7 +9,7 @@ def open_catalog(lakehouse: GCPBigLakeConfig) -> RestCatalog:
     return RestCatalog(
         lakehouse.catalog_id,
         **{
-            **lakehouse.catalog_props(),
+            **lakehouse.catalog_props,
             "token": GCPAuthentication().access_token,
             "py-io-impl": "pyiceberg.io.pyarrow.PyArrowFileIO",
         },

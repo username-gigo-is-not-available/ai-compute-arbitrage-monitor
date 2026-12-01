@@ -28,7 +28,7 @@ def lakehouse(monkeypatch, catalog):
 
 
 def _columns(catalog, stage: DataStageType, name: DatasetName) -> list[str]:
-    table_id = GCPBigLakeConfig.stage_namespace(stage, DATASETS[name].dataset_type), name.value
+    table_id = GCPBigLakeConfig.namespace(stage, DATASETS[name].dataset_type), name.value
     return [f.name for f in catalog.load_table(table_id).schema().fields]
 
 
@@ -37,8 +37,8 @@ def test_setup_creates_both_tables_as_declared(lakehouse, name):
     run_setup(name.value)
 
     assert lakehouse.created_tables == [
-        (GCPBigLakeConfig.stage_namespace(DataStageType.BRONZE, DATASETS[name].dataset_type), name.value),
-        (GCPBigLakeConfig.stage_namespace(DataStageType.SILVER, DATASETS[name].dataset_type), name.value),
+        (GCPBigLakeConfig.namespace(DataStageType.BRONZE, DATASETS[name].dataset_type), name.value),
+        (GCPBigLakeConfig.namespace(DataStageType.SILVER, DATASETS[name].dataset_type), name.value),
     ]
     assert _columns(lakehouse, DataStageType.BRONZE, name) == [f.name for f in BRONZE_TABLES[name].schema.fields]
     assert _columns(lakehouse, DataStageType.SILVER, name) == [
