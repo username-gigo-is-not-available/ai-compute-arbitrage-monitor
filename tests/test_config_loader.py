@@ -5,7 +5,7 @@ import logging
 import pytest
 import yaml
 
-from common.enums import ExecutionType
+from common.enums import CloudRunJobType, ExecutionType
 from config.loader import ConfigLoader
 
 
@@ -93,3 +93,15 @@ def test_the_loader_reads_the_api_key_from_the_environment(tmp_path, monkeypatch
     path.write_text(yaml.safe_dump({"apis": {"exchange_rate": exchange_rate}}), encoding="utf-8")
 
     assert ConfigLoader(path).get_exchange_rate().api_key == "from-env"
+
+
+@pytest.mark.parametrize(
+    ("job", "job_name"), [(CloudRunJobType.DBT, "dbt-job"), (CloudRunJobType.PYTHON, "python-job")]
+)
+def test_get_cloud_run_reads_the_job_name_for_each_job(tmp_path, monkeypatch, job, job_name):
+    monkeypatch.setenv("GCP_PROJECT_ID", "test-project")
+    path = tmp_path / "settings.yaml"
+    cloud_run = {"dbt": {"job_name": "dbt-job"}, "python": {"job_name": "python-job"}}
+    path.write_text(yaml.safe_dump({"gcp": {"region_name": "europe-west3", "cloud_run": cloud_run}}), encoding="utf-8")
+
+    assert ConfigLoader(path).get_cloud_run(job).job_name == job_name

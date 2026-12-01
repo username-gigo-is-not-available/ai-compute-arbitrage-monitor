@@ -6,7 +6,7 @@ from typing import Any
 import yaml
 from dotenv import load_dotenv
 
-from common.enums import ExecutionType
+from common.enums import CloudRunJobType, ExecutionType
 from config.apis.evn import EVNConfig
 from config.apis.exchange_rate import ExchangeRateConfig
 from config.apis.vast_ai import VastAIConfig
@@ -102,7 +102,7 @@ class ConfigLoader:
             warehouse=f"bl://projects/{project_id}/catalogs/{catalog_id}",
         )
 
-    def get_cloud_run(self, job: str) -> GCPCloudRunConfig:
+    def get_cloud_run(self, job: CloudRunJobType) -> GCPCloudRunConfig:
         gcp_config: dict[str, Any] = self._raw["gcp"]
         return GCPCloudRunConfig(
             project_id=os.environ["GCP_PROJECT_ID"],

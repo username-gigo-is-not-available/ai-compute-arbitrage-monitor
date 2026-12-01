@@ -6,7 +6,7 @@ from airflow.providers.google.cloud.operators.cloud_run import CloudRunExecuteJo
 from airflow.providers.standard.operators.bash import BashOperator
 from airflow.sdk import BaseOperator
 
-from common.enums import ExecutionType
+from common.enums import CloudRunJobType, ExecutionType
 from config.cloud_run import GCPCloudRunConfig
 from config.loader import ConfigLoader
 
@@ -21,7 +21,7 @@ class PythonJobStrategy(ABC):
     def build_strategy(config: ConfigLoader) -> PythonJobStrategy:
         execution_type: ExecutionType = config.get_execution_type()
         if execution_type == ExecutionType.GCP:
-            return CloudRunPythonJobStrategy(cloud_run_config=config.get_cloud_run("python"))
+            return CloudRunPythonJobStrategy(cloud_run_config=config.get_cloud_run(CloudRunJobType.PYTHON))
         elif execution_type == ExecutionType.LOCAL:
             return LocalPythonJobStrategy()
         else:
