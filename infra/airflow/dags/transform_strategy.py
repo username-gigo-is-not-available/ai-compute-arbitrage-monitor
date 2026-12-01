@@ -7,7 +7,7 @@ from airflow.providers.standard.operators.bash import BashOperator
 from airflow.sdk import BaseOperator
 
 from common.enums import ExecutionType
-from config.execution import CloudRunConfig
+from config.cloud_run import GCPCloudRunConfig
 from config.loader import ConfigLoader
 
 from transform_adapter import DbtAdapter
@@ -46,7 +46,7 @@ class LocalTransformStrategy(TransformStrategy):
 
 
 class CloudRunTransformStrategy(TransformStrategy):
-    def __init__(self, cloud_run_config: CloudRunConfig, dbt_adapter: DbtAdapter) -> None:
+    def __init__(self, cloud_run_config: GCPCloudRunConfig, dbt_adapter: DbtAdapter) -> None:
         self.cloud_run_config = cloud_run_config
         self.dbt_adapter = dbt_adapter
 

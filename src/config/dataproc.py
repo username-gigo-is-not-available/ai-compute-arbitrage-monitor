@@ -1,7 +1,7 @@
 from pydantic import BaseModel
 
 
-class GCPClusterConfig(BaseModel):
+class GCPDataprocConfig(BaseModel):
     project_id: str
     region_name: str
     image_tag: str

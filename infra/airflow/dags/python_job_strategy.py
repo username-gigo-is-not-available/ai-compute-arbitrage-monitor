@@ -7,7 +7,7 @@ from airflow.providers.standard.operators.bash import BashOperator
 from airflow.sdk import BaseOperator
 
 from common.enums import ExecutionType
-from config.execution import CloudRunConfig
+from config.cloud_run import GCPCloudRunConfig
 from config.loader import ConfigLoader
 
 
@@ -34,7 +34,7 @@ class LocalPythonJobStrategy(PythonJobStrategy):
 
 
 class CloudRunPythonJobStrategy(PythonJobStrategy):
-    def __init__(self, cloud_run_config: CloudRunConfig) -> None:
+    def __init__(self, cloud_run_config: GCPCloudRunConfig) -> None:
         self.cloud_run_config = cloud_run_config
 
     # The image's entry point is `python -m`, so the args start with the module

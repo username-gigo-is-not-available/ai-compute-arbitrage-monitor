@@ -62,6 +62,6 @@ def run_refine(dataset: str) -> None:
         session=initialize_spark(),
         dataset=declaration.dataset,
         config=config,
-        lakehouse_config=loader.get_lakehouse(),
+        lakehouse_config=loader.get_big_lake(),
         silver_table=spec.silver_table,
     ).run()

@@ -8,7 +8,7 @@ import pyarrow as pa
 from common.classes import Dataset, Snapshot
 from common.enums import DataStageType
 from common.types import DatasetConfig
-from config.lakehouse import GCPLakehouseConfig
+from config.big_lake import GCPBigLakeConfig
 from ingest.http_client import HttpClient
 from ingest.models.base import BaseRecord
 from ingest.write_strategy import BronzeTable
@@ -22,7 +22,7 @@ RecordT = TypeVar("RecordT", bound=BaseRecord)
 class Ingestor(ABC, Generic[ConfigT, RecordT]):
     dataset: Dataset
     config: ConfigT
-    lakehouse_config: GCPLakehouseConfig
+    lakehouse_config: GCPBigLakeConfig
     bronze_table: BronzeTable
     http: HttpClient  # retries live here, not in the ingestor
     snapshot: Snapshot  # the scheduled day this run is for (ADR-019)

@@ -323,13 +323,17 @@ gpu-arbitrage-monitor/
 │
 ├── src/
 │   ├── config/                     # Pydantic config models + YAML loader
-│   │   ├── loader.py               # ConfigLoader, BronzeConfigLoader, SilverConfigLoader
-│   │   ├── file_config.py          # FileConfig base (path helpers)
-│   │   ├── storage.py              # GCPStorageConfig, LocalStorageConfig
-│   │   ├── cluster.py              # GCPClusterConfig
+│   │   ├── loader.py               # ConfigLoader: settings.yaml + .env → configs
+│   │   ├── apis/                   # VastAIConfig, ExchangeRateConfig, EVNConfig, KeyedApiConfig
 │   │   ├── http.py                 # HttpConfig
-│   │   ├── seeds/                  # ERCConfig, EVNConfig
-│   │   └── sources/                # VastAIConfig, ExchangeRateConfig
+│   │   ├── big_lake.py             # GCPBigLakeConfig
+│   │   ├── cloud_storage.py        # GCPCloudStorageConfig
+│   │   ├── dataproc.py             # GCPDataprocConfig
+│   │   ├── cloud_run.py            # GCPCloudRunConfig
+│   │   ├── dbt.py                  # DbtConfig
+│   │   ├── spark.py                # configure_spark
+│   │   ├── datasets.py             # DATASETS
+│   │   └── versions.py             # Spark/Iceberg version pins
 │   │
 │   ├── ingest/                     # Bronze layer
 │   │   ├── base.py                 # BatchIngestor, SyncBatchIngestor, AsyncBatchIngestor

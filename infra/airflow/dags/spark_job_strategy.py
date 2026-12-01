@@ -7,8 +7,8 @@ from airflow.providers.standard.operators.bash import BashOperator
 from airflow.sdk import BaseOperator
 
 from common.enums import ExecutionType
-from config.bucket import GCSBucketConfig
-from config.cluster import GCPClusterConfig
+from config.cloud_storage import GCPCloudStorageConfig
+from config.dataproc import GCPDataprocConfig
 from config.loader import ConfigLoader
 from config.versions import DATAPROC_RUNTIME_VERSION, DATAPROC_SPARK_PACKAGES
 
@@ -25,7 +25,9 @@ class SparkJobStrategy(ABC):
     def build_strategy(config: ConfigLoader) -> SparkJobStrategy:
         execution_type: ExecutionType = config.get_execution_type()
         if execution_type == ExecutionType.GCP:
-            return DataprocSparkJobStrategy(cluster_config=config.get_cluster(), bucket_config=config.get_bucket())
+            return DataprocSparkJobStrategy(
+                dataproc_config=config.get_dataproc(), cloud_storage_config=config.get_cloud_storage()
+            )
         elif execution_type == ExecutionType.LOCAL:
             return LocalSparkJobStrategy()
         else:
@@ -43,25 +45,25 @@ class LocalSparkJobStrategy(SparkJobStrategy):
 
 
 class DataprocSparkJobStrategy(SparkJobStrategy):
-    def __init__(self, cluster_config: GCPClusterConfig, bucket_config: GCSBucketConfig) -> None:
-        self.cluster_config = cluster_config
-        self.bucket_config = bucket_config
+    def __init__(self, dataproc_config: GCPDataprocConfig, cloud_storage_config: GCPCloudStorageConfig) -> None:
+        self.dataproc_config = dataproc_config
+        self.cloud_storage_config = cloud_storage_config
 
     def batch_config(self, pipeline_config: PipelineConfig, package: str) -> dict:
         return {
             "pyspark_batch": {
-                "main_python_file_uri": f"gs://{self.bucket_config.bucket_name}/jobs/{package}/main.py",
+                "main_python_file_uri": f"gs://{self.cloud_storage_config.bucket_name}/jobs/{package}/main.py",
                 "args": [pipeline_config.dataset_name],
                 "python_file_uris": [
-                    f"gs://{self.bucket_config.bucket_name}/jobs/modules.zip",
+                    f"gs://{self.cloud_storage_config.bucket_name}/jobs/modules.zip",
                 ],
                 "file_uris": [
-                    f"gs://{self.bucket_config.bucket_name}/jobs/config/settings.yaml",
+                    f"gs://{self.cloud_storage_config.bucket_name}/jobs/config/settings.yaml",
                 ],
             },
             "runtime_config": {
                 "version": DATAPROC_RUNTIME_VERSION,
-                "container_image": self.cluster_config.image_tag,
+                "container_image": self.dataproc_config.image_tag,
                 "properties": {
                     "spark.sql.parquet.compression.codec": "snappy",
                     "spark.jars.packages": ",".join(DATAPROC_SPARK_PACKAGES),
@@ -69,8 +71,8 @@ class DataprocSparkJobStrategy(SparkJobStrategy):
             },
             "environment_config": {
                 "execution_config": {
-                    "subnetwork_uri": self.cluster_config.subnetwork_name,
-                    "service_account": self.cluster_config.service_account_email,
+                    "subnetwork_uri": self.dataproc_config.subnetwork_name,
+                    "service_account": self.dataproc_config.service_account_email,
                 },
             },
         }
@@ -86,8 +88,8 @@ class DataprocSparkJobStrategy(SparkJobStrategy):
     def build_operator(self, pipeline_config: PipelineConfig, package: str, task_id: str) -> BaseOperator:
         return DataprocCreateBatchOperator(
             task_id=task_id,
-            project_id=self.cluster_config.project_id,
-            region=self.cluster_config.region_name,
+            project_id=self.dataproc_config.project_id,
+            region=self.dataproc_config.region_name,
             batch=self.batch_config(pipeline_config, package),
             batch_id=self.generate_batch_id(pipeline_config, task_id),
             deferrable=True,

@@ -1,4 +1,4 @@
-"""GCPLakehouseConfig names namespaces and tables."""
+"""GCPBigLakeConfig names namespaces and tables."""
 
 import os
 import subprocess
@@ -7,9 +7,9 @@ from pathlib import Path
 
 from common.classes import Dataset
 from common.enums import DatasetName, DatasetType, DataStageType
-from config.lakehouse import GCPLakehouseConfig
+from config.big_lake import GCPBigLakeConfig
 
-CONFIG = GCPLakehouseConfig(
+CONFIG = GCPBigLakeConfig(
     catalog_id="ai-compute-arbitrage-monitor-catalog",
     project_id="graphic-mission-505412-j7",
     warehouse="bl://projects/graphic-mission-505412-j7/catalogs/ai-compute-arbitrage-monitor-catalog",
@@ -47,8 +47,8 @@ class TestSparkTable:
 
 
 def test_stage_namespace_matches_namespace():
-    assert GCPLakehouseConfig.stage_namespace(DataStageType.BRONZE, DatasetType.SEEDS) == "bronze_seeds"
-    assert GCPLakehouseConfig.stage_namespace(DataStageType.BRONZE, DatasetType.SOURCES) == CONFIG.namespace(
+    assert GCPBigLakeConfig.stage_namespace(DataStageType.BRONZE, DatasetType.SEEDS) == "bronze_seeds"
+    assert GCPBigLakeConfig.stage_namespace(DataStageType.BRONZE, DatasetType.SOURCES) == CONFIG.namespace(
         DataStageType.BRONZE, COMPUTE_OFFERS
     )
 

@@ -6,7 +6,7 @@ from common.classes import Dataset
 from common.enums import DatasetType, DataStageType
 
 
-class GCPLakehouseConfig(BaseModel):
+class GCPBigLakeConfig(BaseModel):
     REST_ENDPOINT: ClassVar[str] = "https://biglake.googleapis.com/iceberg/v1/restcatalog"
 
     catalog_id: str

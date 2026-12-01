@@ -15,8 +15,8 @@ pytest.importorskip("airflow")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "infra" / "airflow" / "dags"))
 
 from common.enums import DatasetName
-from config.bucket import GCSBucketConfig
-from config.cluster import GCPClusterConfig
+from config.cloud_storage import GCPCloudStorageConfig
+from config.dataproc import GCPDataprocConfig
 from config.versions import DATAPROC_RUNTIME_VERSION, DATAPROC_SPARK_PACKAGES
 
 from pipeline_config import PipelineConfig
@@ -24,7 +24,7 @@ from spark_job_strategy import DataprocSparkJobStrategy, LocalSparkJobStrategy
 
 CONFIG = PipelineConfig(dataset_name=DatasetName.ELECTRICITY_TARIFF_FEES)
 DATAPROC = DataprocSparkJobStrategy(
-    cluster_config=GCPClusterConfig(
+    dataproc_config=GCPDataprocConfig(
         project_id="p",
         region_name="r",
         image_tag="i",
@@ -32,7 +32,7 @@ DATAPROC = DataprocSparkJobStrategy(
         subnetwork_name="s",
         service_account_email="sa",
     ),
-    bucket_config=GCSBucketConfig(bucket_name="bucket"),
+    cloud_storage_config=GCPCloudStorageConfig(bucket_name="bucket"),
 )
 
 

@@ -10,12 +10,12 @@ from common.enums import ExecutionType
 from config.apis.evn import EVNConfig
 from config.apis.exchange_rate import ExchangeRateConfig
 from config.apis.vast_ai import VastAIConfig
-from config.bucket import GCSBucketConfig
-from config.cluster import GCPClusterConfig
+from config.big_lake import GCPBigLakeConfig
+from config.cloud_run import GCPCloudRunConfig
+from config.cloud_storage import GCPCloudStorageConfig
+from config.dataproc import GCPDataprocConfig
 from config.dbt import DbtConfig
-from config.execution import CloudRunConfig
 from config.http import HttpConfig
-from config.lakehouse import GCPLakehouseConfig
 
 load_dotenv()
 
@@ -62,9 +62,9 @@ class ConfigLoader:
             api_key=os.getenv("EXCHANGE_RATE_API_KEY", ""),
         )
 
-    def get_cluster(self) -> GCPClusterConfig:
+    def get_dataproc(self) -> GCPDataprocConfig:
         gcp_config: dict[str, Any] = self._raw["gcp"]
-        return GCPClusterConfig(
+        return GCPDataprocConfig(
             project_id=os.environ["GCP_PROJECT_ID"],
             region_name=gcp_config["region_name"],
             image_tag=gcp_config["dataproc"]["image_tag"],
@@ -81,8 +81,8 @@ class ConfigLoader:
             retry_delay_seconds=http_config["retry_delay_seconds"],
         )
 
-    def get_bucket(self) -> GCSBucketConfig:
-        return GCSBucketConfig(bucket_name=os.environ["GCS_BUCKET_NAME"])
+    def get_cloud_storage(self) -> GCPCloudStorageConfig:
+        return GCPCloudStorageConfig(bucket_name=os.environ["GCS_BUCKET_NAME"])
 
     def get_dbt(self) -> DbtConfig:
         execution_type: ExecutionType = self.get_execution_type()
@@ -93,18 +93,18 @@ class ConfigLoader:
             target_directory_path=dbt_config["target_directory_path"],
         )
 
-    def get_lakehouse(self) -> GCPLakehouseConfig:
+    def get_big_lake(self) -> GCPBigLakeConfig:
         catalog_id = self._raw["gcp"]["big_lake"]["catalog_id"]
         project_id = os.environ["GCP_PROJECT_ID"]
-        return GCPLakehouseConfig(
+        return GCPBigLakeConfig(
             catalog_id=catalog_id,
             project_id=project_id,
             warehouse=f"bl://projects/{project_id}/catalogs/{catalog_id}",
         )
 
-    def get_cloud_run(self, job: str) -> CloudRunConfig:
+    def get_cloud_run(self, job: str) -> GCPCloudRunConfig:
         gcp_config: dict[str, Any] = self._raw["gcp"]
-        return CloudRunConfig(
+        return GCPCloudRunConfig(
             project_id=os.environ["GCP_PROJECT_ID"],
             region_name=gcp_config["region_name"],
             job_name=gcp_config["cloud_run"][job]["job_name"],
