@@ -190,7 +190,7 @@ def test_a_missing_vast_ai_key_fails_before_any_request():
         request_interval_seconds=0,
         api_key="",
     )
-    with pytest.raises(RuntimeError, match="VASTAI_API_KEY is not set"):
+    with pytest.raises(RuntimeError, match="VastAIConfig has no API key"):
         _ = config.header
 
 
@@ -198,7 +198,7 @@ def test_a_missing_exchange_rate_key_fails_before_any_request():
     config = ExchangeRateConfig(
         enabled=True, base_url="https://exchangerate.test", from_currency="USD", to_currency="MKD", api_key=""
     )
-    with pytest.raises(RuntimeError, match="EXCHANGE_RATE_API_KEY is not set"):
+    with pytest.raises(RuntimeError, match="ExchangeRateConfig has no API key"):
         _ = config.header
 
 

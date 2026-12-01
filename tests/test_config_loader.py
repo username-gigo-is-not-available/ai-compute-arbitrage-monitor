@@ -84,3 +84,12 @@ def test_setup_logging_uses_the_settings(tmp_path, monkeypatch):
     [kwargs] = calls
     assert kwargs["level"] == "DEBUG"
     assert kwargs["force"] is True
+
+
+def test_the_loader_reads_the_api_key_from_the_environment(tmp_path, monkeypatch):
+    monkeypatch.setenv("EXCHANGE_RATE_API_KEY", "from-env")
+    path = tmp_path / "settings.yaml"
+    exchange_rate = {"enabled": True, "base_url": "https://er.test", "from_currency": "USD", "to_currency": "MKD"}
+    path.write_text(yaml.safe_dump({"apis": {"exchange_rate": exchange_rate}}), encoding="utf-8")
+
+    assert ConfigLoader(path).get_exchange_rate().api_key == "from-env"

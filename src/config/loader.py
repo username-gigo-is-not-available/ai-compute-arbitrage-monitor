@@ -49,6 +49,7 @@ class ConfigLoader:
             limit=vast_ai_config["limit"],
             census_range_count=vast_ai_config["census_range_count"],
             request_interval_seconds=vast_ai_config["request_interval_seconds"],
+            api_key=os.getenv("VASTAI_API_KEY", ""),
         )
 
     def get_exchange_rate(self) -> ExchangeRateConfig:
@@ -58,6 +59,7 @@ class ConfigLoader:
             base_url=exchange_rate_config["base_url"],
             from_currency=exchange_rate_config["from_currency"],
             to_currency=exchange_rate_config["to_currency"],
+            api_key=os.getenv("EXCHANGE_RATE_API_KEY", ""),
         )
 
     def get_cluster(self) -> GCPClusterConfig:
