@@ -11,8 +11,7 @@ class VastAIConfig(BaseModel):
     enabled: bool
     base_url: str
     limit: int
-    split_at: int
-    census_parts: int
+    census_range_count: int
     request_interval_seconds: float
     api_key: str = Field(default_factory=lambda: os.getenv("VASTAI_API_KEY", ""))
 

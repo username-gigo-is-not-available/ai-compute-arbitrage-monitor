@@ -186,8 +186,7 @@ def test_a_missing_vast_ai_key_fails_before_any_request():
         enabled=True,
         base_url="https://vast.test",
         limit=512,
-        split_at=500,
-        census_parts=4,
+        census_range_count=4,
         request_interval_seconds=0,
         api_key="",
     )
