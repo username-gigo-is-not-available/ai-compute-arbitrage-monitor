@@ -25,8 +25,8 @@ INGESTORS: dict[DatasetName, type[Ingestor[Any, Any]]] = {
 }
 
 
-def run_ingest(dataset: str, scheduled_at: str | None = None) -> None:
-    name = DatasetName(dataset)
+def run_ingest(dataset_name: str, scheduled_at: str | None = None) -> None:
+    name = DatasetName(dataset_name)
     declaration = DATASETS[name]
     loader = ConfigLoader()
     config = declaration.config(loader)

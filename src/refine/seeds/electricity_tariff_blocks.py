@@ -47,6 +47,6 @@ class ElectricityTariffBlocksRefiner(Refiner):
             extract_lower_bound_kwh,
             extract_upper_bound_kwh,
             extract_valid_from_date,
-            partial(keep_latest_per_group, group_by="valid_from", order_by="ingested_at"),
+            partial(keep_latest_per_group, group_by=["valid_from"], order_by="ingested_at"),
         ]
     )

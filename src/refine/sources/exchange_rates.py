@@ -9,7 +9,7 @@ from refine.base import Refiner
 
 
 def deduplicate_exchange_rate(df: DataFrame) -> DataFrame:
-    return deduplicate_keep_latest(df, columns=["from_currency", "to_currency", "timestamp"], order_by="ingested_at")
+    return deduplicate_keep_latest(df, group_by=["from_currency", "to_currency", "timestamp"], order_by="ingested_at")
 
 
 @dataclass

@@ -29,7 +29,7 @@ class ElectricityTariffWindowScheduleRefiner(Refiner):
 
     def generate(self, df: DataFrame) -> DataFrame | None:
         # One hourly grid per tariff version: Bronze keeps every schedule EVN has published, and dbt needs them all
-        latest = keep_latest_per_group(extract_valid_from_date(df), group_by="valid_from", order_by="ingested_at")
+        latest = keep_latest_per_group(extract_valid_from_date(df), group_by=["valid_from"], order_by="ingested_at")
         versions = latest.select("schedule_text", "valid_from", "ingested_at").collect()
         return reduce(DataFrame.unionByName, [self.hourly_grid(version) for version in versions])
 
