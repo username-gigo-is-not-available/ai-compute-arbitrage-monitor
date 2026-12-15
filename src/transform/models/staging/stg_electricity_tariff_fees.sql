@@ -1,5 +1,6 @@
 {{ config(
     materialized = 'incremental',
+    on_schema_change = 'append_new_columns',
     unique_key = ['consumer_category', 'label', 'valid_from'],
     tags = ['electricity_tariff_fees']
 ) }}
