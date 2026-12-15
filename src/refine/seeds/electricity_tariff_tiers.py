@@ -48,7 +48,7 @@ class ElectricityTariffTiersRefiner(Refiner):
             empty_to_null,
             replace_decimal_separator,
             extract_valid_from_date,
-            partial(keep_latest_per_group, group_by="valid_from", order_by="ingested_at"),
+            partial(keep_latest_per_group, group_by=["valid_from"], order_by="ingested_at"),
             fill_label,
             fill_metric,
             normalize_tariff_tier,

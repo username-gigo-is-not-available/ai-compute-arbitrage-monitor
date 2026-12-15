@@ -32,8 +32,8 @@ class ElectricityTariffFeesRefiner(Refiner):
             empty_to_null,
             replace_decimal_separator,
             standardize_currency_symbol,
-            extract_valid_from_date,
-            partial(keep_latest_per_group, group_by="valid_from", order_by="ingested_at"),
             standardize_label,
+            extract_valid_from_date,
+            partial(keep_latest_per_group, group_by=["valid_from"], order_by="ingested_at"),
         ]
     )

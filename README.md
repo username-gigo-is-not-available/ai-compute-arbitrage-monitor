@@ -331,7 +331,6 @@ gpu-arbitrage-monitor/
 │   │   ├── dataproc.py             # GCPDataprocConfig
 │   │   ├── cloud_run.py            # GCPCloudRunConfig
 │   │   ├── dbt.py                  # DbtConfig
-│   │   ├── spark.py                # configure_spark
 │   │   ├── datasets.py             # DATASETS
 │   │   └── versions.py             # Spark/Iceberg version pins
 │   │

@@ -22,8 +22,8 @@ REFINERS: dict[DatasetName, type[Refiner]] = {
 }
 
 
-def run_refine(dataset: str) -> None:
-    name = DatasetName(dataset)
+def run_refine(dataset_name: str) -> None:
+    name = DatasetName(dataset_name)
     declaration = DATASETS[name]
     loader = ConfigLoader()
     config = declaration.config(loader)

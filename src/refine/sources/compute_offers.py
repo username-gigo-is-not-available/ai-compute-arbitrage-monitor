@@ -13,8 +13,8 @@ def strip_cpu_core_suffix(df: DataFrame) -> DataFrame:
 
 
 def deduplicate_compute_offers(df: DataFrame) -> DataFrame:
-    df = keep_latest_per_group(df, group_by="snapshot_at", order_by="ingested_at")
-    return deduplicate_keep_latest(df, columns=["offer_id", "snapshot_at"], order_by="ingested_at")
+    df = keep_latest_per_group(df, group_by=["snapshot_at"], order_by="ingested_at")
+    return deduplicate_keep_latest(df, group_by=["offer_id", "snapshot_at"], order_by="ingested_at")
 
 
 @dataclass

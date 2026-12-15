@@ -11,6 +11,6 @@ def test_keeps_row_with_latest_order_column_per_key(spark):
         "('b', 9.0, '2026-09-30 10:00:00') "
         "AS t(k, v, at)"
     )
-    result = deduplicate_keep_latest(df, columns=["k"], order_by="ingested_at")
+    result = deduplicate_keep_latest(df, group_by=["k"], order_by="ingested_at")
     assert {r["k"]: r["v"] for r in result.collect()} == {"a": 2.0, "b": 9.0}
     assert result.columns == df.columns
