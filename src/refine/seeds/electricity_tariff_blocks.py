@@ -8,7 +8,7 @@ from refine.assets.cleaning import empty_to_null, trim_whitespace
 from refine.assets.extraction import extract_pattern, extract_valid_from_date
 from refine.assets.filtering import keep_latest_per_group
 from refine.assets.patterns import KWH_BOUNDS_PATTERN, TARIFF_BLOCK_NUMBER_PATTERN
-from refine.base import Pipeline
+from refine.base import Refiner
 
 
 def extract_tariff_block_number(df: DataFrame) -> DataFrame:
@@ -38,7 +38,7 @@ def extract_upper_bound_kwh(df: DataFrame) -> DataFrame:
 
 
 @dataclass
-class ElectricityTariffBlocksPipeline(Pipeline):
+class ElectricityTariffBlocksRefiner(Refiner):
     transform_steps: list[Callable[[DataFrame], DataFrame]] = field(
         default_factory=lambda: [
             trim_whitespace,

@@ -8,7 +8,7 @@ from refine.assets.cleaning import empty_to_null, replace_substring, trim_whites
 from refine.assets.extraction import extract_valid_from_date
 from refine.assets.filtering import keep_latest_per_group
 from refine.assets.imputation import fill_from_group
-from refine.base import Pipeline
+from refine.base import Refiner
 
 
 def replace_decimal_separator(df: DataFrame) -> DataFrame:
@@ -41,7 +41,7 @@ def normalize_tariff_tier(df: DataFrame) -> DataFrame:
 
 
 @dataclass
-class ElectricityTariffTiersPipeline(Pipeline):
+class ElectricityTariffTiersRefiner(Refiner):
     transform_steps: list[Callable[[DataFrame], DataFrame]] = field(
         default_factory=lambda: [
             trim_whitespace,

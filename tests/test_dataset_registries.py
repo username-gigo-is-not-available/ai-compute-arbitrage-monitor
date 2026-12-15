@@ -6,9 +6,9 @@ This test catches it in CI instead. The Airflow DAG list is built from DATASETS,
 
 from common.enums import DatasetName
 from config.datasets import DATASETS
-from ingest.registry import INGEST_SPECS
+from ingest.registry import INGESTORS
 from ingest.tables import BRONZE_TABLES
-from refine.registry import REFINE_SPECS
+from refine.registry import REFINERS
 from refine.tables import SILVER_TABLES
 
 
@@ -17,6 +17,6 @@ def test_every_dataset_is_declared_in_every_registry():
 
     assert set(DATASETS) == every_dataset
     assert set(BRONZE_TABLES) == every_dataset
-    assert set(INGEST_SPECS) == every_dataset
+    assert set(INGESTORS) == every_dataset
     assert set(SILVER_TABLES) == every_dataset
-    assert set(REFINE_SPECS) == every_dataset
+    assert set(REFINERS) == every_dataset

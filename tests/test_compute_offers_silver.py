@@ -8,7 +8,7 @@ from common.enums import DatasetName, DatasetType
 from lakehouse.partition import Partition
 from refine.load_strategy import OverwriteByPartition, SilverTable
 from refine.schemas.compute_offers import COMPUTE_OFFERS_SILVER_SCHEMA
-from refine.sources.compute_offers import ComputeOffersPipeline, deduplicate_compute_offers
+from refine.sources.compute_offers import ComputeOffersRefiner, deduplicate_compute_offers
 
 OVERWRITE_BY_DAY = OverwriteByPartition(Partition("snapshot_at", DayTransform()))
 
@@ -83,14 +83,14 @@ def test_silver_keeps_the_slice_of_the_machine(spark):
             if f.name not in bronze.columns and f.name != "processed_at"
         ],
     )
-    pipeline = ComputeOffersPipeline(
+    refiner = ComputeOffersRefiner(
         session=spark,
         dataset=Dataset(dataset_name=DatasetName.COMPUTE_OFFERS, dataset_type=DatasetType.SOURCES),
         config=None,
         lakehouse_config=None,
         silver_table=SilverTable(COMPUTE_OFFERS_SILVER_SCHEMA, OVERWRITE_BY_DAY),
     )
-    row = pipeline.transform(bronze).collect()[0]
+    row = refiner.transform(bronze).collect()[0]
     assert row["number_of_offer_gpus"] == 2
     assert row["gpu_fraction_of_machine"] == 0.4
     assert row["gpu_ids"] == [55783, 55784]

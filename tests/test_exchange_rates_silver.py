@@ -9,7 +9,7 @@ from common.enums import DatasetName, DatasetType
 from lakehouse.partition import Partition
 from refine.load_strategy import OverwriteByPartition, SilverTable
 from refine.schemas.exchange_rates import EXCHANGE_RATES_SILVER_SCHEMA
-from refine.sources.exchange_rates import ExchangeRatesPipeline
+from refine.sources.exchange_rates import ExchangeRatesRefiner
 
 
 def _rates(session: SparkSession, rows: str) -> DataFrame:
@@ -22,8 +22,8 @@ def _rates(session: SparkSession, rows: str) -> DataFrame:
 
 
 @pytest.fixture
-def pipeline(spark) -> ExchangeRatesPipeline:
-    return ExchangeRatesPipeline(
+def refiner(spark) -> ExchangeRatesRefiner:
+    return ExchangeRatesRefiner(
         session=spark,
         dataset=Dataset(dataset_name=DatasetName.EXCHANGE_RATES, dataset_type=DatasetType.SOURCES),
         config=None,
@@ -32,7 +32,7 @@ def pipeline(spark) -> ExchangeRatesPipeline:
     )
 
 
-def test_retry_keeps_the_latest_ingest_of_each_rate(spark, pipeline):
+def test_retry_keeps_the_latest_ingest_of_each_rate(spark, refiner):
     # The provider publishes one rate a day, so a retry fetches the same value again; ingested_at picks the
     # later fetch. Another day's rate and another pair are separate rows.
     bronze = _rates(
@@ -44,7 +44,7 @@ def test_retry_keeps_the_latest_ingest_of_each_rate(spark, pipeline):
     )
     rows = {
         (r["from_currency"], str(r["timestamp"].date()), r["value"], str(r["ingested_at"]))
-        for r in pipeline.transform(bronze).collect()
+        for r in refiner.transform(bronze).collect()
     }
     assert rows == {
         ("EUR", "2026-10-12", 1.08, "2026-10-12 00:30:00"),
@@ -53,19 +53,19 @@ def test_retry_keeps_the_latest_ingest_of_each_rate(spark, pipeline):
     }
 
 
-def test_currency_codes_are_trimmed_and_empty_becomes_null(spark, pipeline):
+def test_currency_codes_are_trimmed_and_empty_becomes_null(spark, refiner):
     # Silver does not drop the empty code: the not_null dbt test is what catches it.
     bronze = _rates(
         spark,
         "(' EUR ', 'USD ', 1.08, '2026-10-12 00:00:00', '2026-10-12 00:00:05'), "
         "('', 'USD', 0.0175, '2026-10-12 00:00:00', '2026-10-12 00:00:05')",
     )
-    rows = {(r["from_currency"], r["to_currency"]) for r in pipeline.transform(bronze).collect()}
+    rows = {(r["from_currency"], r["to_currency"]) for r in refiner.transform(bronze).collect()}
     assert rows == {("EUR", "USD"), (None, "USD")}
 
 
-def test_output_has_the_silver_columns_in_order(spark, pipeline):
-    result = pipeline.transform(_rates(spark, "('EUR', 'USD', 1.08, '2026-10-12 00:00:00', '2026-10-12 00:00:05')"))
+def test_output_has_the_silver_columns_in_order(spark, refiner):
+    result = refiner.transform(_rates(spark, "('EUR', 'USD', 1.08, '2026-10-12 00:00:00', '2026-10-12 00:00:05')"))
     assert result.columns == ["from_currency", "to_currency", "value", "timestamp", "ingested_at", "processed_at"]
     assert result.collect()[0]["processed_at"] is not None
 
@@ -82,7 +82,7 @@ def test_run_writes_the_unseen_fetches_to_silver(spark):
         "('EUR', 'USD', 1.07, '2026-10-13 00:00:00', '2026-10-13 00:00:04')",
     ).createOrReplaceTempView("bronze_exchange_rates")
     load = RecordedWrite(Partition("timestamp"))
-    pipeline = ExchangeRatesPipeline(
+    refiner = ExchangeRatesRefiner(
         session=spark,
         dataset=Dataset(dataset_name=DatasetName.EXCHANGE_RATES, dataset_type=DatasetType.SOURCES),
         config=None,
@@ -90,7 +90,7 @@ def test_run_writes_the_unseen_fetches_to_silver(spark):
         silver_table=SilverTable(EXCHANGE_RATES_SILVER_SCHEMA, load),
     )
 
-    pipeline.run()
+    refiner.run()
 
     assert list(load.written) == ["silver_exchange_rates"]
     assert {(str(r["timestamp"].date()), str(r["ingested_at"])) for r in load.written["silver_exchange_rates"]} == {

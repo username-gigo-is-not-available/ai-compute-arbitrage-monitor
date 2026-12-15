@@ -14,7 +14,7 @@ from refine.load_strategy import SilverTable
 
 
 @dataclass
-class Pipeline:
+class Refiner:
     session: SparkSession
     dataset: Dataset
     config: DatasetConfig

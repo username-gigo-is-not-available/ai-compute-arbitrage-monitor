@@ -1,4 +1,3 @@
-from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
 import pyarrow as pa
@@ -10,21 +9,12 @@ from pyiceberg.transforms import DayTransform
 from lakehouse.partition import Partition
 
 
-class BronzeWriteStrategy(ABC):
-    def __init__(self, partition: Partition) -> None:
-        self.partition = partition
+class AppendByDay:
+    def __init__(self, column: str) -> None:
+        self.partition = Partition(column, DayTransform())
 
     def partition_spec(self, schema: Schema) -> PartitionSpec:
         return self.partition.spec(schema)
-
-    @abstractmethod
-    def write(self, table: Table, arrow_table: pa.Table) -> None:
-        raise NotImplementedError
-
-
-class AppendByDay(BronzeWriteStrategy):
-    def __init__(self, column: str) -> None:
-        super().__init__(Partition(column, DayTransform()))
 
     def write(self, table: Table, arrow_table: pa.Table) -> None:
         table.append(arrow_table)
@@ -33,7 +23,7 @@ class AppendByDay(BronzeWriteStrategy):
 @dataclass(frozen=True)
 class BronzeTable:
     schema: Schema
-    write_strategy: BronzeWriteStrategy
+    write_strategy: AppendByDay
 
     def partition_spec(self) -> PartitionSpec:
         return self.write_strategy.partition_spec(self.schema)

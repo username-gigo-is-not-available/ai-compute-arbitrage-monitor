@@ -10,7 +10,7 @@ from refine.assets.cleaning import empty_to_null, trim_whitespace
 from refine.assets.extraction import extract_valid_from_date
 from refine.assets.filtering import keep_latest_per_group
 from refine.assets.patterns import SCHEDULE_LOW_TARIFF_HOUR_PAIR_PATTERN, WEEKDAY_WEEKEND_SPLIT
-from refine.base import Pipeline
+from refine.base import Refiner
 
 
 def extract_low_tariff_window_hours(text: str) -> set[int]:
@@ -22,7 +22,7 @@ def extract_low_tariff_window_hours(text: str) -> set[int]:
 
 
 @dataclass
-class ElectricityTariffWindowSchedulePipeline(Pipeline):
+class ElectricityTariffWindowScheduleRefiner(Refiner):
     transform_steps: list[Callable[[DataFrame], DataFrame]] = field(
         default_factory=lambda: [trim_whitespace, empty_to_null]
     )
