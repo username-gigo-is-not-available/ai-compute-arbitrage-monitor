@@ -18,7 +18,7 @@ fails instead of changing it. Where this ADR says "every ingest run", read "ever
 ## Context
 
 A Bronze table's shape is declared in code: the schema in `src/ingest/schemas/` and the
-partition spec from its `BronzeWriteStrategy`. `ensure_table` only created missing tables
+partition spec from its `write_strategy`. `ensure_table` only created missing tables
 and added missing columns. Every other change (a dropped or renamed column, a widened type,
 the hour → day partition change for the `@daily` sources) meant dropping and recreating the
 table by hand, although Iceberg supports all of them as metadata changes.
