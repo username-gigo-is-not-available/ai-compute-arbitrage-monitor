@@ -446,7 +446,7 @@ models:
               arguments:
                 values: [ 'verified', 'unverified', 'deverified' ]
 
-      - name: number_of_free_gpus
+      - name: number_of_available_gpus
         description: "GPUs that an offer which can be rented now lists (available); the rest are taken: rented, switched off, or listed in no offer (ADR-030)"
         tests:
           - not_null

@@ -128,7 +128,7 @@ select
 
     country_code,
     verification_flag,
-    number_of_free_gpus,
+    number_of_available_gpus,
     reliability_score,
 
     gpu_architecture,
