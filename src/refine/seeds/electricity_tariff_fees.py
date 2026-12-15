@@ -7,7 +7,7 @@ from pyspark.sql import DataFrame
 from refine.assets.cleaning import empty_to_null, replace_substring, trim_whitespace
 from refine.assets.extraction import extract_valid_from_date
 from refine.assets.filtering import keep_latest_per_group
-from refine.base import Pipeline
+from refine.base import Refiner
 
 
 def replace_decimal_separator(df: DataFrame) -> DataFrame:
@@ -25,7 +25,7 @@ def standardize_label(df: DataFrame) -> DataFrame:
 
 
 @dataclass
-class ElectricityTariffFeesPipeline(Pipeline):
+class ElectricityTariffFeesRefiner(Refiner):
     transform_steps: list[Callable[[DataFrame], DataFrame]] = field(
         default_factory=lambda: [
             trim_whitespace,

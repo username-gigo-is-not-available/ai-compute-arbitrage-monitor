@@ -5,7 +5,7 @@ from pyspark.sql import DataFrame
 
 from refine.assets.cleaning import empty_to_null, trim_whitespace
 from refine.assets.filtering import deduplicate_keep_latest
-from refine.base import Pipeline
+from refine.base import Refiner
 
 
 def deduplicate_exchange_rate(df: DataFrame) -> DataFrame:
@@ -13,7 +13,7 @@ def deduplicate_exchange_rate(df: DataFrame) -> DataFrame:
 
 
 @dataclass
-class ExchangeRatesPipeline(Pipeline):
+class ExchangeRatesRefiner(Refiner):
     transform_steps: list[Callable[[DataFrame], DataFrame]] = field(
         default_factory=lambda: [trim_whitespace, empty_to_null, deduplicate_exchange_rate]
     )

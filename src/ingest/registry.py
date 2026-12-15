@@ -1,4 +1,3 @@
-from dataclasses import dataclass
 from typing import Any
 
 from common.classes import Snapshot
@@ -14,57 +13,30 @@ from ingest.seeds.electricity_tariff_window_schedule import ElectricityTariffWin
 from ingest.sources.compute_offers import ComputeOffersIngestor
 from ingest.sources.exchange_rates import ExchangeRateIngestor
 from ingest.tables import BRONZE_TABLES
-from ingest.write_strategy import BronzeTable
-
 
 # Loading only (DML): the table's shape is in ingest.tables, type and settings in config.datasets
-@dataclass(frozen=True)
-class IngestSpec:
-    ingestor: type[Ingestor[Any, Any]]
-    bronze_table: BronzeTable
-
-
-INGEST_SPECS: dict[DatasetName, IngestSpec] = {
-    DatasetName.COMPUTE_OFFERS: IngestSpec(
-        ingestor=ComputeOffersIngestor,
-        bronze_table=BRONZE_TABLES[DatasetName.COMPUTE_OFFERS],
-    ),
-    DatasetName.EXCHANGE_RATES: IngestSpec(
-        ingestor=ExchangeRateIngestor,
-        bronze_table=BRONZE_TABLES[DatasetName.EXCHANGE_RATES],
-    ),
-    DatasetName.ELECTRICITY_TARIFF_TIERS: IngestSpec(
-        ingestor=ElectricityTariffTiersIngestor,
-        bronze_table=BRONZE_TABLES[DatasetName.ELECTRICITY_TARIFF_TIERS],
-    ),
-    DatasetName.ELECTRICITY_TARIFF_FEES: IngestSpec(
-        ingestor=ElectricityTariffFeesIngestor,
-        bronze_table=BRONZE_TABLES[DatasetName.ELECTRICITY_TARIFF_FEES],
-    ),
-    DatasetName.ELECTRICITY_TARIFF_BLOCKS: IngestSpec(
-        ingestor=ElectricityTariffBlocksIngestor,
-        bronze_table=BRONZE_TABLES[DatasetName.ELECTRICITY_TARIFF_BLOCKS],
-    ),
-    DatasetName.ELECTRICITY_TARIFF_WINDOW_SCHEDULE: IngestSpec(
-        ingestor=ElectricityTariffWindowScheduleIngestor,
-        bronze_table=BRONZE_TABLES[DatasetName.ELECTRICITY_TARIFF_WINDOW_SCHEDULE],
-    ),
+INGESTORS: dict[DatasetName, type[Ingestor[Any, Any]]] = {
+    DatasetName.COMPUTE_OFFERS: ComputeOffersIngestor,
+    DatasetName.EXCHANGE_RATES: ExchangeRateIngestor,
+    DatasetName.ELECTRICITY_TARIFF_TIERS: ElectricityTariffTiersIngestor,
+    DatasetName.ELECTRICITY_TARIFF_FEES: ElectricityTariffFeesIngestor,
+    DatasetName.ELECTRICITY_TARIFF_BLOCKS: ElectricityTariffBlocksIngestor,
+    DatasetName.ELECTRICITY_TARIFF_WINDOW_SCHEDULE: ElectricityTariffWindowScheduleIngestor,
 }
 
 
 def run_ingest(dataset: str, scheduled_at: str | None = None) -> None:
     name = DatasetName(dataset)
     declaration = DATASETS[name]
-    spec = INGEST_SPECS[name]
     loader = ConfigLoader()
     config = declaration.config(loader)
     if not config.enabled:
         return
-    spec.ingestor(
+    INGESTORS[name](
         dataset=declaration.dataset,
         config=config,
         lakehouse_config=loader.get_big_lake(),
-        bronze_table=spec.bronze_table,
+        bronze_table=BRONZE_TABLES[name],
         http=HttpClient(loader.get_http()),
         snapshot=Snapshot.from_scheduled_at(scheduled_at),
     ).run()

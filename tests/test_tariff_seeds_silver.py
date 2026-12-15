@@ -10,15 +10,15 @@ from lakehouse.partition import Partition
 from refine.load_strategy import OverwriteByPartition, SilverTable
 from refine.schemas.electricity_tariff_tiers import ELECTRICITY_TARIFF_TIERS_SILVER_SCHEMA
 from refine.schemas.electricity_tariff_window_schedule import ELECTRICITY_TARIFF_WINDOW_SCHEDULE_SILVER_SCHEMA
-from refine.seeds.electricity_tariff_tiers import ElectricityTariffTiersPipeline
-from refine.seeds.electricity_tariff_window_schedule import ElectricityTariffWindowSchedulePipeline
+from refine.seeds.electricity_tariff_tiers import ElectricityTariffTiersRefiner
+from refine.seeds.electricity_tariff_window_schedule import ElectricityTariffWindowScheduleRefiner
 
 OLD = "цените ќе се применуваат почнувајќи од 01.01.2025."
 NEW = "цените ќе се применуваат почнувајќи од 01.01.2026."
 
 
-def _tiers(session: SparkSession) -> ElectricityTariffTiersPipeline:
-    return ElectricityTariffTiersPipeline(
+def _tiers(session: SparkSession) -> ElectricityTariffTiersRefiner:
+    return ElectricityTariffTiersRefiner(
         session=session,
         dataset=Dataset(dataset_name=DatasetName.ELECTRICITY_TARIFF_TIERS, dataset_type=DatasetType.SEEDS),
         config=None,
@@ -27,8 +27,8 @@ def _tiers(session: SparkSession) -> ElectricityTariffTiersPipeline:
     )
 
 
-def _schedule(session: SparkSession) -> ElectricityTariffWindowSchedulePipeline:
-    return ElectricityTariffWindowSchedulePipeline(
+def _schedule(session: SparkSession) -> ElectricityTariffWindowScheduleRefiner:
+    return ElectricityTariffWindowScheduleRefiner(
         session=session,
         dataset=Dataset(dataset_name=DatasetName.ELECTRICITY_TARIFF_WINDOW_SCHEDULE, dataset_type=DatasetType.SEEDS),
         config=None,
@@ -118,14 +118,14 @@ def test_schedule_generates_one_week_grid_per_version(spark):
 
 def test_run_with_no_unseen_fetches_writes_nothing(spark):
     # Most days Silver has seen every fetch (ADR-023), so the read is empty and there is no version to grid.
-    pipeline = _schedule(spark)
+    refiner = _schedule(spark)
     empty = spark.sql(
         f"SELECT 'x' AS schedule_text, '{OLD}' AS valid_from_text, CAST(NULL AS TIMESTAMP) AS ingested_at"
     ).filter("false")
     saved = []
-    pipeline.read = lambda: empty
-    pipeline.save = saved.append
-    pipeline.run()
+    refiner.read = lambda: empty
+    refiner.save = saved.append
+    refiner.run()
     assert saved == []
 
 
@@ -140,7 +140,7 @@ def test_run_writes_the_generated_grid_to_silver(spark):
         "AS t(schedule_text, valid_from_text)"
     ).createOrReplaceTempView("bronze_electricity_tariff_window_schedule")
     load = RecordedWrite(Partition("valid_from"))
-    pipeline = ElectricityTariffWindowSchedulePipeline(
+    refiner = ElectricityTariffWindowScheduleRefiner(
         session=spark,
         dataset=Dataset(dataset_name=DatasetName.ELECTRICITY_TARIFF_WINDOW_SCHEDULE, dataset_type=DatasetType.SEEDS),
         config=None,
@@ -148,7 +148,7 @@ def test_run_writes_the_generated_grid_to_silver(spark):
         silver_table=SilverTable(ELECTRICITY_TARIFF_WINDOW_SCHEDULE_SILVER_SCHEMA, load),
     )
 
-    pipeline.run()
+    refiner.run()
 
     rows = load.written["silver_electricity_tariff_window_schedule"]
     assert len(rows) == 7 * 24

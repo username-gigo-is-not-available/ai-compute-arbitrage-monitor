@@ -115,7 +115,7 @@ def build_ingestor(
 
 
 class ViewNames:
-    """A Silver pipeline's lakehouse_config for Spark temp views, which cannot have catalog.namespace.table names."""
+    """A Silver refiner's lakehouse_config for Spark temp views, which cannot have catalog.namespace.table names."""
 
     def spark_table(self, stage: DataStageType, dataset: Dataset) -> str:
         return f"{stage}_{dataset.dataset_name}"

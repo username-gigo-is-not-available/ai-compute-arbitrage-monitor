@@ -1,67 +1,38 @@
-from dataclasses import dataclass
-
 from common.enums import DatasetName
 from config.datasets import DATASETS
 from config.loader import ConfigLoader
-from refine.base import Pipeline
+from refine.base import Refiner
 from refine.init import initialize_spark
-from refine.load_strategy import SilverTable
-from refine.seeds.electricity_tariff_blocks import ElectricityTariffBlocksPipeline
-from refine.seeds.electricity_tariff_fees import ElectricityTariffFeesPipeline
-from refine.seeds.electricity_tariff_tiers import ElectricityTariffTiersPipeline
-from refine.seeds.electricity_tariff_window_schedule import ElectricityTariffWindowSchedulePipeline
-from refine.sources.compute_offers import ComputeOffersPipeline
-from refine.sources.exchange_rates import ExchangeRatesPipeline
+from refine.seeds.electricity_tariff_blocks import ElectricityTariffBlocksRefiner
+from refine.seeds.electricity_tariff_fees import ElectricityTariffFeesRefiner
+from refine.seeds.electricity_tariff_tiers import ElectricityTariffTiersRefiner
+from refine.seeds.electricity_tariff_window_schedule import ElectricityTariffWindowScheduleRefiner
+from refine.sources.compute_offers import ComputeOffersRefiner
+from refine.sources.exchange_rates import ExchangeRatesRefiner
 from refine.tables import SILVER_TABLES
 
-
 # Loading only (DML): the table's shape is in refine.tables, type and settings in config.datasets
-@dataclass(frozen=True)
-class RefineSpec:
-    pipeline: type[Pipeline]
-    silver_table: SilverTable
-
-
-REFINE_SPECS: dict[DatasetName, RefineSpec] = {
-    DatasetName.COMPUTE_OFFERS: RefineSpec(
-        pipeline=ComputeOffersPipeline,
-        silver_table=SILVER_TABLES[DatasetName.COMPUTE_OFFERS],
-    ),
-    DatasetName.EXCHANGE_RATES: RefineSpec(
-        pipeline=ExchangeRatesPipeline,
-        silver_table=SILVER_TABLES[DatasetName.EXCHANGE_RATES],
-    ),
-    DatasetName.ELECTRICITY_TARIFF_TIERS: RefineSpec(
-        pipeline=ElectricityTariffTiersPipeline,
-        silver_table=SILVER_TABLES[DatasetName.ELECTRICITY_TARIFF_TIERS],
-    ),
-    DatasetName.ELECTRICITY_TARIFF_FEES: RefineSpec(
-        pipeline=ElectricityTariffFeesPipeline,
-        silver_table=SILVER_TABLES[DatasetName.ELECTRICITY_TARIFF_FEES],
-    ),
-    DatasetName.ELECTRICITY_TARIFF_BLOCKS: RefineSpec(
-        pipeline=ElectricityTariffBlocksPipeline,
-        silver_table=SILVER_TABLES[DatasetName.ELECTRICITY_TARIFF_BLOCKS],
-    ),
-    DatasetName.ELECTRICITY_TARIFF_WINDOW_SCHEDULE: RefineSpec(
-        pipeline=ElectricityTariffWindowSchedulePipeline,
-        silver_table=SILVER_TABLES[DatasetName.ELECTRICITY_TARIFF_WINDOW_SCHEDULE],
-    ),
+REFINERS: dict[DatasetName, type[Refiner]] = {
+    DatasetName.COMPUTE_OFFERS: ComputeOffersRefiner,
+    DatasetName.EXCHANGE_RATES: ExchangeRatesRefiner,
+    DatasetName.ELECTRICITY_TARIFF_TIERS: ElectricityTariffTiersRefiner,
+    DatasetName.ELECTRICITY_TARIFF_FEES: ElectricityTariffFeesRefiner,
+    DatasetName.ELECTRICITY_TARIFF_BLOCKS: ElectricityTariffBlocksRefiner,
+    DatasetName.ELECTRICITY_TARIFF_WINDOW_SCHEDULE: ElectricityTariffWindowScheduleRefiner,
 }
 
 
 def run_refine(dataset: str) -> None:
     name = DatasetName(dataset)
     declaration = DATASETS[name]
-    spec = REFINE_SPECS[name]
     loader = ConfigLoader()
     config = declaration.config(loader)
     if not config.enabled:
         return
-    spec.pipeline(
+    REFINERS[name](
         session=initialize_spark(),
         dataset=declaration.dataset,
         config=config,
         lakehouse_config=loader.get_big_lake(),
-        silver_table=spec.silver_table,
+        silver_table=SILVER_TABLES[name],
     ).run()

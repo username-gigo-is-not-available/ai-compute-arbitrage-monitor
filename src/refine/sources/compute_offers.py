@@ -5,7 +5,7 @@ from pyspark.sql import DataFrame
 
 from refine.assets.cleaning import empty_to_null, replace_substring, strip_non_ascii, trim_whitespace
 from refine.assets.filtering import deduplicate_keep_latest, keep_latest_per_group
-from refine.base import Pipeline
+from refine.base import Refiner
 
 
 def strip_cpu_core_suffix(df: DataFrame) -> DataFrame:
@@ -18,7 +18,7 @@ def deduplicate_compute_offers(df: DataFrame) -> DataFrame:
 
 
 @dataclass
-class ComputeOffersPipeline(Pipeline):
+class ComputeOffersRefiner(Refiner):
     transform_steps: list[Callable[[DataFrame], DataFrame]] = field(
         default_factory=lambda: [
             strip_non_ascii,
