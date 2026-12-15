@@ -16,7 +16,6 @@ with offers as (
         *,
         {{ number_of_machine_gpus() }} as number_of_machine_gpus,
         gpu_price_usd_per_hr / number_of_offer_gpus as base_price_per_gpu_usd_per_hr,
-        total_price_usd_per_hr / number_of_offer_gpus as total_price_per_gpu_usd_per_hr,
         minimum_bid_price_usd / number_of_offer_gpus as minimum_bid_price_per_gpu_usd,
         gpu_tflops / number_of_offer_gpus as tflops_per_gpu
     from {{ ref('stg_compute_offers') }}
@@ -71,7 +70,8 @@ transformed as (
         machine_id,
         host_id,
 
-        total_price_per_gpu_usd_per_hr * number_of_machine_gpus as total_price_usd_per_hr,
+        -- Storage costs the same for every slice of a machine, so only the GPU price scales.
+        base_price_per_gpu_usd_per_hr * number_of_machine_gpus + storage_cost_usd_per_hr as total_price_usd_per_hr,
         base_price_per_gpu_usd_per_hr * number_of_machine_gpus as gpu_price_usd_per_hr,
         lowest_minimum_bid_price_per_gpu_usd * number_of_machine_gpus as minimum_bid_price_usd,
         storage_cost_usd_per_hr,

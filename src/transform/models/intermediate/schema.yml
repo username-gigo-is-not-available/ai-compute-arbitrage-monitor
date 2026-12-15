@@ -21,7 +21,7 @@ models:
           - not_null
 
       - name: total_price_usd_per_hr
-        description: "Total hourly price to rent the whole machine: the per-GPU total price x machine size"
+        description: "Total hourly price to rent the whole machine: the per-GPU base price x machine size, plus storage once"
         tests:
           - not_null
           - dbt_utils.expression_is_true:
