@@ -4,6 +4,10 @@ models:
   - name: stg_compute_offers
     description: "Staged Vast.ai GPU compute offers - typed and renamed from bronze"
     tests:
+      # int_compute_offers relies on it to add storage once per machine
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "abs(total_price_usd_per_hr - gpu_price_usd_per_hr - storage_cost_usd_per_hr) < 0.0001"
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns:
