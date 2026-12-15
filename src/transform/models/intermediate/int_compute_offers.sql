@@ -10,32 +10,42 @@
 -- reports them. A machine without a reported power draw (0 W, one per census) can't be costed and is dropped too;
 -- assert_stg_compute_offers_gpu_tdp_reported reports it. A $0 ask is no price, so that machine is dropped as well;
 -- assert_stg_compute_offers_ask_reported reports it.
-with single_type_machines as (
+with offers as (
+    -- An offer rents number_of_offer_gpus of its machine's number_of_machine_gpus (rented or not, ADR-020).
+    select
+        *,
+        {{ number_of_machine_gpus() }} as number_of_machine_gpus,
+        gpu_price_usd_per_hr / number_of_offer_gpus as base_price_per_gpu_usd_per_hr,
+        total_price_usd_per_hr / number_of_offer_gpus as total_price_per_gpu_usd_per_hr,
+        minimum_bid_price_usd / number_of_offer_gpus as minimum_bid_price_per_gpu_usd,
+        gpu_tflops / number_of_offer_gpus as tflops_per_gpu
+    from {{ ref('stg_compute_offers') }}
+),
+
+single_type_machines as (
     select
         machine_id,
-        snapshot_at
-    from {{ ref('stg_compute_offers') }}
+        snapshot_at,
+        min(minimum_bid_price_per_gpu_usd) as lowest_minimum_bid_price_per_gpu_usd
+    from offers
     group by machine_id, snapshot_at
     having
         count(distinct gpu_model_name) = 1
-        and count(distinct {{ number_of_machine_gpus() }}) = 1
-        and count(distinct round(gpu_price_usd_per_hr / number_of_offer_gpus, 4)) = 1
+        and count(distinct number_of_machine_gpus) = 1
+        and count(distinct round(base_price_per_gpu_usd_per_hr, 4)) = 1
 ),
 
-offers as (
-    -- An offer rents number_of_offer_gpus of its machine's number_of_machine_gpus (rented or not, ADR-020).
-    select
-        o.*,
-        {{ number_of_machine_gpus('o.number_of_offer_gpus', 'o.gpu_fraction_of_machine') }} as number_of_machine_gpus,
-        o.gpu_price_usd_per_hr / o.number_of_offer_gpus as base_price_per_gpu_usd_per_hr,
-        o.total_price_usd_per_hr / o.number_of_offer_gpus as total_price_per_gpu_usd_per_hr,
-        o.minimum_bid_price_usd / o.number_of_offer_gpus as minimum_bid_price_per_gpu_usd,
-        o.gpu_tflops / o.number_of_offer_gpus as tflops_per_gpu
-    from {{ ref('stg_compute_offers') }} as o
-    inner join single_type_machines using (machine_id, snapshot_at)
+largest_offers as (
+    -- One row per machine: its largest offer carries the specs.
+    select *
+    from offers
+    qualify
+        row_number() over (
+            partition by machine_id, snapshot_at order by number_of_offer_gpus desc, offer_id asc
+        ) = 1
 ),
 
-free_gpus as (
+available_gpus as (
     -- A GPU is free when an offer that can be rented now lists it; GPUs no offer lists count as taken (ADR-030).
     select
         machine_id,
@@ -47,25 +57,13 @@ free_gpus as (
 ),
 
 machines as (
-    -- One row per machine: its largest offer carries the specs. The window columns see all of its offers,
-    -- because qualify filters after they are computed.
     select
-        *,
-        min(minimum_bid_price_per_gpu_usd) over machine_census as lowest_minimum_bid_price_per_gpu_usd
-    from offers
-    qualify
-        row_number() over (
-            partition by machine_id, snapshot_at order by number_of_offer_gpus desc, offer_id asc
-        ) = 1
-    window machine_census as (partition by machine_id, snapshot_at)
-),
-
-machines_with_free_gpus as (
-    select
-        m.*,
-        coalesce(f.number_of_free_gpus, 0) as number_of_free_gpus
-    from machines as m
-    left join free_gpus as f using (machine_id, snapshot_at)
+        lo.*,
+        stm.lowest_minimum_bid_price_per_gpu_usd,
+        coalesce(ag.number_of_free_gpus, 0) as number_of_free_gpus
+    from largest_offers as lo
+    inner join single_type_machines as stm using (machine_id, snapshot_at)
+    left join available_gpus as ag using (machine_id, snapshot_at)
 ),
 
 transformed as (
@@ -75,10 +73,6 @@ transformed as (
 
         total_price_per_gpu_usd_per_hr * number_of_machine_gpus as total_price_usd_per_hr,
         base_price_per_gpu_usd_per_hr * number_of_machine_gpus as gpu_price_usd_per_hr,
-        -- The largest offer may be a slice of the machine (#134). CPU, RAM and disk grow with the slice, so they
-        -- scale to the machine; the DL score does not grow linearly, so it is unknown for a slice and left null.
-        if(number_of_offer_gpus = number_of_machine_gpus, deep_learning_score_per_usd, null)
-            as deep_learning_score_per_usd,
         lowest_minimum_bid_price_per_gpu_usd * number_of_machine_gpus as minimum_bid_price_usd,
         storage_cost_usd_per_hr,
         network_upload_cost_usd_per_gbit,
@@ -94,6 +88,8 @@ transformed as (
         tflops_per_gpu * number_of_machine_gpus as total_system_tflops,
         gpu_bandwidth_gbytes_per_sec,
 
+        -- The largest offer may be a slice of the machine (#134). CPU, RAM and disk grow with the slice, so they
+        -- scale to the machine; the DL scores don't grow linearly, so they are unknown for a slice and left null.
         cpu_architecture,
         cpu_model_name,
         cast(round(number_of_cpu_cores * number_of_machine_gpus / number_of_offer_gpus) as int64)
@@ -113,6 +109,8 @@ transformed as (
 
         reliability_score,
         if(number_of_offer_gpus = number_of_machine_gpus, deep_learning_score, null) as deep_learning_score,
+        if(number_of_offer_gpus = number_of_machine_gpus, deep_learning_score_per_usd, null)
+            as deep_learning_score_per_usd,
 
         {{ extract_country_code('geolocation') }} as country_code,
 
@@ -123,7 +121,7 @@ transformed as (
         cast('9999-12-31' as timestamp) as valid_to,
         processed_at
 
-    from machines_with_free_gpus
+    from machines
 )
 
 select * from transformed
