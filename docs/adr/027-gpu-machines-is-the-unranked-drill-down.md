@@ -2,7 +2,11 @@
 
 ## Status
 
-Accepted. Replaces `mart_arbitrage_opportunities` with `mart_gpu_machines`. Follows ADR-026.
+Withdrawn on 2026-12-15: `mart_gpu_machines` is dropped. Every other mart has a row per GPU variant, this one had a
+row per machine, and nothing read it. Its data stays in `fct_compute_offers`. Dropping `mart_arbitrage_opportunities`,
+for the reasons below, still stands.
+
+Originally: replaces `mart_arbitrage_opportunities` with `mart_gpu_machines`. Follows ADR-026.
 
 ## Context
 

@@ -32,7 +32,7 @@ at most ~4% (RTX 5070 Ti $0.206 → $0.214 per GPU).
   and its taken GPUs are paid that price. Every offer of a machine has the same per-GPU price (ADR-020), so its price
   is evidence for both.
 - `pct_available` = `sum(number_of_free_gpus) / sum(number_of_machine_gpus)`.
-- `mart_gpu_machines` shows `number_of_free_gpus` ("3 of 8 free").
+- `mart_gpu_machines` shows `number_of_free_gpus` ("3 of 8 free"); the mart was dropped later (ADR-027).
 
 ## Considered Options
 
