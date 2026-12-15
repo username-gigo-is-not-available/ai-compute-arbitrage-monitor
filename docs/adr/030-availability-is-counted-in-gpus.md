@@ -4,6 +4,9 @@
 
 Accepted. Changes the meaning of Available / Taken in CONTEXT.md. Follows ADR-020 and ADR-026. Closes #133.
 
+Amended on 2026-12-15: the column is named `number_of_available_gpus`, the word `CONTEXT.md` uses; it was
+`number_of_free_gpus`.
+
 ## Context
 
 `int_compute_offers` collapses a machine's offers into one row (ADR-020) and set
@@ -25,14 +28,14 @@ at most ~4% (RTX 5070 Ti $0.206 → $0.214 per GPU).
 ## Decision
 
 - A **GPU** is free when an offer that can be rented now lists it in `gpu_ids`. `int_compute_offers` replaces
-  `rentable_flag` with `number_of_free_gpus`, the distinct ids of the machine's rentable offers.
+  `rentable_flag` with `number_of_available_gpus`, the distinct ids of the machine's rentable offers.
 - GPUs that no offer lists count as taken: nobody can rent them now. The denominator is `number_of_machine_gpus`.
-- A machine is available when `number_of_free_gpus > 0` and taken when `number_of_free_gpus <
+- A machine is available when `number_of_available_gpus > 0` and taken when `number_of_available_gpus <
   number_of_machine_gpus`. A partly rented machine counts in **both** medians: its free GPUs compete at its price,
   and its taken GPUs are paid that price. Every offer of a machine has the same per-GPU price (ADR-020), so its price
   is evidence for both.
-- `pct_available` = `sum(number_of_free_gpus) / sum(number_of_machine_gpus)`.
-- `mart_gpu_machines` shows `number_of_free_gpus` ("3 of 8 free"); the mart was dropped later (ADR-027).
+- `pct_available` = `sum(number_of_available_gpus) / sum(number_of_machine_gpus)`.
+- `mart_gpu_machines` shows `number_of_available_gpus` ("3 of 8 free"); the mart was dropped later (ADR-027).
 
 ## Considered Options
 

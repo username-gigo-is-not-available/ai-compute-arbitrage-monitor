@@ -45,11 +45,11 @@ largest_offers as (
 ),
 
 available_gpus as (
-    -- A GPU is free when an offer that can be rented now lists it; GPUs no offer lists count as taken (ADR-030).
+    -- A GPU is available when an offer that can be rented now lists it; GPUs no offer lists count as taken (ADR-030).
     select
         machine_id,
         snapshot_at,
-        count(distinct gpu_id) as number_of_free_gpus
+        count(distinct gpu_id) as number_of_available_gpus
     from offers, unnest(gpu_ids) as gpu_id
     where rentable_flag
     group by machine_id, snapshot_at
@@ -59,7 +59,7 @@ machines as (
     select
         lo.*,
         stm.lowest_minimum_bid_price_per_gpu_usd,
-        coalesce(ag.number_of_free_gpus, 0) as number_of_free_gpus
+        coalesce(ag.number_of_available_gpus, 0) as number_of_available_gpus
     from largest_offers as lo
     inner join single_type_machines as stm using (machine_id, snapshot_at)
     left join available_gpus as ag using (machine_id, snapshot_at)
@@ -115,7 +115,7 @@ transformed as (
         {{ extract_country_code('geolocation') }} as country_code,
 
         verification_flag,
-        number_of_free_gpus,
+        number_of_available_gpus,
 
         snapshot_at as valid_from,
         cast('9999-12-31' as timestamp) as valid_to,

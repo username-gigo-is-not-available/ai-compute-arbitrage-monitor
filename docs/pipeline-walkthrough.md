@@ -93,11 +93,11 @@ Renames and types the columns. Still one row per offer.
    part of it (here ×5/4). The DL score doesn't grow in step with GPUs, so it is left blank then (#134).
 4. **Price for the whole machine:** $0.40 per GPU × 5 = **$2.00/hr**. The per-GPU price is the same on
    every slice; the same test checks it.
-5. **Free GPUs:** the distinct `gpu_ids` listed by slices that can be rented now. The rest are taken
+5. **Available GPUs:** the distinct `gpu_ids` listed by slices that can be rented now. The rest are taken
    (rented, switched off by its owner, or in no listed slice; the data cannot tell these apart). A machine
-   with some GPUs free and some taken counts as both available and taken (ADR-030).
+   with some GPUs available and some taken counts as both available and taken (ADR-030).
 
-| machine_id | GPU | GPUs | price/hr | free GPUs |
+| machine_id | GPU | GPUs | price/hr | available GPUs |
 |---|---|---|---|---|
 | 15489 | RTX 4090 | 5 | $2.00 | 5 |
 
