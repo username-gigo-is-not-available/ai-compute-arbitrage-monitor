@@ -8,6 +8,10 @@ A dbt project that ingests Vast.ai GPU compute offers, joins them with Macedonia
 A physical GPU server listed on Vast.ai, identified by `machine_id`. The unit of market-benchmarking: every offer on a machine has the same per-GPU price, and its **machine size** (total GPU count, rented or not) is known from any one of its offers (ADR-020).
 _Avoid_: Node, instance, box
 
+**GPU variant**:
+A GPU model with a specific memory size, e.g. RTX 3080 12 GB, which is a different variant from RTX 3080 10 GB. The level at which the marts show prices and profit.
+_Avoid_: GPU model (one model can have several memory sizes), SKU
+
 **Offer**:
 A single Vast.ai rental listing — one slice of a machine's GPUs, at the machine's price. Identified by `offer_id`. A machine is usually listed as several overlapping offers (e.g. 1, 2 and all of its GPUs), so offers count listings, not GPUs.
 _Avoid_: Instance, node, machine (these conflate the listing with the physical server)

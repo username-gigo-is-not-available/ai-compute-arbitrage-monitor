@@ -51,32 +51,21 @@ spine_with_window as (
 ),
 
 
--- One row per GPU variant (model + memory), the grain of mart_gpu_history (#40). Hosts report specs per machine
--- and one card varies (a 4090 24GB reports 150-600 W), so the variant takes the median of its current machines,
--- like mart_gpu_history (#53). A reported 0 is no value.
-gpu_specs as (
+-- The variant's specs and ask in the latest census. They are the same under every tariff tier, so any tier's row
+-- will do; the tiers priced below are the ones in force now, which may be newer than the census.
+gpu_variants as (
     select
         gpu_model_name,
         gpu_memory_gb,
-        approx_quantiles(nullif(gpu_tdp_watts, 0), 100)[offset(50)] as gpu_tdp_watts,
-        approx_quantiles(nullif(tflops_per_gpu, 0), 100)[offset(50)] as tflops_per_gpu,
-        approx_quantiles(gpu_bandwidth_gbytes_per_sec, 100)[offset(50)] as gpu_bandwidth_gbytes_per_sec,
-        approx_quantiles(gpu_max_cuda_version_supported, 100)[offset(50)] as gpu_max_cuda_version_supported
-    from {{ ref('fct_compute_offers') }}
-    where cast(valid_to as date) = date '9999-12-31'
-    group by gpu_model_name, gpu_memory_gb
-),
-
-
-market_revenue as (
-    -- Median per-GPU ask across the variant's machines in the latest census (ADR-020): machines differ in size, so
-    -- a median of whole-machine prices would not be a per-GPU price.
-    select
-        gpu_model_name,
-        gpu_memory_gb,
-        approx_quantiles(revenue_per_gpu_usd_per_hr, 100)[offset(50)] as market_ask_per_gpu_usd_per_hr
-    from {{ ref('fct_compute_offers') }}
-    where cast(valid_to as date) = date '9999-12-31'
+        any_value(gpu_tdp_watts) as gpu_tdp_watts,
+        any_value(tflops_per_gpu) as tflops_per_gpu,
+        any_value(gpu_bandwidth_gbytes_per_sec) as gpu_bandwidth_gbytes_per_sec,
+        any_value(gpu_max_cuda_version_supported) as gpu_max_cuda_version_supported,
+        any_value(market_ask_per_gpu_usd_per_hr) as market_ask_per_gpu_usd_per_hr
+    from {{ ref('int_gpu_variants') }}
+    where
+        valid_to = timestamp '9999-12-31'
+        and verification = 'all'
     group by gpu_model_name, gpu_memory_gb
 ),
 
@@ -105,13 +94,13 @@ combined as (
         sw.day_of_week,
         sw.hour,
         sw.tariff_window_type,
-        gs.gpu_model_name,
-        gs.gpu_tdp_watts,
-        gs.tflops_per_gpu,
-        gs.gpu_memory_gb,
-        gs.gpu_bandwidth_gbytes_per_sec,
-        gs.gpu_max_cuda_version_supported,
-        mr.market_ask_per_gpu_usd_per_hr,
+        gv.gpu_model_name,
+        gv.gpu_tdp_watts,
+        gv.tflops_per_gpu,
+        gv.gpu_memory_gb,
+        gv.gpu_bandwidth_gbytes_per_sec,
+        gv.gpu_max_cuda_version_supported,
+        gv.market_ask_per_gpu_usd_per_hr,
         tr.tariff_tier_skey,
         tr.consumer_category,
         tr.tariff_value,
@@ -122,11 +111,7 @@ combined as (
         tr.vat_rate,
         er.usd_to_mkd_rate
     from spine_with_window as sw
-    cross join gpu_specs as gs
-    inner join market_revenue as mr
-        on
-            gs.gpu_model_name = mr.gpu_model_name
-            and gs.gpu_memory_gb = mr.gpu_memory_gb
+    cross join gpu_variants as gv
     inner join tariff_rates as tr
         on tr.tariff_window_type = sw.tariff_window_type
     cross join exchange_rate as er
