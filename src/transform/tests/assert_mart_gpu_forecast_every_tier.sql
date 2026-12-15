@@ -20,7 +20,7 @@ expected_tiers as (
         tariff_window_type,
         count(*) as expected_tier_count
     from {{ ref('dim_electricity_tariff_tiers') }}
-    where is_latest = true
+    where valid_to = timestamp '9999-12-31'
     group by tariff_window_type
 ),
 

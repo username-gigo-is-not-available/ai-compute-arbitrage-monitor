@@ -62,11 +62,6 @@ models:
       - name: valid_to
         description: "When this tariff version is superseded (the next version's valid_from) - 9999-12-31 means currently active"
 
-      - name: is_latest
-        description: "True if this is the currently active version of the tariff"
-        tests:
-          - not_null
-
     tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
@@ -78,6 +73,7 @@ models:
       - dbt_utils.expression_is_true:
           arguments:
             expression: "valid_from < valid_to"
+      - assert_closed_at_next_version
       - assert_scd2_double_active:
           arguments:
             natural_key_columns:
@@ -143,11 +139,6 @@ models:
       - name: valid_to
         description: "When this fee version is superseded (the next version's valid_from) - 9999-12-31 means currently active"
 
-      - name: is_latest
-        description: "True if this is the currently active version of the fee"
-        tests:
-          - not_null
-
     tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
@@ -158,6 +149,7 @@ models:
       - dbt_utils.expression_is_true:
           arguments:
             expression: "valid_from < valid_to"
+      - assert_closed_at_next_version
       - assert_scd2_double_active:
           arguments:
             natural_key_columns:
@@ -223,11 +215,6 @@ models:
       - name: valid_to
         description: "When this block definition is superseded (the next version's valid_from) - 9999-12-31 means currently active"
 
-      - name: is_latest
-        description: "True if this is the currently active block definition"
-        tests:
-          - not_null
-
     tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
@@ -239,6 +226,7 @@ models:
       - dbt_utils.expression_is_true:
           arguments:
             expression: "valid_from < valid_to"
+      - assert_closed_at_next_version
       - assert_scd2_double_active:
           arguments:
             natural_key_columns:
@@ -294,11 +282,6 @@ models:
       - name: valid_to
         description: "When this schedule assignment is superseded (the next version's valid_from) - 9999-12-31 means currently active"
 
-      - name: is_latest
-        description: "True if this is the currently active assignment for this day/hour slot"
-        tests:
-          - not_null
-
     tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
@@ -309,6 +292,7 @@ models:
       - dbt_utils.expression_is_true:
           arguments:
             expression: "valid_from < valid_to"
+      - assert_closed_at_next_version
       - assert_scd2_double_active:
           arguments:
             natural_key_columns:
@@ -373,11 +357,6 @@ models:
       - name: valid_to
         description: "Date from which this rate is superseded - null means currently active"
 
-      - name: is_latest
-        description: "True if this is the most recent rate snapshot for the currency pair"
-        tests:
-          - not_null
-
     tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
@@ -388,6 +367,9 @@ models:
       - dbt_utils.expression_is_true:
           arguments:
             expression: "valid_from < valid_to"
+      - assert_closed_at_next_version:
+          arguments:
+            partition_by: [from_currency, to_currency]
       - assert_scd2_double_active:
           arguments:
             natural_key_columns:
@@ -809,6 +791,7 @@ models:
       - dbt_utils.expression_is_true:
           arguments:
             expression: "valid_from < valid_to"
+      - assert_closed_at_next_version
       - assert_scd2_double_active:
           arguments:
             natural_key_columns:
@@ -820,20 +803,3 @@ models:
             natural_key_columns:
               - machine_id
               - tariff_tier_skey
-
-unit_tests:
-  # EVN version B (2027) drops block 4. Block 4's 2026 row must end where version B starts, not stay active forever
-  # next to version B's blocks (#143).
-  - name: dim_electricity_tariff_blocks_dropped_key_ends_at_next_version
-    model: dim_electricity_tariff_blocks
-    given:
-      - input: ref('int_electricity_tariff_blocks')
-        rows:
-          - {consumer_category: household, tariff_window_type: high, tariff_block_number: 1, lower_bound_kwh: 0, upper_bound_kwh: 210, valid_from: "2026-01-01 00:00:00"}
-          - {consumer_category: household, tariff_window_type: high, tariff_block_number: 4, lower_bound_kwh: 1100, upper_bound_kwh: null, valid_from: "2026-01-01 00:00:00"}
-          - {consumer_category: household, tariff_window_type: high, tariff_block_number: 1, lower_bound_kwh: 0, upper_bound_kwh: 250, valid_from: "2027-01-01 00:00:00"}
-    expect:
-      rows:
-        - {tariff_block_number: 1, valid_from: "2026-01-01 00:00:00", valid_to: "2027-01-01 00:00:00", is_latest: false}
-        - {tariff_block_number: 4, valid_from: "2026-01-01 00:00:00", valid_to: "2027-01-01 00:00:00", is_latest: false}
-        - {tariff_block_number: 1, valid_from: "2027-01-01 00:00:00", valid_to: "9999-12-31 00:00:00", is_latest: true}

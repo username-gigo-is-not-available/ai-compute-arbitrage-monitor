@@ -6,7 +6,8 @@
         'field': 'valid_from',
         'data_type': 'date'
     },
-    cluster_by   = ['from_currency', 'to_currency']
+    cluster_by   = ['from_currency', 'to_currency'],
+    post_hook    = "{{ close_old_versions(partition_by=['from_currency', 'to_currency']) }}"
     )
 }}
 with source as (
@@ -38,11 +39,7 @@ scd as (
         value,
         inverse_value,
         cast(timestamp as date) as valid_from,
-        coalesce(
-            cast({{ valid_to('timestamp', 'from_currency, to_currency') }} as date),
-            date '9999-12-31'
-        ) as valid_to,
-        {{ is_latest('timestamp', 'from_currency, to_currency') }} as is_latest
+        date '9999-12-31' as valid_to
     from changes_only
 )
 

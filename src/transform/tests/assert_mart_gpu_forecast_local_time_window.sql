@@ -18,7 +18,7 @@ select
 from local_hours as l
 left join {{ ref('dim_electricity_tariff_window_schedule') }} as s
     on
-        s.is_latest = true
+        s.valid_to = timestamp '9999-12-31'
         and s.day_of_week = mod(extract(dayofweek from l.local_forecast_datetime) + 5, 7) + 1
         and s.hour = extract(hour from l.local_forecast_datetime)
 where

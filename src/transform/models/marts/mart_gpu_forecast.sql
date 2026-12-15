@@ -34,7 +34,7 @@ schedule as (
         hour,
         tariff_window_type
     from {{ ref('dim_electricity_tariff_window_schedule') }}
-    where is_latest = true
+    where valid_to = timestamp '9999-12-31'
 ),
 
 spine_with_window as (
