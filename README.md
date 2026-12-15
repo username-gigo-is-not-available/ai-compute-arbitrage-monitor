@@ -11,7 +11,6 @@ rates — then models them into analytical outputs that answer arbitrage questio
 
 | Question                                                                       | Where to look                  |
 |--------------------------------------------------------------------------------|--------------------------------|
-| What do machines like mine ask (GPU, reliability, network, country)?           | `mart_gpu_machines`            |
 | Which GPU is worth hosting, by its typical machine's profit per GPU?           | `mart_gpu_profitability`       |
 | How big and healthy is each GPU's market (machines, verified, available)?      | `mart_gpu_model_summary`       |
 | Does profitability change by time of day (high vs low tariff hours)?           | `mart_gpu_history`             |
@@ -262,18 +261,7 @@ After all four complete, `gpu_arbitrage__marts` will trigger automatically.
 
 ---
 
-### 5. Reliability vs Ask — Machines
-
-| Field        | Detail                                                              |
-| :----------- | :------------------------------------------------------------------ |
-| **Chart type**   | Scatter plot                                                    |
-| **Name**         | Machines scatter                                                |
-| **Mart source**  | `mart_gpu_machines`                                             |
-| **What it shows**| Each current machine of a GPU variant by reliability vs ask per GPU |
-
----
-
-### 6. Profit per TFLOP — GPU Variants
+### 5. Profit per TFLOP — GPU Variants
 
 | Field        | Detail                                                              |
 | :----------- | :------------------------------------------------------------------ |
@@ -284,24 +272,12 @@ After all four complete, `gpu_arbitrage__marts` will trigger automatically.
 
 ---
 
-### 7. Available Offers Scorecard
-
-| Field        | Detail                                                              |
-| :----------- | :------------------------------------------------------------------ |
-| **Chart type**   | Scorecard (KPI tile)                                            |
-| **Name**         | Scorecard                                                       |
-| **Mart source**  | `mart_gpu_machines`                                             |
-| **What it shows**| Count of machines with a free GPU right now (`number_of_free_gpus > 0`) |
-
----
-
 ## Mart Sources Summary
 
 | Mart                         | Used by charts                                      |
 | :--------------------------- | :-------------------------------------------------- |
 | `mart_gpu_profitability`     | GPU Profitability Rate by Tariff, Typical Profit per GPU, Profit per TFLOP |
 | `mart_gpu_history`           | Profit Over Time by GPU, Profit by Day and Hour     |
-| `mart_gpu_machines`          | Reliability vs Ask, Available Offers Scorecard      |
 
 ## Data Lineage & Model Docs
 
@@ -373,7 +349,7 @@ gpu-arbitrage-monitor/
 │           ├── staging/            # stg_compute_offers, stg_exchange_rates, ...
 │           ├── intermediate/       # int_compute_offers, int_exchange_rates, ...
 │           ├── warehouse/          # fct_compute_offers, dim_exchange_rates, ...
-│           └── marts/              # mart_gpu_profitability, mart_gpu_machines, ...
+│           └── marts/              # mart_gpu_profitability, mart_gpu_history, ...
 │
 ├── infra/
 │   ├── airflow/

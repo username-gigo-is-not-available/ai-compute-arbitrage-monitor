@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted. Shapes Track B (the API). Amends ADR-021 (the app is the Django API) and ADR-026 (see its amendment).
+Accepted. Shapes Track B (the API). Amended on 2026-12-15: four marts and no `machines` endpoint, since
+`mart_gpu_machines` is dropped (ADR-027). Amends ADR-021 (the app is the Django API) and ADR-026 (see its amendment).
 
 ## Context
 
@@ -20,14 +21,14 @@ ORM has no maintained BigQuery backend.
   separate from the Airflow metastore, so resetting Airflow never touches the API's data.
 - **Django owns the tables.** Each mart is a Django model (an `id`, plus a unique constraint on the mart's grain) and
   migrations track its columns, so each column is declared once.
-- **`sync_marts` copies all five marts in one transaction.** A Django management command replaces every table inside
+- **`sync_marts` copies all four marts in one transaction.** A Django management command replaces every table inside
   one `transaction.atomic()`: readers see yesterday's complete data until the commit, a failure rolls everything
   back, and the API never mixes two days. It runs last in the marts DAG, `dbt run >> dbt test >> sync_marts`, as
   `python -m django sync_marts` through the existing `PythonJobStrategy`, so a failed mart test never publishes.
 - **Read-only and public, with no users until a feature stores something per host** (a saved setup, an alert, a
   watchlist, #110). The data is public market and tariff data, so there are no accounts and no authentication; `GET` only. Abuse is handled by DRF's `AnonRateThrottle`, 60 requests per minute per IP.
 - **Every list endpoint is paged** (100 per page) and states the opinions it applied and its `census_date`.
-- **URLs are `/api/v1/gpus/<view>/`**: `profitability`, `summary`, `machines`, `history`, `forecast`, built in that
+- **URLs are `/api/v1/gpus/<view>/`**: `profitability`, `summary`, `history`, `forecast`, built in that
   order.
 - **Tests run on Postgres**, locally and as a CI service container, since SQLite orders `NULL`s the other way.
 - **Local only for now.** Postgres runs in Docker on the laptop, like the daily Airflow (ADR-028); a showcase would
