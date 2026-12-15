@@ -99,6 +99,15 @@ cost_metrics as (
         *,
         {{ cost_usd_per_hr('total_system_kwh_per_hr') }} as cost_usd_per_hr
     from calculations
+),
+
+profit_metrics as (
+    select
+        *,
+        revenue_usd_per_hr - cost_usd_per_hr as profit_usd_per_hr,
+        cost_usd_per_hr / nullif(total_system_tflops, 0) as cost_per_tflop_usd,
+        (revenue_usd_per_hr - cost_usd_per_hr) / nullif(total_system_tflops, 0) as profit_per_tflop_usd
+    from cost_metrics
 )
 
 select
@@ -171,11 +180,8 @@ select
     vat_rate,
 
     cost_usd_per_hr,
+    profit_usd_per_hr,
+    cost_per_tflop_usd,
+    profit_per_tflop_usd
 
-    revenue_usd_per_hr - cost_usd_per_hr as profit_usd_per_hr,
-
-    cost_usd_per_hr / nullif(total_system_tflops, 0) as cost_per_tflop_usd,
-
-    (revenue_usd_per_hr - cost_usd_per_hr) / nullif(total_system_tflops, 0) as profit_per_tflop_usd
-
-from cost_metrics
+from profit_metrics

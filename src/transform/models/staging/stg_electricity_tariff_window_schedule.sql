@@ -1,5 +1,6 @@
 {{ config(
     materialized = 'incremental',
+    on_schema_change = 'append_new_columns',
     unique_key = ['day_of_week', 'start_hour', 'end_hour', 'valid_from'],
     tags = ['electricity_tariff_window_schedule']
 ) }}
