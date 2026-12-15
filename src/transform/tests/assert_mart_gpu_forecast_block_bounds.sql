@@ -9,7 +9,7 @@ with blocks as (
         tariff_window_type,
         max(tariff_block_number) as last_block_number
     from {{ ref('dim_electricity_tariff_blocks') }}
-    where is_latest = true
+    where valid_to = timestamp '9999-12-31'
     group by consumer_category, tariff_window_type
 )
 

@@ -5,6 +5,11 @@
 Accepted. Amends ADR-012: the close-out still fires on supersession or absence, but closes at
 the next census date in the table instead of the newest.
 
+Amended on 2026-12-15: the rule now covers all six dwh models through one post-hook, `close_old_versions`. Before, the
+dims used `with_snapshot_valid_to`, `valid_to` and `is_latest`. The `is_latest` column is gone: a current row has
+`valid_to = 9999-12-31`. The dims stay full tables, so they hold open rows between the rebuild and the post-hook.
+`assert_closed_at_next_version` checks the result, since a dbt unit test can't run a post-hook.
+
 ## Context
 
 ADR-012's post-hook set `valid_to = max(valid_from)` on every older open row. That is the next

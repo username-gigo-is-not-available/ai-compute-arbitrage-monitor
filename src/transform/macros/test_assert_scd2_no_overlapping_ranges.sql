@@ -1,5 +1,5 @@
 -- Two rows per natural key whose half-open [valid_from, valid_to) ranges overlap, active or not. Adjacent ranges
--- (one ends where the next starts) are how valid_to and the fct post-hook close a row, so they are not flagged.
+-- (one ends where the next starts) are how the close_old_versions post-hook closes a row, so they are not flagged.
 -- Used from schema.yml as assert_scd2_no_overlapping_ranges: dbt drops the test_ prefix.
 {% macro test_assert_scd2_no_overlapping_ranges(
     model,

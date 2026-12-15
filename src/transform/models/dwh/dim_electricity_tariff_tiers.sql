@@ -1,13 +1,10 @@
 {{ config(
     tags         = ['electricity_tariff_tiers'],
-    materialized = 'table'
+    materialized = 'table',
+    post_hook    = "{{ close_old_versions() }}"
 ) }}
 with source as (
     select * from {{ ref('int_electricity_tariff_tiers') }}
-),
-
-versioned as (
-    {{ with_snapshot_valid_to('source') }}
 ),
 
 scd as (
@@ -24,9 +21,8 @@ scd as (
         tariff_window_type,
         tariff_block_number,
         valid_from,
-        valid_to,
-        valid_to = timestamp '9999-12-31' as is_latest
-    from versioned
+        timestamp '9999-12-31' as valid_to
+    from source
 )
 
 select * from scd
