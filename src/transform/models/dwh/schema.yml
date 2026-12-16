@@ -367,9 +367,7 @@ models:
       - dbt_utils.expression_is_true:
           arguments:
             expression: "valid_from < valid_to"
-      - assert_closed_at_next_version:
-          arguments:
-            partition_by: [from_currency, to_currency]
+      - assert_closed_at_next_version
       - assert_scd2_double_active:
           arguments:
             natural_key_columns:
