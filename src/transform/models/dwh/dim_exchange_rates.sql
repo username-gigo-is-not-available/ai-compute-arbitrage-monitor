@@ -7,7 +7,7 @@
         'data_type': 'date'
     },
     cluster_by   = ['from_currency', 'to_currency'],
-    post_hook    = "{{ close_old_versions(partition_by=['from_currency', 'to_currency']) }}"
+    post_hook    = "{{ close_old_versions() }}"
     )
 }}
 with source as (
