@@ -75,39 +75,46 @@ joined as (
             and cast(o.valid_from as date) < er.valid_to
 
     -- Tariff validity is a UTC instant (the start of EVN's local date, ADR-021), like the census time.
-    inner join {{ ref('int_electricity_tariff_rates') }} as r
+    inner join {{ ref('dim_electricity_tariff_rates') }} as r
         on
             o.valid_from >= r.valid_from
             and o.valid_from < r.valid_to
 ),
 
-calculations as (
+revenue_and_power as (
     select
         *,
-        (gpu_tdp_watts * number_of_machine_gpus) / 1000.0 as total_system_kwh_per_hr,
-        (gpu_tdp_watts * number_of_machine_gpus) / 1000.0
-        / nullif(total_system_tflops, 0) as kwh_per_tflop,
         total_price_usd_per_hr as revenue_usd_per_hr,
-        total_price_usd_per_hr / nullif(number_of_machine_gpus, 0)
-            as revenue_per_gpu_usd_per_hr
+        gpu_tdp_watts * number_of_machine_gpus / 1000.0 as total_system_kwh_per_hr
     from joined
 ),
 
 -- Cost is what running the GPU adds to the bill; the monthly access fee is paid whether it runs or not (ADR-025).
-cost_metrics as (
+cost as (
     select
         *,
         {{ cost_usd_per_hr('total_system_kwh_per_hr') }} as cost_usd_per_hr
-    from calculations
+    from revenue_and_power
 ),
 
-profit_metrics as (
+profit as (
     select
         *,
-        revenue_usd_per_hr - cost_usd_per_hr as profit_usd_per_hr,
+        revenue_usd_per_hr - cost_usd_per_hr as profit_usd_per_hr
+    from cost
+),
+
+metrics as (
+    select
+        *,
+        revenue_usd_per_hr / number_of_machine_gpus as revenue_per_gpu_usd_per_hr,
+        cost_usd_per_hr / number_of_machine_gpus as cost_per_gpu_usd_per_hr,
+        profit_usd_per_hr / number_of_machine_gpus as profit_per_gpu_usd_per_hr,
+
+        total_system_kwh_per_hr / nullif(total_system_tflops, 0) as kwh_per_tflop,
         cost_usd_per_hr / nullif(total_system_tflops, 0) as cost_per_tflop_usd,
-        (revenue_usd_per_hr - cost_usd_per_hr) / nullif(total_system_tflops, 0) as profit_per_tflop_usd
-    from cost_metrics
+        profit_usd_per_hr / nullif(total_system_tflops, 0) as profit_per_tflop_usd
+    from profit
 )
 
 select
@@ -181,7 +188,9 @@ select
 
     cost_usd_per_hr,
     profit_usd_per_hr,
+    cost_per_gpu_usd_per_hr,
+    profit_per_gpu_usd_per_hr,
     cost_per_tflop_usd,
     profit_per_tflop_usd
 
-from profit_metrics
+from metrics

@@ -17,7 +17,7 @@ with variants as (
         *,
         valid_from as census_at,
         {{ evn_date('valid_from') }} as census_date
-    from {{ ref('int_gpu_variants') }}
+    from {{ ref('mart_gpu_variants') }}
     where verification = 'all'
 ),
 
@@ -64,14 +64,8 @@ select
     v.taken_market_ask_per_gpu_usd_per_hr,
 
     v.median_profit_per_gpu_usd_per_hr,
-    v.avg_profit_per_gpu_usd_per_hr,
-    v.min_profit_per_gpu_usd_per_hr,
-    v.max_profit_per_gpu_usd_per_hr,
 
     v.median_profit_per_tflop_usd,
-    v.avg_profit_per_tflop_usd,
-    v.min_profit_per_tflop_usd,
-    v.max_profit_per_tflop_usd,
 
     v.tariff_tier_skey,
     v.consumer_category,

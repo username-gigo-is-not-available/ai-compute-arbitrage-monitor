@@ -122,7 +122,7 @@ On 2026-10-05: 13,069 offers → **7,338 machines**, 23,362 GPUs (19 mixed machi
 
 ### 3d. The marts: the answers
 
-`int_gpu_variants` first calculates the typical machine (the medians) of each GPU variant, per census, tier and
+`mart_gpu_variants` first calculates the typical machine (the medians) of each GPU variant, per census, tier and
 verification. Profitability, forecast and history read it; the model summary counts machines in the fact table.
 
 | Mart | Question it answers |

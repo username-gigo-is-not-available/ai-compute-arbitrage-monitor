@@ -12,7 +12,6 @@ with current_machines as (
         gpu_architecture,
         gpu_model_name,
         gpu_memory_gb,
-        tflops_per_gpu,
         number_of_machine_gpus,
         kwh_per_tflop,
         verification_flag,
@@ -27,10 +26,6 @@ select
     gpu_architecture,
     gpu_model_name,
     gpu_memory_gb,
-
-    -- Hosts report TFLOPS per machine and one card varies, so the variant takes the median (#53). A reported 0 is
-    -- no value.
-    approx_quantiles(nullif(tflops_per_gpu, 0), 100)[offset(50)] as tflops_per_gpu,
 
     count(*) as number_of_machines,
     sum(number_of_machine_gpus) as total_number_of_machine_gpus,
