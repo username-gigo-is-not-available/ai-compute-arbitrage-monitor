@@ -32,5 +32,5 @@ select
     pct_profitable,
 
     valid_from
-from {{ ref('int_gpu_variants') }}
+from {{ ref('mart_gpu_variants') }}
 where valid_to = timestamp '9999-12-31'

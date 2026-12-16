@@ -62,7 +62,7 @@ gpu_variants as (
         any_value(gpu_bandwidth_gbytes_per_sec) as gpu_bandwidth_gbytes_per_sec,
         any_value(gpu_max_cuda_version_supported) as gpu_max_cuda_version_supported,
         any_value(market_ask_per_gpu_usd_per_hr) as market_ask_per_gpu_usd_per_hr
-    from {{ ref('int_gpu_variants') }}
+    from {{ ref('mart_gpu_variants') }}
     where
         valid_to = timestamp '9999-12-31'
         and verification = 'all'
@@ -73,7 +73,7 @@ gpu_variants as (
 -- The rates in force now. Block bounds are for a 30-day billing period; the app scales them (ADR-021).
 tariff_rates as (
     select *
-    from {{ ref('int_electricity_tariff_rates') }}
+    from {{ ref('dim_electricity_tariff_rates') }}
     where valid_to = timestamp '9999-12-31'
 ),
 
@@ -96,6 +96,7 @@ combined as (
         sw.tariff_window_type,
         gv.gpu_model_name,
         gv.gpu_tdp_watts,
+        gv.gpu_tdp_watts / 1000.0 as kwh_per_gpu_per_hr,
         gv.tflops_per_gpu,
         gv.gpu_memory_gb,
         gv.gpu_bandwidth_gbytes_per_sec,
@@ -122,8 +123,7 @@ combined as (
 metrics as (
     select
         *,
-        gpu_tdp_watts / 1000.0 as kwh_per_gpu_per_hr,
-        {{ cost_usd_per_hr('gpu_tdp_watts / 1000.0') }} as cost_per_gpu_usd_per_hr
+        {{ cost_usd_per_hr('kwh_per_gpu_per_hr') }} as cost_per_gpu_usd_per_hr
     from combined
 )
 
@@ -143,10 +143,6 @@ select
     kwh_per_gpu_per_hr,
     market_ask_per_gpu_usd_per_hr,
     cost_per_gpu_usd_per_hr,
-    market_ask_per_gpu_usd_per_hr - cost_per_gpu_usd_per_hr as profit_per_gpu_usd_per_hr,
-    cost_per_gpu_usd_per_hr / nullif(tflops_per_gpu, 0) as cost_per_tflop_usd,
-    (market_ask_per_gpu_usd_per_hr - cost_per_gpu_usd_per_hr)
-    / nullif(tflops_per_gpu, 0) as profit_per_tflop_usd,
 
     tariff_tier_skey,
     consumer_category,
