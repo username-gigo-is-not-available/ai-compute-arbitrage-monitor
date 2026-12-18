@@ -858,10 +858,43 @@ models:
 
   - name: fct_gpu_variants
     description: >
-      The typical machine of each GPU variant (model + memory), calculated once from fct_compute_offers and
-      fct_compute_offers_by_tier, and read by
-      mart_gpu_profitability, mart_gpu_history and mart_gpu_forecast. One row per variant, census, tariff tier and
-      verification value; no row for all machines together, since a host is always one value (ADR-026 amendment).
+      The typical machine of each GPU variant (model + memory): machine counts and the medians of specs and ask. One row
+      per variant, census and verification value; no row for all machines together, since a host is always one value
+      (ADR-026 amendment). Read by mart_gpu_profitability, mart_gpu_history and mart_gpu_forecast.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - valid_from
+              - gpu_model_name
+              - gpu_memory_gb
+              - verification_flag
+    columns:
+      - name: valid_from
+        description: "Time of the census"
+        tests:
+          - not_null
+      - name: valid_to
+        description: "Time of the next census - 9999-12-31 for the latest one"
+        tests:
+          - not_null
+      - name: verification_flag
+        description: "Vast.ai verification value of the machines behind the row; a host is always one of them"
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [ 'verified', 'unverified', 'deverified' ]
+      - name: number_of_machines
+        description: "Machines behind the medians"
+        tests:
+          - not_null
+
+  - name: fct_gpu_variants_by_tier
+    description: >
+      Median cost and profit of each GPU variant in fct_gpu_variants under every tariff tier (ADR-031), from each
+      machine's own cost and profit in fct_compute_offers_by_tier. One row per variant, census, verification value and
+      tariff tier. Read by mart_gpu_profitability and mart_gpu_history.
     tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
@@ -887,8 +920,12 @@ models:
           - accepted_values:
               arguments:
                 values: [ 'verified', 'unverified', 'deverified' ]
-      - name: number_of_machines
-        description: "Machines behind the medians"
+      - name: tariff_tier_skey
+        description: "Foreign key to dim_electricity_tariff_tiers"
+        tests:
+          - not_null
+      - name: median_profit_per_gpu_usd_per_hr
+        description: "Median of each machine's profit per GPU in USD/hr for this tariff tier"
         tests:
           - not_null
 
