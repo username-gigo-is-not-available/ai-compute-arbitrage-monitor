@@ -6,6 +6,24 @@
 -- variant, census, tariff tier and verification. A host is always one verification value, so there is no row for
 -- all machines together (ADR-026 amendment). Every machine counts, available or taken. Values are per GPU, since
 -- machines differ in size.
+with machines_by_tier as (
+    select
+        o.*,
+        t.tariff_tier_skey,
+        t.consumer_category,
+        t.tariff_window_type,
+        t.tariff_block_number,
+        t.cost_per_gpu_usd_per_hr,
+        t.profit_usd_per_hr,
+        t.profit_per_gpu_usd_per_hr,
+        t.profit_per_tflop_usd
+    from {{ ref('fct_compute_offers') }} as o
+    inner join {{ ref('fct_compute_offers_by_tier') }} as t
+        on
+            t.machine_id = o.machine_id
+            and t.valid_from = o.valid_from
+)
+
 select
     valid_from,
     valid_to,
@@ -49,7 +67,7 @@ select
 
     round(100.0 * countif(profit_usd_per_hr > 0) / count(*), 2) as pct_profitable
 
-from {{ ref('fct_compute_offers') }}
+from machines_by_tier
 group by
     valid_from,
     valid_to,

@@ -1,4 +1,4 @@
--- Verify that the derived cost/profit metrics in fct_compute_offers are internally consistent (ADR-021).
+-- Verify that the derived cost/profit metrics in fct_compute_offers_by_tier are internally consistent (ADR-021).
 --   1. profit = revenue_usd_per_hr - cost
 --   2. cost per TFLOP = cost / total_system_tflops
 --   3. profit per TFLOP = profit / total_system_tflops
@@ -8,19 +8,23 @@
 
 with invariant_check as (
     select
-        machine_id,
-        valid_from,
-        tariff_tier_skey,
-        revenue_usd_per_hr,
-        total_system_tflops,
-        number_of_machine_gpus,
-        cost_usd_per_hr,
-        profit_usd_per_hr,
-        cost_per_gpu_usd_per_hr,
-        profit_per_gpu_usd_per_hr,
-        cost_per_tflop_usd,
-        profit_per_tflop_usd
-    from {{ ref('fct_compute_offers') }}
+        t.machine_id,
+        t.valid_from,
+        t.tariff_tier_skey,
+        o.revenue_usd_per_hr,
+        o.total_system_tflops,
+        o.number_of_machine_gpus,
+        t.cost_usd_per_hr,
+        t.profit_usd_per_hr,
+        t.cost_per_gpu_usd_per_hr,
+        t.profit_per_gpu_usd_per_hr,
+        t.cost_per_tflop_usd,
+        t.profit_per_tflop_usd
+    from {{ ref('fct_compute_offers_by_tier') }} as t
+    inner join {{ ref('fct_compute_offers') }} as o
+        on
+            o.machine_id = t.machine_id
+            and o.valid_from = t.valid_from
 )
 
 select *

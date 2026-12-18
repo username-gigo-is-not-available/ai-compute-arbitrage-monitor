@@ -103,9 +103,13 @@ Renames and types the columns. Still one row per offer.
 
 On 2026-10-05: 13,069 offers → **7,338 machines**, 23,362 GPUs (19 mixed machines dropped).
 
-### 3c. `fct_compute_offers`: cost and profit
+### 3c. The facts: machines, then cost and profit
 
 **Goal:** for each machine, its profit if it ran in Macedonia, under every EVN tariff.
+
+`fct_compute_offers` keeps each census as Vast.ai reported it, one row per machine: 7,338 rows.
+`fct_compute_offers_by_tier` prices those machines and is rebuilt on every run, so a corrected tariff or exchange
+rate reprices past censuses too (ADR-031):
 
 1. **One row per machine per tariff tier.** There are 7 tiers (consumer category × low/high window ×
    block), so 7,338 machines × 7 = 51,366 rows.
@@ -118,7 +122,7 @@ On 2026-10-05: 13,069 offers → **7,338 machines**, 23,362 GPUs (19 mixed machi
    - revenue: the machine's price, $2.00/hr
    - profit: revenue − cost, also per TFLOP
 4. **History:** when the next census arrives, the previous rows get an end (`valid_to`). Current rows have
-   `valid_to = 9999-12-31`.
+   `valid_to = 9999-12-31`. `fct_compute_offers` does this; the by-tier table copies it.
 
 ### 3d. The marts: the answers
 

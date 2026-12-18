@@ -10,6 +10,9 @@ dims used `with_snapshot_valid_to`, `valid_to` and `is_latest`. The `is_latest` 
 `valid_to = 9999-12-31`. The dims stay full tables, so they hold open rows between the rebuild and the post-hook.
 `assert_closed_at_next_version` checks the result, since a dbt unit test can't run a post-hook.
 
+Amended on 2026-12-19: only `fct_compute_offers` closes at the next census; `fct_compute_offers_by_tier` copies its
+`valid_to` (ADR-031).
+
 ## Context
 
 ADR-012's post-hook set `valid_to = max(valid_from)` on every older open row. That is the next

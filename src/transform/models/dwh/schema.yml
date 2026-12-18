@@ -408,7 +408,7 @@ models:
               - to_currency
 
   - name: fct_compute_offers
-    description: "Core fact table - one row per (Vast.ai machine, census, tariff tier), with electricity cost and profit metrics computed across all EVN tariff scenarios. Grain per ADR-020: (machine_id, valid_from, tariff_tier_skey)."
+    description: "Core fact table - one row per (Vast.ai machine, census), as Vast.ai reported it (ADR-020). Incremental, since a census can't be fetched again; fct_compute_offers_by_tier prices it under every EVN tariff tier (ADR-031)."
     columns:
       - name: machine_id
         description: "Vast.ai machine identifier"
@@ -427,11 +427,6 @@ models:
 
       - name: valid_to
         description: "Census time at which this machine row was superseded - 9999-12-31 means currently active"
-
-      - name: exchange_rate_skey
-        description: "Foreign key to dim_exchange_rates"
-        tests:
-          - not_null
 
       - name: country_code
         description: "ISO country code extracted from geolocation string e.g. US, DE"
@@ -598,6 +593,7 @@ models:
                 expression: "> 0"
               config:
                 severity: warn
+
       - name: network_download_mbits_per_sec
         description: "Network download speed in Mbps"
         tests:
@@ -714,17 +710,54 @@ models:
               config:
                 severity: warn
 
-      - name: usd_to_mkd_rate
-        description: "USD to MKD exchange rate applied at ingest time"
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - machine_id
+              - valid_from
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "valid_from < valid_to"
+      - assert_closed_at_next_version
+      - assert_scd2_double_active:
+          arguments:
+            natural_key_columns:
+              - machine_id
+            active_value: "timestamp '9999-12-31'"
+      - assert_scd2_no_overlapping_ranges:
+          arguments:
+            natural_key_columns:
+              - machine_id
+
+  - name: fct_compute_offers_by_tier
+    description: >
+      Each machine of each census in fct_compute_offers priced under every EVN tariff tier: electricity cost and
+      profit, with the tariff and exchange rate of the census day. One row per (machine_id, valid_from,
+      tariff_tier_skey). Rebuilt in full on every run, so a corrected tariff or exchange rate reprices past censuses
+      too (ADR-031).
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - machine_id
+              - valid_from
+              - tariff_tier_skey
+    columns:
+      - name: machine_id
+        description: "Vast.ai machine identifier"
         tests:
-          - not_null:
-              config:
-                severity: warn
-          - dbt_utils.expression_is_true:
-              arguments:
-                expression: "> 0"
-              config:
-                severity: warn
+          - not_null
+
+      - name: valid_from
+        description: "Time of the census, from fct_compute_offers"
+        tests:
+          - not_null
+
+      - name: valid_to
+        description: "Time of the next census, from fct_compute_offers - 9999-12-31 for the latest one"
+        tests:
+          - not_null
 
       - name: tariff_tier_skey
         description: "Foreign key to dim_electricity_tariff_tiers"
@@ -770,14 +803,25 @@ models:
       - name: distribution_fee
         description: "Per-kWh distribution fee in MKD (from dim_electricity_tariff_fees)"
 
-      - name: lower_bound_kwh
-        description: "Lower bound of the tariff block in kWh for a 30-day billing period; scales with the period's length (ADR-021)"
-
-      - name: upper_bound_kwh
-        description: "Upper bound of the tariff block in kWh for a 30-day billing period (null for last block); scales with the period's length (ADR-021)"
-
       - name: vat_rate
         description: "VAT rate added on top of EVN prices - household_vat_rate for households, 0 for business (a VAT-registered business reclaims it) (ADR-021)"
+
+      - name: exchange_rate_skey
+        description: "Foreign key to dim_exchange_rates"
+        tests:
+          - not_null
+
+      - name: usd_to_mkd_rate
+        description: "USD to MKD exchange rate on the census day"
+        tests:
+          - not_null:
+              config:
+                severity: warn
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "> 0"
+              config:
+                severity: warn
 
       - name: cost_usd_per_hr
         description: "Cost in USD/hr for this tariff tier - kWh x (tariff + distribution fee) x (1 + VAT); what running the machine adds to the bill (ADR-025)"
@@ -812,32 +856,10 @@ models:
       - name: profit_per_tflop_usd
         description: "Hourly profit per TFLOP in USD for this tariff tier - negative means unprofitable"
 
-    tests:
-      - dbt_utils.unique_combination_of_columns:
-          arguments:
-            combination_of_columns:
-              - machine_id
-              - valid_from
-              - tariff_tier_skey
-      - dbt_utils.expression_is_true:
-          arguments:
-            expression: "valid_from < valid_to"
-      - assert_closed_at_next_version
-      - assert_scd2_double_active:
-          arguments:
-            natural_key_columns:
-              - machine_id
-              - tariff_tier_skey
-            active_value: "timestamp '9999-12-31'"
-      - assert_scd2_no_overlapping_ranges:
-          arguments:
-            natural_key_columns:
-              - machine_id
-              - tariff_tier_skey
-
   - name: fct_gpu_variants
     description: >
-      The typical machine of each GPU variant (model + memory), calculated once from fct_compute_offers and read by
+      The typical machine of each GPU variant (model + memory), calculated once from fct_compute_offers and
+      fct_compute_offers_by_tier, and read by
       mart_gpu_profitability, mart_gpu_history and mart_gpu_forecast. One row per variant, census, tariff tier and
       verification value; no row for all machines together, since a host is always one value (ADR-026 amendment).
     tests:

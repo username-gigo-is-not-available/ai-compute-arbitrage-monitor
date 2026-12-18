@@ -1,7 +1,7 @@
 {{
     config(
         materialized     = 'incremental',
-        unique_key       = ['machine_id', 'valid_from', 'tariff_tier_skey'],
+        unique_key       = ['machine_id', 'valid_from'],
         on_schema_change = 'append_new_columns',
         tags = ['compute_offers'],
         partition_by     = {
@@ -33,100 +33,21 @@ offers as (
     {% endif %}
 ),
 
-exchange_rates as (
-    select
-        skey as exchange_rate_skey,
-        value,
-        valid_from,
-        valid_to
-    from {{ ref('dim_exchange_rates') }}
-    where
-        from_currency = 'USD'
-        and to_currency = 'MKD'
-),
-
-joined as (
-    select
-        o.*,
-
-        er.exchange_rate_skey,
-        r.tariff_tier_skey,
-
-        er.value as usd_to_mkd_rate,
-
-        r.consumer_category,
-        r.tariff_type,
-        r.tariff_metric,
-        r.tariff_value,
-        r.tariff_window_type,
-        r.tariff_block_number,
-
-        r.distribution_fee,
-        r.vat_rate,
-
-        r.lower_bound_kwh,
-        r.upper_bound_kwh
-
-    from offers as o
-
-    inner join exchange_rates as er
-        on
-            cast(o.valid_from as date) >= er.valid_from
-            and cast(o.valid_from as date) < er.valid_to
-
-    -- Tariff validity is a UTC instant (the start of EVN's local date, ADR-021), like the census time.
-    inner join {{ ref('dim_electricity_tariff_rates') }} as r
-        on
-            o.valid_from >= r.valid_from
-            and o.valid_from < r.valid_to
-),
-
 revenue_and_power as (
     select
         *,
         total_price_usd_per_hr as revenue_usd_per_hr,
         gpu_tdp_watts * number_of_machine_gpus / 1000.0 as total_system_kwh_per_hr
-    from joined
-),
-
--- Cost is what running the GPU adds to the bill; the monthly access fee is paid whether it runs or not (ADR-025).
-cost as (
-    select
-        *,
-        {{ cost_usd_per_hr('total_system_kwh_per_hr') }} as cost_usd_per_hr
-    from revenue_and_power
-),
-
-profit as (
-    select
-        *,
-        revenue_usd_per_hr - cost_usd_per_hr as profit_usd_per_hr
-    from cost
-),
-
-metrics as (
-    select
-        *,
-        revenue_usd_per_hr / number_of_machine_gpus as revenue_per_gpu_usd_per_hr,
-        cost_usd_per_hr / number_of_machine_gpus as cost_per_gpu_usd_per_hr,
-        profit_usd_per_hr / number_of_machine_gpus as profit_per_gpu_usd_per_hr,
-
-        total_system_kwh_per_hr / nullif(total_system_tflops, 0) as kwh_per_tflop,
-        cost_usd_per_hr / nullif(total_system_tflops, 0) as cost_per_tflop_usd,
-        profit_usd_per_hr / nullif(total_system_tflops, 0) as profit_per_tflop_usd
-    from profit
+    from offers
 )
 
 select
-    -- One row per machine per census per tariff tier (ADR-020)
+    -- One row per machine per census (ADR-020), as Vast.ai reported it; fct_compute_offers_by_tier prices it (ADR-031)
     machine_id,
     host_id,
     valid_from,
     valid_to,
     processed_at,
-
-    exchange_rate_skey,
-    tariff_tier_skey,
 
     country_code,
     verification_flag,
@@ -167,30 +88,10 @@ select
     minimum_bid_price_usd,
     storage_cost_usd_per_hr,
     revenue_usd_per_hr,
-    revenue_per_gpu_usd_per_hr,
+    revenue_usd_per_hr / number_of_machine_gpus as revenue_per_gpu_usd_per_hr,
 
     total_system_kwh_per_hr,
     total_system_tflops,
-    kwh_per_tflop,
+    total_system_kwh_per_hr / nullif(total_system_tflops, 0) as kwh_per_tflop
 
-    -- The USD→MKD rate on the census day, not today's
-    usd_to_mkd_rate,
-
-    consumer_category,
-    tariff_type,
-    tariff_metric,
-    tariff_value,
-    tariff_window_type,
-    tariff_block_number,
-
-    distribution_fee,
-    vat_rate,
-
-    cost_usd_per_hr,
-    profit_usd_per_hr,
-    cost_per_gpu_usd_per_hr,
-    profit_per_gpu_usd_per_hr,
-    cost_per_tflop_usd,
-    profit_per_tflop_usd
-
-from metrics
+from revenue_and_power
