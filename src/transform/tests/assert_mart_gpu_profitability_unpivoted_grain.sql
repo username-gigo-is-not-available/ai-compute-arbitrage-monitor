@@ -7,11 +7,11 @@ with row_counts as (
         gpu_architecture,
         gpu_model_name,
         gpu_memory_gb,
-        verification,
+        verification_flag,
         valid_from,
         count(*) as tier_count
     from {{ ref('mart_gpu_profitability') }}
-    group by gpu_architecture, gpu_model_name, gpu_memory_gb, verification, valid_from
+    group by gpu_architecture, gpu_model_name, gpu_memory_gb, verification_flag, valid_from
 )
 
 -- Note: the outer row_counts.valid_from is passed QUALIFIED so the scalar subquery in the macro

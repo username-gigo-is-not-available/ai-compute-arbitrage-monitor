@@ -835,6 +835,41 @@ models:
               - machine_id
               - tariff_tier_skey
 
+  - name: fct_gpu_variants
+    description: >
+      The typical machine of each GPU variant (model + memory), calculated once from fct_compute_offers and read by
+      mart_gpu_profitability, mart_gpu_history and mart_gpu_forecast. One row per variant, census, tariff tier and
+      verification value; no row for all machines together, since a host is always one value (ADR-026 amendment).
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - valid_from
+              - gpu_model_name
+              - gpu_memory_gb
+              - tariff_tier_skey
+              - verification_flag
+    columns:
+      - name: valid_from
+        description: "Time of the census"
+        tests:
+          - not_null
+      - name: valid_to
+        description: "Time of the next census - 9999-12-31 for the latest one"
+        tests:
+          - not_null
+      - name: verification_flag
+        description: "Vast.ai verification value of the machines behind the row; a host is always one of them"
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [ 'verified', 'unverified', 'deverified' ]
+      - name: number_of_machines
+        description: "Machines behind the medians"
+        tests:
+          - not_null
+
 unit_tests:
   # The fee changes on 1 March while the tier and block do not: each tier must split into a January-February row
   # at the old fee and a row from March at the new one. The low-tariff tier has no block, so null bounds.

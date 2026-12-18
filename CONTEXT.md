@@ -37,7 +37,7 @@ A **GPU** is available when an offer that can be rented right now lists it (Vast
 _Avoid_: Rented (Vast.ai's `rented` flag means rented by the API caller, not by anyone)
 
 **Verification**:
-Vast.ai's trust status of a machine: `verified` (passed Vast.ai's reliability checks), `unverified` (not yet checked; every new host starts here) or `deverified` (lost its verification). A market median is computed per verification value and for `all` machines together, since a median can't be split afterwards; `all` is the default comparison for the host.
+Vast.ai's trust status of a machine: `verified` (passed Vast.ai's reliability checks), `unverified` (not yet checked; every new host starts here) or `deverified` (lost its verification). A market median is computed per verification value. There is no median for all machines together: a host is always one value, so the API asks which (ADR-026).
 _Avoid_: Verified flag, trusted
 
 **Tariff tier**:

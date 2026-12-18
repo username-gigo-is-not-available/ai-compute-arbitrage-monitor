@@ -3,7 +3,8 @@
 ## Status
 
 Accepted. Shapes Track B (the API). Amended on 2026-12-15: four marts and no `machines` endpoint, since
-`mart_gpu_machines` is dropped (ADR-027). Amends ADR-021 (the app is the Django API) and ADR-026 (see its amendment).
+`mart_gpu_machines` is dropped (ADR-027). Amended on 2026-12-18: every endpoint requires `verification` and there
+is no `all` value (ADR-026's second amendment). Amends ADR-021 (the app is the Django API) and ADR-026 (see its amendment).
 
 ## Context
 

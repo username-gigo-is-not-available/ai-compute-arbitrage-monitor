@@ -1,18 +1,11 @@
 {{ config(
     materialized = 'table',
-    tags         = ['marts']
+    tags         = ['compute_offers']
 ) }}
--- The typical machine of each GPU variant (model + memory), once for all marts: one row per variant, census, tariff
--- tier and verification value, plus an 'all' row for every machine, since a median can't be split afterwards
--- (ADR-026 amendment). Every machine counts, available or taken. Values are per GPU, since machines differ in size.
--- Each machine counts in its own verification value and in 'all'.
-with verifications as (
-    select
-        o.*,
-        verification
-    from {{ ref('fct_compute_offers') }} as o, unnest([o.verification_flag, 'all']) as verification
-)
-
+-- The typical machine of each GPU variant (model + memory), once for every mart that shows prices: one row per
+-- variant, census, tariff tier and verification. A host is always one verification value, so there is no row for
+-- all machines together (ADR-026 amendment). Every machine counts, available or taken. Values are per GPU, since
+-- machines differ in size.
 select
     valid_from,
     valid_to,
@@ -26,7 +19,7 @@ select
     tariff_window_type,
     tariff_block_number,
 
-    verification,
+    verification_flag,
 
     count(*) as number_of_machines,
     sum(number_of_machine_gpus) as total_number_of_machine_gpus,
@@ -56,7 +49,7 @@ select
 
     round(100.0 * countif(profit_usd_per_hr > 0) / count(*), 2) as pct_profitable
 
-from verifications
+from {{ ref('fct_compute_offers') }}
 group by
     valid_from,
     valid_to,
@@ -67,4 +60,4 @@ group by
     consumer_category,
     tariff_window_type,
     tariff_block_number,
-    verification
+    verification_flag

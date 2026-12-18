@@ -4,9 +4,9 @@
     cluster_by   = ['gpu_architecture', 'gpu_model_name']
 ) }}
 -- Which GPU is worth hosting: the typical machine of each variant, not its best listing, since the best is often an
--- unsold overpriced ask (a 4090 at $40/hr on 10-21). Available and taken machines both count, as do unverified ones;
--- a new host starts unverified. Ranking is left to the reader (the API), with number_of_machines to judge how solid
--- each median is.
+-- unsold overpriced ask (a 4090 at $40/hr on 10-21). Available and taken machines both count; each verification
+-- value has its own rows, since a new host starts unverified. Ranking is left to the reader (the API), with
+-- number_of_machines to judge how solid each median is.
 select
     gpu_architecture,
     gpu_model_name,
@@ -15,7 +15,7 @@ select
     consumer_category,
     tariff_window_type,
     tariff_block_number,
-    verification,
+    verification_flag,
 
     tflops_per_gpu,
     gpu_tdp_watts,
@@ -32,5 +32,5 @@ select
     pct_profitable,
 
     valid_from
-from {{ ref('mart_gpu_variants') }}
+from {{ ref('fct_gpu_variants') }}
 where valid_to = timestamp '9999-12-31'

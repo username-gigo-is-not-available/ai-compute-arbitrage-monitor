@@ -122,12 +122,13 @@ On 2026-10-05: 13,069 offers → **7,338 machines**, 23,362 GPUs (19 mixed machi
 
 ### 3d. The marts: the answers
 
-`mart_gpu_variants` first calculates the typical machine (the medians) of each GPU variant, per census, tier and
-verification. Profitability, forecast and history read it; the model summary counts machines in the fact table.
+`fct_gpu_variants` (in `dwh`) first calculates the typical machine (the medians) of each GPU variant, per census,
+tier and verification value. Profitability, forecast and history read it; the model summary counts machines in the
+fact table.
 
 | Mart | Question it answers |
 |---|---|
-| `mart_gpu_profitability` | For each GPU variant, tier and verification (plus all machines), its typical machine's price (all, available, taken), cost and profit per GPU, % profitable |
+| `mart_gpu_profitability` | For each GPU variant, tier and verification value, its typical machine's price (all, available, taken), cost and profit per GPU, % profitable |
 | `mart_gpu_model_summary` | Per GPU variant, no tier: machines, GPUs, % verified, % available, host reliability |
 | `mart_gpu_forecast` | "My GPU over the next hours": median market price per GPU × my GPU count, against the hourly EVN schedule |
 | `mart_gpu_history` | Profit by hour per GPU variant: each census's machines priced at every local hour of its day (#40) |
