@@ -50,3 +50,16 @@ in the top 10 by median profit per GPU; #1 is a single RTX 4090D 48GB at $12.92 
   40 of 131 variants but only 75 of 8,229 machines), and `rank_by=profit_per_gpu`, highest first, with
   `profit_per_tflop` and `pct_profitable` as alternatives. This supersedes ADR-021's "market ranking uses marginal
   profit per TFLOP".
+
+## Amendment (2026-12-18): no `all` row, `verification` is required
+
+- **A host is always one verification value.** A new host is `unverified`, an established one `verified`; the `all`
+  median mixes them into a number no host earns (4090 24GB, household high block 1, 11-27: `all` 0.402, `verified`
+  0.409, `unverified` 0.338 per GPU per hour). So the `all` row goes, and with it the copying that made it
+  (`GROUPING SETS`, later `unnest`).
+- **Every price mart has `verification_flag` in its grain**: profitability, history and forecast. The model summary
+  does not, since its `pct_verified` is a share across all machines.
+- **The API requires `verification`**, with no default: a missing or unknown value is a 400, like the tariff tier.
+- **The medians move to `fct_gpu_variants` in `dwh`** (was `mart_gpu_variants`), so `mrt` holds only the tables the
+  API serves. It is tagged `compute_offers` like the fact it reads, so the compute-offers DAG rebuilds it right
+  after the fact and the marts DAG reads the finished table.

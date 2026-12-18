@@ -1,49 +1,13 @@
 version: 2
 
 models:
-  - name: mart_gpu_variants
-    description: >
-      The typical machine of each GPU variant (model + memory), calculated once from fct_compute_offers and read by
-      mart_gpu_profitability, mart_gpu_history and mart_gpu_forecast. One row per variant, census, tariff tier and
-      verification value, plus an 'all' row that covers every machine.
-    tests:
-      - dbt_utils.unique_combination_of_columns:
-          arguments:
-            combination_of_columns:
-              - valid_from
-              - gpu_model_name
-              - gpu_memory_gb
-              - tariff_tier_skey
-              - verification
-    columns:
-      - name: valid_from
-        description: "Time of the census"
-        tests:
-          - not_null
-      - name: valid_to
-        description: "Time of the next census - 9999-12-31 for the latest one"
-        tests:
-          - not_null
-      - name: verification
-        description: "Which machines the row covers: 'all', or one Vast.ai verification value"
-        tests:
-          - not_null
-          - accepted_values:
-              arguments:
-                values: [ 'all', 'verified', 'unverified', 'deverified' ]
-      - name: number_of_machines
-        description: "Machines behind the medians"
-        tests:
-          - not_null
-
   - name: mart_gpu_profitability
     description: >
       Which GPU is worth hosting: one row per GPU variant (model + memory) and tariff tier over the latest census,
       with the medians of its machines rather than its best listing (a single listing is often an unsold
-      overpriced ask). Every current machine counts: available and taken, verified or not. No rank: the reader
+      overpriced ask). Every current machine counts, available and taken. No rank: the reader
       orders the rows, using number_of_machines to judge how solid each median is. Cost is electricity only
-      (ADR-025). Each variant and tier has a row per verification value its machines have, plus an 'all' row
-      (ADR-026 amendment).
+      (ADR-025). Each variant and tier has a row per verification value its machines have (ADR-026 amendment).
     tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
@@ -52,7 +16,7 @@ models:
               - gpu_model_name
               - gpu_memory_gb
               - tariff_tier_skey
-              - verification
+              - verification_flag
     columns:
 
       - name: gpu_architecture
@@ -89,13 +53,13 @@ models:
       - name: tariff_block_number
         description: "Tariff block number within the consumer category"
 
-      - name: verification
-        description: "Which machines the row's medians cover: 'all', or one Vast.ai verification value"
+      - name: verification_flag
+        description: "Vast.ai verification value of the machines behind the row; a host is always one of them"
         tests:
           - not_null
           - accepted_values:
               arguments:
-                values: [ 'all', 'verified', 'unverified', 'deverified' ]
+                values: [ 'verified', 'unverified', 'deverified' ]
 
       - name: tflops_per_gpu
         description: "Median TFLOPS per GPU across the variant's machines; a reported 0 is left out"
@@ -152,7 +116,7 @@ models:
       time with the tariffs valid on that date (ADR-021). Every machine counts, available or taken. TDP, TFLOPS and
       ask are medians across the variant's machines; profit is the median of each machine's profit, from its
       own costs in fct_compute_offers (electricity only, ADR-025).
-      One row per (census_at, history_hour, gpu_model_name, gpu_memory_gb, tariff_tier_skey).
+      One row per (census_at, history_hour, gpu_model_name, gpu_memory_gb, verification_flag, tariff_tier_skey).
     tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
@@ -161,6 +125,7 @@ models:
               - history_hour
               - gpu_model_name
               - gpu_memory_gb
+              - verification_flag
               - tariff_tier_skey
     columns:
       - name: census_at
@@ -206,12 +171,19 @@ models:
           - not_null
       - name: gpu_memory_gb
         description: "GPU VRAM in gigabytes - part of grain to separate e.g. A100 40GB vs 80GB"
+      - name: verification_flag
+        description: "Vast.ai verification value of the machines behind the row; a host is always one of them"
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [ 'verified', 'unverified', 'deverified' ]
       - name: gpu_tdp_watts
         description: "Median TDP of the variant's machines in watts - a host-set power limit, not a spec"
       - name: tflops_per_gpu
         description: "Median measured TFLOPS per GPU of the variant's machines (zeros ignored)"
       - name: number_of_machines
-        description: "Machines of this variant in the census (ADR-020)"
+        description: "Machines of this variant and verification value in the census (ADR-020)"
         tests:
           - not_null
           - dbt_utils.expression_is_true:
@@ -314,17 +286,18 @@ models:
       and tariff tier, the grain of mart_gpu_history (#40), aligned to the EVN tariff window schedule in Macedonian local time (ADR-007, ADR-021). It carries every
       consumer category and tariff block and no per-user input: the app picks the user's category, walks the
       blocks with a running total from their billing-period consumption, and scales by their GPU count and ask
-      price, which gives the profit. The market ask is the current one (median per-GPU ask of the variant's machines in the latest census). TDP, TFLOPS,
+      price, which gives the profit. The market ask is the current one (median per-GPU ask of the variant's machines in the latest census), per verification value. TDP, TFLOPS,
       bandwidth and CUDA version are the medians of the variant's current machines, like mart_gpu_history (#53). Cost is electricity only:
       kWh x (tariff_value + distribution_fee) x (1 + VAT; households only, business reclaims it), excluding the fixed access fee.
       Covers the next forecast_days (default 32) days.
-      One row per (gpu_model_name, gpu_memory_gb, forecast_hour, tariff_tier_skey).
+      One row per (gpu_model_name, gpu_memory_gb, verification_flag, forecast_hour, tariff_tier_skey).
     tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns:
               - gpu_model_name
               - gpu_memory_gb
+              - verification_flag
               - forecast_hour
               - tariff_tier_skey
     columns:
@@ -374,6 +347,13 @@ models:
         description: "GPU VRAM in gigabytes"
         tests:
           - not_null
+      - name: verification_flag
+        description: "Vast.ai verification value of the machines behind the row; a host is always one of them"
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [ 'verified', 'unverified', 'deverified' ]
       - name: gpu_bandwidth_gbytes_per_sec
         description: "GPU memory bandwidth in GB/s"
       - name: gpu_max_cuda_version_supported
@@ -386,7 +366,7 @@ models:
               arguments:
                 expression: "> 0"
       - name: market_ask_per_gpu_usd_per_hr
-        description: "Median per-GPU ask of this GPU variant's machines in the latest census, in USD/hr"
+        description: "Median per-GPU ask of this GPU variant's machines with this verification value in the latest census, in USD/hr"
         tests:
           - not_null
       - name: cost_per_gpu_usd_per_hr
