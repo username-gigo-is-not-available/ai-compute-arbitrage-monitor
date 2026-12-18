@@ -115,7 +115,7 @@ models:
       priced at every local hour of their census date, matching each tier to the EVN schedule in Macedonian local
       time with the tariffs valid on that date (ADR-021). Every machine counts, available or taken. TDP, TFLOPS and
       ask are medians across the variant's machines; profit is the median of each machine's profit, from its
-      own costs in fct_compute_offers (electricity only, ADR-025).
+      own costs in fct_compute_offers_by_tier (electricity only, ADR-025).
       One row per (census_at, history_hour, gpu_model_name, gpu_memory_gb, verification_flag, tariff_tier_skey).
     tests:
       - dbt_utils.unique_combination_of_columns:

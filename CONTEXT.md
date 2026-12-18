@@ -53,7 +53,7 @@ The effective tariff window at a specific hour, determined by the intersection o
 _Avoid_: Scheduled window, effective window, live window
 
 **Tariff tier skey**:
-Surrogate key for a tariff tier version in `dim_electricity_tariff_tiers`. Used as a foreign key in `fct_compute_offers` and as a grain column in the marts.
+Surrogate key for a tariff tier version in `dim_electricity_tariff_tiers`. Used as a foreign key in `fct_compute_offers_by_tier` and as a grain column in the marts.
 _Avoid_: Tier id, tier key
 
 **Tariff fee**:

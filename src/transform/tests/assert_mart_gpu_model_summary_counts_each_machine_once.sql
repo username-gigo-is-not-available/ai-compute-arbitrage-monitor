@@ -1,4 +1,4 @@
--- The fact has one row per machine and tariff tier; the summary counts each current machine once.
+-- The summary counts each current machine of fct_compute_offers once.
 
 with summary as (
     select sum(number_of_machines) as machines

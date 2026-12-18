@@ -402,9 +402,6 @@ gpu-arbitrage-monitor/
   text changes, the seed will stop emitting data until manually reviewed and updated.
 - `geolocation` from Vast.AI is a free-text string (e.g. "Texas, US", "Frankfurt, DE"). Country code extraction splits
   on comma and takes the last element — malformed or unexpected formats will produce NULL country codes.
-- A census priced on a day when the EVN or exchange-rate data is broken keeps a null cost in `fct_compute_offers`:
-  the incremental run only reads newer censuses, so fixing the data later doesn't reprice it. Run
-  `dbt build --full-refresh` after such a fix. (A fix, if it ever matters: re-read the last 3 days on each run.)
 - Vast.AI offer data is one census a day (ADR-020). A machine rented and released between two censuses is never seen
   as taken.
 
@@ -427,6 +424,6 @@ gpu-arbitrage-monitor/
 
 **Scale**
 
-- One census is ~8,000 machines × 7 tariff tiers, so `fct_compute_offers` grows by ~56,000 rows/day. BigQuery handles
-  this comfortably, but downstream tools connecting directly to the fact table (rather than the marts) should always
-  apply date range filters.
+- One census is ~8,000 machines × 7 tariff tiers, so `fct_compute_offers_by_tier` grows by ~56,000 rows/day and is
+  rebuilt in full on every run (ADR-031). BigQuery handles this comfortably, but downstream tools connecting directly
+  to the fact tables (rather than the marts) should always apply date range filters.

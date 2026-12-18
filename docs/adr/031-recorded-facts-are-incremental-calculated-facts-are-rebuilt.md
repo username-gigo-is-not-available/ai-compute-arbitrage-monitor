@@ -1,0 +1,53 @@
+# ADR 031: Recorded facts are incremental, calculated facts are rebuilt
+
+## Status
+
+Accepted. Splits the fact of ADR-003 and ADR-020 in two. Amends ADR-024.
+
+## Context
+
+`fct_compute_offers` had one row per machine, census and tariff tier, and mixed two kinds of data:
+
+- **Recorded:** what Vast.ai reported in a census (specs, ask, verification, available GPUs). It can't be fetched again.
+- **Calculated:** cost and profit, from the tariffs, fees, VAT and exchange rate in our own dims. It can always be
+  calculated again.
+
+Both were incremental, which caused three problems:
+
+- A census was priced once. Correcting a tariff or exchange rate later didn't reprice it without a full refresh.
+- A census without an exchange rate or tariff was dropped by the inner joins. The grain test started from the fact's
+  own rows, so it never saw the missing machines.
+- Every machine was repeated for 7 tiers, so `mart_gpu_model_summary` needed a `select distinct` to count machines.
+
+## Decision
+
+- **Recorded data is incremental; data calculated from our dims is rebuilt in full on every run.**
+- **`fct_compute_offers`** has one row per machine and census. It stays incremental and is the only one of the two that
+  closes rows (`close_old_versions`, ADR-024).
+- **`fct_compute_offers_by_tier`** has one row per machine, census and tariff tier: tariff, fees, VAT, exchange rate,
+  cost and profit. It is a full table and copies `valid_from` and `valid_to` from the machine row.
+- **The exchange rate belongs to the by-tier table**, though it doesn't depend on the tier: it is an input of the
+  calculation, and in the incremental table a corrected rate would never arrive.
+- **The joins stay inner, and the test starts from `fct_compute_offers`.** Every machine row must have the tiers in
+  force at its census, so a missing rate fails `assert_fct_compute_offers_by_tier_every_tier`. Once the dim is fixed,
+  the next run prices the census.
+- **The GPU variants split the same way** in a follow-up: `fct_gpu_variants` and `fct_gpu_variants_by_tier`.
+
+## Considered Options
+
+- **Keep one fact and re-read the last 3 days on each run.** Smaller change. Rejected: a correction older than 3 days
+  still needs a full refresh.
+- **Two incremental facts.** Rejected: two copies of the closing logic, and corrections still don't reprice.
+- **Left joins with a null cost.** Rejected: the broken rows would stay in the table and the medians would skip them
+  without a word.
+
+## Consequences
+
+- **Positive**:
+  - Costs and profits always match the current dims, and a missing rate turns the run red.
+  - One row is one machine in `fct_compute_offers`: 46,857 rows instead of 327,999 on 2026-12-19.
+- **Negative**:
+  - Correcting a past tariff changes past profits, so an earlier number can't be reproduced from the table.
+  - The by-tier table is recalculated for all censuses on every run, ~57,600 more rows each day. If that gets slow,
+    it can become incremental again.
+  - The new grain needs one `dbt build --full-refresh --select fct_compute_offers+` when this is deployed.
