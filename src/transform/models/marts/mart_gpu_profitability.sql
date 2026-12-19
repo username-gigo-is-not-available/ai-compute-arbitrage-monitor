@@ -8,29 +8,35 @@
 -- value has its own rows, since a new host starts unverified. Ranking is left to the reader (the API), with
 -- number_of_machines to judge how solid each median is.
 select
-    gpu_architecture,
-    gpu_model_name,
-    gpu_memory_gb,
-    tariff_tier_skey,
-    consumer_category,
-    tariff_window_type,
-    tariff_block_number,
-    verification_flag,
+    v.gpu_architecture,
+    v.gpu_model_name,
+    v.gpu_memory_gb,
+    t.tariff_tier_skey,
+    t.consumer_category,
+    t.tariff_window_type,
+    t.tariff_block_number,
+    v.verification_flag,
 
-    tflops_per_gpu,
-    gpu_tdp_watts,
+    v.tflops_per_gpu,
+    v.gpu_tdp_watts,
 
-    number_of_machines,
+    v.number_of_machines,
 
-    market_ask_per_gpu_usd_per_hr,
-    available_market_ask_per_gpu_usd_per_hr,
-    taken_market_ask_per_gpu_usd_per_hr,
+    v.market_ask_per_gpu_usd_per_hr,
+    v.available_market_ask_per_gpu_usd_per_hr,
+    v.taken_market_ask_per_gpu_usd_per_hr,
 
-    median_cost_per_gpu_usd_per_hr,
-    median_profit_per_gpu_usd_per_hr,
-    median_profit_per_tflop_usd,
-    pct_profitable,
+    t.median_cost_per_gpu_usd_per_hr,
+    t.median_profit_per_gpu_usd_per_hr,
+    t.median_profit_per_tflop_usd,
+    t.pct_profitable,
 
-    valid_from
-from {{ ref('fct_gpu_variants') }}
-where valid_to = timestamp '9999-12-31'
+    v.valid_from
+from {{ ref('fct_gpu_variants') }} as v
+inner join {{ ref('fct_gpu_variants_by_tier') }} as t
+    on
+        t.valid_from = v.valid_from
+        and t.gpu_model_name = v.gpu_model_name
+        and t.gpu_memory_gb = v.gpu_memory_gb
+        and t.verification_flag = v.verification_flag
+where v.valid_to = timestamp '9999-12-31'

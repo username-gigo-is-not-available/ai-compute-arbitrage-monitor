@@ -51,22 +51,20 @@ spine_with_window as (
 ),
 
 
--- The variant's specs and ask in the latest census, per verification value. They are the same under every tariff
--- tier, so any tier's row will do; the tiers priced below are the ones in force now, which may be newer than the
--- census.
+-- The variant's specs and ask in the latest census, per verification value. The tiers priced below are the ones in
+-- force now, which may be newer than the census.
 gpu_variants as (
     select
         gpu_model_name,
         gpu_memory_gb,
         verification_flag,
-        any_value(gpu_tdp_watts) as gpu_tdp_watts,
-        any_value(tflops_per_gpu) as tflops_per_gpu,
-        any_value(gpu_bandwidth_gbytes_per_sec) as gpu_bandwidth_gbytes_per_sec,
-        any_value(gpu_max_cuda_version_supported) as gpu_max_cuda_version_supported,
-        any_value(market_ask_per_gpu_usd_per_hr) as market_ask_per_gpu_usd_per_hr
+        gpu_tdp_watts,
+        tflops_per_gpu,
+        gpu_bandwidth_gbytes_per_sec,
+        gpu_max_cuda_version_supported,
+        market_ask_per_gpu_usd_per_hr
     from {{ ref('fct_gpu_variants') }}
     where valid_to = timestamp '9999-12-31'
-    group by gpu_model_name, gpu_memory_gb, verification_flag
 ),
 
 

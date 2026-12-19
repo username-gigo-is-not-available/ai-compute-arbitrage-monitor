@@ -31,7 +31,9 @@ Both were incremental, which caused three problems:
 - **The joins stay inner, and the test starts from `fct_compute_offers`.** Every machine row must have the tiers in
   force at its census, so a missing rate fails `assert_fct_compute_offers_by_tier_every_tier`. Once the dim is fixed,
   the next run prices the census.
-- **The GPU variants split the same way** in a follow-up: `fct_gpu_variants` and `fct_gpu_variants_by_tier`.
+- **The GPU variants split the same way**, so both levels read alike: `fct_gpu_variants` (counts, specs, ask) and
+  `fct_gpu_variants_by_tier` (cost and profit). Both are built from the machines, since a median profit needs each
+  machine's own profit. The marts join them; the forecast needs only the first.
 
 ## Considered Options
 
