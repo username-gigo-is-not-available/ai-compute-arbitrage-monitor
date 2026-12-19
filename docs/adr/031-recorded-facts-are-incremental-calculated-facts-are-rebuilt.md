@@ -25,15 +25,16 @@ Both were incremental, which caused three problems:
 - **`fct_compute_offers`** has one row per machine and census. It stays incremental and is the only one of the two that
   closes rows (`close_old_versions`, ADR-024).
 - **`fct_compute_offers_by_tier`** has one row per machine, census and tariff tier: tariff, fees, VAT, exchange rate,
-  cost and profit. It is a full table and copies `valid_from` and `valid_to` from the machine row.
+  cost and profit. It is a full table and copies `valid_from`, `valid_to`, the GPU
+  model and memory, and the verification from the machine row; rebuilt every run, the copies can't go stale.
 - **The exchange rate belongs to the by-tier table**, though it doesn't depend on the tier: it is an input of the
   calculation, and in the incremental table a corrected rate would never arrive.
 - **The joins stay inner, and the test starts from `fct_compute_offers`.** Every machine row must have the tiers in
   force at its census, so a missing rate fails `assert_fct_compute_offers_by_tier_every_tier`. Once the dim is fixed,
   the next run prices the census.
 - **The GPU variants split the same way**, so both levels read alike: `fct_gpu_variants` (counts, specs, ask) and
-  `fct_gpu_variants_by_tier` (cost and profit). Both are built from the machines, since a median profit needs each
-  machine's own profit. The marts join them; the forecast needs only the first.
+  `fct_gpu_variants_by_tier` (cost and profit). Each groups the machine table of the same shape, since a median profit
+  needs each machine's own profit. The marts join them; the forecast needs only the first.
 
 ## Considered Options
 
