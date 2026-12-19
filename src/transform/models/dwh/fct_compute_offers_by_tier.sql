@@ -9,7 +9,7 @@
     cluster_by   = ['machine_id']
 ) }}
 -- Each machine of each census priced under every tariff tier. Rebuilt in full on every run, so a corrected tariff or
--- exchange rate reprices past censuses too (ADR-031). valid_to is the machine row's.
+-- exchange rate reprices past censuses too (ADR-031). valid_to, the GPU and the verification are the machine row's.
 with exchange_rates as (
     select
         skey as exchange_rate_skey,
@@ -29,6 +29,10 @@ joined as (
         o.machine_id,
         o.valid_from,
         o.valid_to,
+
+        o.gpu_model_name,
+        o.gpu_memory_gb,
+        o.verification_flag,
 
         o.number_of_machine_gpus,
         o.total_system_kwh_per_hr,
@@ -81,6 +85,10 @@ select
     machine_id,
     valid_from,
     valid_to,
+
+    gpu_model_name,
+    gpu_memory_gb,
+    verification_flag,
 
     tariff_tier_skey,
     consumer_category,

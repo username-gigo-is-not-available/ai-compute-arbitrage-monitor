@@ -759,6 +759,24 @@ models:
         tests:
           - not_null
 
+      - name: gpu_model_name
+        description: "GPU model name, from fct_compute_offers"
+        tests:
+          - not_null
+
+      - name: gpu_memory_gb
+        description: "GPU VRAM per GPU in gigabytes, from fct_compute_offers"
+        tests:
+          - not_null
+
+      - name: verification_flag
+        description: "Vast.ai host verification status, from fct_compute_offers"
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [ 'verified', 'unverified', 'deverified' ]
+
       - name: tariff_tier_skey
         description: "Foreign key to dim_electricity_tariff_tiers"
         tests:
