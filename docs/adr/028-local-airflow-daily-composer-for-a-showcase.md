@@ -3,6 +3,11 @@
 ## Status
 
 Accepted. Shapes #64.
+_Amended 2026-12-20_: the daily ingest moves to the cloud. Cloud Scheduler starts the `python` job for
+`compute_offers` and `exchange_rates` at 00:05 and 12:05 UTC, because a missed day can never be fetched again
+(ADR-019) and the laptop is not always on. This is not the second orchestrator rejected below: nothing is ordered or
+passed between steps, it only starts two commands. Refine, dbt and the EVN seeds stay on the laptop's Airflow, which
+catches up on all new Bronze days at once (ADR-023). A failed run sends an email.
 
 ## Context
 
@@ -37,7 +42,7 @@ needed pyiceberg and the rest installed; the Composer Terraform installed only b
 
 ## Consequences
 
-- The pipeline runs only while the laptop is on.
+- Refine and dbt run only while the laptop is on; since 2026-12-20 ingest does not depend on it.
 - `gcp` mode is exercised only during a showcase, so it can rot unnoticed between showcases; CI's DAG import tests are
   its only daily guard.
 - Refine stays on Dataproc in `gcp` mode, so a showcase also needs `enable_network = true` (VPC and Cloud NAT).

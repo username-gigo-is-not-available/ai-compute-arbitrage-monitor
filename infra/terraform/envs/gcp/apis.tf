@@ -7,6 +7,9 @@ locals {
     composer              = "composer.googleapis.com"
     run                   = "run.googleapis.com"
     secret_manager        = "secretmanager.googleapis.com"
+    scheduler             = "cloudscheduler.googleapis.com"
+    monitoring            = "monitoring.googleapis.com"
+    cloud_quotas          = "cloudquotas.googleapis.com"
   }
 }
 

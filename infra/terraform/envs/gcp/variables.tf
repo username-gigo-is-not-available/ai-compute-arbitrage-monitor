@@ -37,6 +37,11 @@ variable "dbt_cloud_run_image_name" {}
 variable "python_cloud_run_job_name" {}
 variable "python_cloud_run_image_name" {}
 
+# Gets an email when a python job run fails
+variable "alert_email" {}
+
+variable "image_cleanup_dry_run" { default = true }
+
 # API keys: set TF_VAR_vastai_api_key and TF_VAR_exchange_rate_api_key from .env; ephemeral keeps them out of plan and state
 variable "vastai_api_key" {
   type      = string
