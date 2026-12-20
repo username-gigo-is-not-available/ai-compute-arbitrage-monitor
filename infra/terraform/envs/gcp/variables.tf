@@ -46,7 +46,7 @@ variable "ingest_schedule" { default = "30 0,12 * * *" }
 
 # How many pushes of each image to keep
 variable "images_to_keep" { default = 1 }
-variable "image_cleanup_dry_run" { default = true }
+variable "image_cleanup_dry_run" { default = false }
 
 # API keys: set TF_VAR_vastai_api_key and TF_VAR_exchange_rate_api_key from .env; ephemeral keeps them out of plan and state
 variable "vastai_api_key" {
