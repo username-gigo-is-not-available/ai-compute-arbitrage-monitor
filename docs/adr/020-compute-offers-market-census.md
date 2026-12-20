@@ -66,7 +66,10 @@ across three types). Probes on 2026-10-01 and 2026-10-03 found:
   used 13,581 rows (65 requests). That exceeds half the quota, so `compute_offers` runs
   `@daily`, at 00:00 UTC when the quota resets. The remaining ~6k rows do not cover a full
   retry: an Airflow retry the same day re-runs the census until the quota runs out, then fails
-  at once; the snapshot is then skipped. Across the full market, no machine's offers
+  at once; the snapshot is then skipped.
+  _Amended 2026-12-20_: ingest skips a day whose census is already in Bronze, so a second run (a
+  retry, or the laptop after the cloud) succeeds without spending the quota. Re-fetching a day on
+  purpose means deleting its Bronze rows first. Across the full market, no machine's offers
   disagreed on machine size or per-GPU price (3,294 machines with several slices); 28% of
   machines had an available offer.
   _Amended 2026-10-26_: the same census has 19 machines whose offers mix GPU models (a 5090
