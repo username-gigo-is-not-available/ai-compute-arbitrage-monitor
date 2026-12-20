@@ -1,4 +1,4 @@
-# ── Cloud Run Job ──────────────────────────────────────────────────────────────
+# ── DBT Cloud Run Job: transform ──────────────────────────────────────────────────────────────
 
 resource "google_cloud_run_v2_job" "dbt_transform" {
   name                = var.dbt_cloud_run_job_name
