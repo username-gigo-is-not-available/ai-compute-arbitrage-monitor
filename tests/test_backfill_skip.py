@@ -64,6 +64,10 @@ def test_a_past_day_is_skipped_without_fetching(ingestor_class, name, dataset_ty
 )
 def test_today_is_fetched(ingestor_class, name, dataset_type, config):
     ingestor = _ingestor(ingestor_class, name, dataset_type, config, TODAY)
-    with mock.patch.object(ingestor, "load", return_value=[]) as load, mock.patch.object(ingestor, "handle_result"):
+    with (
+        mock.patch.object(ingestor, "already_fetched", return_value=False),
+        mock.patch.object(ingestor, "load", return_value=[]) as load,
+        mock.patch.object(ingestor, "handle_result"),
+    ):
         ingestor.run()
     load.assert_called_once()

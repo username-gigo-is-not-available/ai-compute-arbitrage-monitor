@@ -5,16 +5,25 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from common.enums import OfferType
+from common.enums import DataStageType, OfferType
 from config.apis.vast_ai import VastAIConfig
 from ingest.base import Ingestor
 from ingest.models.vast_ai_offer import VastAIOffer
+from lakehouse import catalog as lakehouse_catalog
 
 
 @dataclass
 class ComputeOffersIngestor(Ingestor[VastAIConfig, VastAIOffer]):
     rows_used: int = field(init=False, default=0)
     requests: int = field(init=False, default=0)
+
+    def already_fetched(self) -> bool:
+        # The daily quota fits one census (ADR-020), and the cloud schedule and the laptop both ask for it (ADR-028).
+        # A census is written whole or not at all, so one row means the day is complete.
+        catalog = lakehouse_catalog.open_catalog(self.lakehouse_config)
+        table = catalog.load_table(self.lakehouse_config.table_id(DataStageType.BRONZE, self.dataset))
+        same_day = f"snapshot_at = '{self.snapshot.at.isoformat()}'"
+        return table.scan(row_filter=same_day, selected_fields=("snapshot_at",), limit=1).to_arrow().num_rows > 0
 
     def load(self) -> list[VastAIOffer]:
         ingested_at: datetime = datetime.now(UTC)

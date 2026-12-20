@@ -127,7 +127,11 @@ def test_a_failed_range_writes_nothing_and_fails_the_run():
     # The first range comes back full, so the census splits it; the second request is quota-exhausted.
     full_page = [{**OFFER, "ask_contract_id": i} for i in range(8_000_000, 8_000_512)]
     ingestor = _ingestor(mock.Mock(side_effect=[_offers(full_page), FakeResponse(status=429)]))
-    with mock.patch.object(ingestor, "store") as store_mock, pytest.raises(requests.HTTPError) as raised:
+    with (
+        mock.patch.object(ingestor, "already_fetched", return_value=False),
+        mock.patch.object(ingestor, "store") as store_mock,
+        pytest.raises(requests.HTTPError) as raised,
+    ):
         ingestor.run()
     store_mock.assert_not_called()
     assert raised.value.response.status_code == 429

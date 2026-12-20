@@ -58,6 +58,10 @@ class Ingestor(ABC, Generic[ConfigT, RecordT]):
         self.bronze_table.write(table, pa.Table.from_pylist(rows, schema=schema))
         self.logger.info(f"Written {len(rows)} {self.name} records to Bronze")
 
+    def already_fetched(self) -> bool:
+        # Fetching a day twice is harmless, Silver keeps the latest copy; override it where a fetch is scarce
+        return False
+
     def run(self) -> None:
         # Every source serves only its current state, so a past day cannot be fetched (ADR-019); without the skip a
         # backfill run fetches today's data and Airflow shows a success for a day nothing was fetched for (#61)
@@ -66,6 +70,9 @@ class Ingestor(ABC, Generic[ConfigT, RecordT]):
                 f"Skipping {self.name}: snapshot_at {self.snapshot.at.isoformat()} is in the past and the source "
                 f"only serves its current state, so it cannot be backfilled (ADR-019)."
             )
+            return
+        if self.already_fetched():
+            self.logger.info(f"Skipping {self.name}: Bronze already has {self.snapshot.at.date()}")
             return
         self.logger.info(f"Starting load for {self.name}...")
         self.handle_result(self.load())
