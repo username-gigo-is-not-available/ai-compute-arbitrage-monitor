@@ -40,6 +40,12 @@ variable "python_cloud_run_image_name" {}
 # Gets an email when a python job run fails
 variable "alert_email" {}
 
+# Half past, because a laptop Airflow that is on fetches at 00:00 and a census takes minutes: two at once would break the
+# quota. The noon run is the retry: a census already in Bronze is skipped (ADR-020).
+variable "ingest_schedule" { default = "30 0,12 * * *" }
+
+# How many pushes of each image to keep
+variable "images_to_keep" { default = 1 }
 variable "image_cleanup_dry_run" { default = true }
 
 # API keys: set TF_VAR_vastai_api_key and TF_VAR_exchange_rate_api_key from .env; ephemeral keeps them out of plan and state

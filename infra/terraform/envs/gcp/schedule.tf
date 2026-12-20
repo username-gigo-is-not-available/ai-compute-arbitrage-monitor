@@ -25,8 +25,8 @@ resource "google_cloud_scheduler_job" "daily_ingest" {
   name     = "daily-ingest-${each.value}"
   region   = var.region
 
-  # The Vast.ai quota resets at 00:00 UTC. The noon run is the retry: a census already in Bronze is skipped (ADR-020).
-  schedule  = "5 0,12 * * *"
+  schedule = var.ingest_schedule
+  # Not a variable: the Vast.ai quota day and our snapshot day are both UTC
   time_zone = "Etc/UTC"
 
   http_target {

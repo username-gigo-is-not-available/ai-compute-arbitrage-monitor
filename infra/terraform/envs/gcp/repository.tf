@@ -7,12 +7,12 @@ resource "google_artifact_registry_repository" "image_repository" {
   # A dry run only logs what it would delete
   cleanup_policy_dry_run = var.image_cleanup_dry_run
 
-  # One docker push stores 3 versions (the index and its 2 manifests), so 9 versions are the last 3 pushes
+  # One docker push stores 3 versions (the index and its 2 manifests), so count 3 per image
   cleanup_policies {
-    id     = "keep-last-3-pushes"
+    id     = "keep-newest-images"
     action = "KEEP"
     most_recent_versions {
-      keep_count = 9
+      keep_count = var.images_to_keep * 3
     }
   }
   cleanup_policies {
