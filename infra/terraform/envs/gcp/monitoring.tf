@@ -15,20 +15,16 @@ resource "google_monitoring_alert_policy" "python_job_failed" {
 
   conditions {
     display_name = "A run failed"
-    condition_threshold {
-      filter = join(" AND ", [
-        "resource.type = \"cloud_run_job\"",
-        "resource.labels.job_name = \"${google_cloud_run_v2_job.python.name}\"",
-        "metric.type = \"run.googleapis.com/job/completed_execution_count\"",
-        "metric.labels.result = \"failed\"",
-      ])
-      comparison      = "COMPARISON_GT"
-      threshold_value = 0
-      duration        = "0s"
-      aggregations {
-        alignment_period   = "300s"
-        per_series_aligner = "ALIGN_SUM"
-      }
+    condition_prometheus_query_language {
+      query               = <<-EOT
+        sum(increase(run_googleapis_com:job_completed_execution_count{
+          monitored_resource="cloud_run_job",
+          job_name="${google_cloud_run_v2_job.python.name}",
+          result="failed"
+        }[5m])) > 0
+      EOT
+      duration            = "0s"
+      evaluation_interval = "60s"
     }
   }
 }
