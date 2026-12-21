@@ -20,6 +20,8 @@ where
     or t.gpu_architecture is distinct from v.gpu_architecture
     or t.number_of_machines != v.number_of_machines
     or t.total_number_of_machine_gpus != v.total_number_of_machine_gpus
+    or t.number_of_available_gpus != v.number_of_available_gpus
+    or t.pct_taken != v.pct_taken
     or t.gpu_tdp_watts is distinct from v.gpu_tdp_watts
     or t.tflops_per_gpu is distinct from v.tflops_per_gpu
     or t.market_ask_per_gpu_usd_per_hr is distinct from v.market_ask_per_gpu_usd_per_hr

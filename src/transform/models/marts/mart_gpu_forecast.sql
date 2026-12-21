@@ -62,7 +62,8 @@ gpu_variants as (
         tflops_per_gpu,
         gpu_bandwidth_gbytes_per_sec,
         gpu_max_cuda_version_supported,
-        market_ask_per_gpu_usd_per_hr
+        market_ask_per_gpu_usd_per_hr,
+        pct_taken
     from {{ ref('fct_gpu_variants') }}
     where valid_to = timestamp '9999-12-31'
 ),
@@ -101,6 +102,7 @@ combined as (
         gv.gpu_bandwidth_gbytes_per_sec,
         gv.gpu_max_cuda_version_supported,
         gv.market_ask_per_gpu_usd_per_hr,
+        gv.pct_taken,
         tr.tariff_tier_skey,
         tr.consumer_category,
         tr.tariff_value,
@@ -143,6 +145,8 @@ select
     kwh_per_gpu_per_hr,
     market_ask_per_gpu_usd_per_hr,
     cost_per_gpu_usd_per_hr,
+    -- The app's profit is per rented hour; this share of the latest census scales it to expected (ADR-030 amendment).
+    pct_taken,
 
     tariff_tier_skey,
     consumer_category,
