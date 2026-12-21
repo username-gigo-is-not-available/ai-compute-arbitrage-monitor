@@ -65,6 +65,9 @@ select
     v.taken_market_ask_per_gpu_usd_per_hr,
 
     v.median_profit_per_gpu_usd_per_hr,
+    -- Profit per rented hour; a host earns it only while rented (ADR-030 amendment).
+    v.pct_taken,
+    v.median_profit_per_gpu_usd_per_hr * v.pct_taken / 100 as expected_profit_per_gpu_usd_per_hr,
 
     v.median_profit_per_tflop_usd,
 

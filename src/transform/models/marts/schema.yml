@@ -227,6 +227,16 @@ models:
       - name: tariff_block_number
         description: "Tariff block number within the consumer category"
 
+      - name: pct_taken
+        description: "Share of the variant's GPUs rented in the census, in percent: how often a GPU is rented (ADR-030 amendment)"
+        tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0 and pct_taken <= 100"
+
+      - name: expected_profit_per_gpu_usd_per_hr
+        description: "median_profit_per_gpu_usd_per_hr x pct_taken / 100: the profit per GPU per hour, idle hours counted as 0"
+
   - name: mart_gpu_market
     description: >
       The market of each GPU variant (model + memory) in each census, counting machines, not their overlapping
@@ -433,3 +443,10 @@ models:
                 expression: "> 0"
               config:
                 severity: warn
+
+      - name: pct_taken
+        description: "Share of the variant's GPUs rented in the latest census, in percent. The app's profit is per rented hour; x pct_taken / 100 gives the expected profit (ADR-030 amendment)"
+        tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0 and pct_taken <= 100"
