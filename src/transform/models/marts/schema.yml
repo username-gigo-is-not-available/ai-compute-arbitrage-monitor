@@ -125,7 +125,9 @@ models:
       priced at every local hour of their census date, matching each tier to the EVN schedule in Macedonian local
       time with the tariffs valid on that date (ADR-021). Every machine counts, available or taken. TDP, TFLOPS and
       ask are medians across the variant's machines; profit is the median of each machine's profit, from its
-      own costs in fct_compute_offers_by_tier (electricity only, ADR-025).
+      own costs in fct_compute_offers_by_tier (electricity only, ADR-025). Like the forecast, it carries the block
+      bounds and pct_taken, so the app can say what a user would have made: it walks their blocks with a running kWh
+      total and sums profit x pct_taken / 100 x their GPU count over the hours.
       One row per (census_at, history_hour, gpu_model_name, gpu_memory_gb, verification_flag, tariff_tier_skey).
     tests:
       - dbt_utils.unique_combination_of_columns:
@@ -226,6 +228,25 @@ models:
           - not_null
       - name: tariff_block_number
         description: "Tariff block number within the consumer category"
+
+      - name: median_cost_per_gpu_usd_per_hr
+        description: "Median electricity cost per GPU in USD/hr for this tariff tier, at the tariff of the census day"
+
+      - name: lower_bound_kwh
+        description: "Lower bound of the tariff block in kWh for a 30-day billing period; the app scales it to the user's period length (ADR-021). Null for tiers without blocks"
+
+      - name: upper_bound_kwh
+        description: "Upper bound of the tariff block in kWh for a 30-day billing period (null for the last block and for tiers without blocks)"
+
+      - name: pct_taken
+        description: "Share of the variant's GPUs rented in the census, in percent: how often a GPU is rented (ADR-030 amendment)"
+        tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0 and pct_taken <= 100"
+
+      - name: expected_profit_per_gpu_usd_per_hr
+        description: "median_profit_per_gpu_usd_per_hr x pct_taken / 100: the profit per GPU per hour, idle hours counted as 0"
 
   - name: mart_gpu_market
     description: >
@@ -433,3 +454,10 @@ models:
                 expression: "> 0"
               config:
                 severity: warn
+
+      - name: pct_taken
+        description: "Share of the variant's GPUs rented in the latest census, in percent. The app's profit is per rented hour; x pct_taken / 100 gives the expected profit (ADR-030 amendment)"
+        tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0 and pct_taken <= 100"

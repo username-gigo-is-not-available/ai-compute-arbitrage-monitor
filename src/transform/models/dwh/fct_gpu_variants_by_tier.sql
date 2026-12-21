@@ -18,10 +18,14 @@ select
     consumer_category,
     tariff_window_type,
     tariff_block_number,
+    lower_bound_kwh,
+    upper_bound_kwh,
 
     count(*) as number_of_machines,
     sum(number_of_machine_gpus) as total_number_of_machine_gpus,
     sum(number_of_available_gpus) as number_of_available_gpus,
+    -- How often a GPU of this variant is rented: the share taken in the census (ADR-030 amendment).
+    round(100.0 * (1 - sum(number_of_available_gpus) / sum(number_of_machine_gpus)), 2) as pct_taken,
 
     -- A reported 0 is no value; the machine still counts for price and profit (#53).
     approx_quantiles(nullif(gpu_tdp_watts, 0), 100)[offset(50)] as gpu_tdp_watts,
@@ -56,4 +60,6 @@ group by
     tariff_tier_skey,
     consumer_category,
     tariff_window_type,
-    tariff_block_number
+    tariff_block_number,
+    lower_bound_kwh,
+    upper_bound_kwh

@@ -39,6 +39,8 @@ joined as (
         r.tariff_value,
         r.tariff_window_type,
         r.tariff_block_number,
+        r.lower_bound_kwh,
+        r.upper_bound_kwh,
         r.distribution_fee,
         r.vat_rate
 
