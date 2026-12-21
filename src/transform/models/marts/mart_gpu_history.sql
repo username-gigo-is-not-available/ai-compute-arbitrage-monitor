@@ -18,7 +18,7 @@ with variants as (
         *,
         valid_from as census_at,
         {{ evn_date('valid_from') }} as census_date
-    from {{ ref('fct_gpu_variants') }}
+    from {{ ref('fct_gpu_variants_by_tier') }}
 ),
 
 census_hours as (
@@ -47,7 +47,7 @@ select
     ch.history_hour,
     ch.day_of_week,
     ch.hour_of_day,
-    t.tariff_window_type as scheduled_tariff_window_type,
+    v.tariff_window_type as scheduled_tariff_window_type,
 
     v.gpu_architecture,
     v.gpu_model_name,
@@ -64,27 +64,21 @@ select
     v.available_market_ask_per_gpu_usd_per_hr,
     v.taken_market_ask_per_gpu_usd_per_hr,
 
-    t.median_profit_per_gpu_usd_per_hr,
+    v.median_profit_per_gpu_usd_per_hr,
 
-    t.median_profit_per_tflop_usd,
+    v.median_profit_per_tflop_usd,
 
-    t.tariff_tier_skey,
-    t.consumer_category,
-    t.tariff_block_number
+    v.tariff_tier_skey,
+    v.consumer_category,
+    v.tariff_block_number
 
 from variants as v
 inner join census_hours as ch
     on ch.census_at = v.census_at
-inner join {{ ref('fct_gpu_variants_by_tier') }} as t
-    on
-        t.valid_from = v.valid_from
-        and t.gpu_model_name = v.gpu_model_name
-        and t.gpu_memory_gb = v.gpu_memory_gb
-        and t.verification_flag = v.verification_flag
 inner join {{ ref('dim_electricity_tariff_window_schedule') }} as ts
     on
         ts.day_of_week = ch.day_of_week
         and ts.hour = ch.hour_of_day
-        and ts.tariff_window_type = t.tariff_window_type
+        and ts.tariff_window_type = v.tariff_window_type
         and ch.history_hour >= ts.valid_from
         and ch.history_hour < ts.valid_to

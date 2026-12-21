@@ -126,9 +126,10 @@ rate reprices past censuses too (ADR-031):
 
 ### 3d. The marts: the answers
 
-`fct_gpu_variants` (in `dwh`) first calculates the typical machine (the medians) of each GPU variant, per census and
-verification value, and `fct_gpu_variants_by_tier` its cost and profit under each tier. Profitability and history
-join the two, the forecast reads only the first, and the market mart counts machines in `fct_compute_offers`.
+`fct_gpu_variants_by_tier` (in `dwh`) first calculates the typical machine (the medians) of each GPU variant, per
+census, verification value and tier, with its cost and profit, from `fct_compute_offers_by_tier`, which carries every
+machine column. Profitability and history read only it. The forecast prices with today's tariffs, so it reads
+`fct_gpu_variants`, the same medians with no tier, and the market mart counts machines in `fct_compute_offers`.
 
 | Mart | Question it answers |
 |---|---|

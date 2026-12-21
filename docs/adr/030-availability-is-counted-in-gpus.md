@@ -64,6 +64,6 @@ at most ~4% (RTX 5070 Ti $0.206 → $0.214 per GPU).
   host earns it only while rented, and nothing while idle.
 - **`mart_gpu_profitability` adds `pct_taken`** = `1 - sum(number_of_available_gpus) / sum(number_of_machine_gpus)`
   per variant and verification value, and `expected_profit_per_gpu_usd_per_hr` = the median profit × that share.
-  `fct_gpu_variants` carries `number_of_available_gpus` for it.
+  `fct_gpu_variants_by_tier` carries `number_of_available_gpus` for it.
 - **It is a proxy.** It is the share of the market rented at the census, not one machine's uptime: RTX 4090 24GB
   was 95% taken on 10-21 and 77% on 10-05. An idle GPU is counted as 0, not as the small loss of its idle power.
