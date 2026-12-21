@@ -128,12 +128,12 @@ rate reprices past censuses too (ADR-031):
 
 `fct_gpu_variants` (in `dwh`) first calculates the typical machine (the medians) of each GPU variant, per census and
 verification value, and `fct_gpu_variants_by_tier` its cost and profit under each tier. Profitability and history
-join the two, the forecast reads only the first, and the model summary counts machines in `fct_compute_offers`.
+join the two, the forecast reads only the first, and the market mart counts machines in `fct_compute_offers`.
 
 | Mart | Question it answers |
 |---|---|
 | `mart_gpu_profitability` | For each GPU variant, tier and verification value, its typical machine's price (all, available, taken), cost and profit per GPU, % profitable |
-| `mart_gpu_model_summary` | Per GPU variant, no tier: machines, GPUs, % verified, % available, host reliability |
+| `mart_gpu_market` | Per GPU variant and census day, no tier: machines, GPUs, % verified, % available, host reliability |
 | `mart_gpu_forecast` | "My GPU over the next hours": median market price per GPU × my GPU count, against the hourly EVN schedule |
 | `mart_gpu_history` | Profit by hour per GPU variant: each census's machines priced at every local hour of its day (#40) |
 

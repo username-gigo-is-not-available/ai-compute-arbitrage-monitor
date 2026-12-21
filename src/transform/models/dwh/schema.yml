@@ -907,6 +907,10 @@ models:
         description: "Machines behind the medians"
         tests:
           - not_null
+      - name: number_of_available_gpus
+        description: "GPUs across those machines that an offer lists as rentable now (ADR-030)"
+        tests:
+          - not_null
 
   - name: fct_gpu_variants_by_tier
     description: >

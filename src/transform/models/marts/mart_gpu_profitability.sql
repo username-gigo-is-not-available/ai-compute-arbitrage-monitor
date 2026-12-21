@@ -31,6 +31,16 @@ select
     t.median_profit_per_tflop_usd,
     t.pct_profitable,
 
+    -- The profit above is per rented hour; a host earns it only while rented. The share of the variant's GPUs taken
+    -- in the census stands in for how often a GPU is rented (ADR-030 amendment). An idle GPU is counted as 0.
+    round(
+        100.0 * (v.total_number_of_machine_gpus - v.number_of_available_gpus)
+        / nullif(v.total_number_of_machine_gpus, 0), 2
+    ) as pct_taken,
+    t.median_profit_per_gpu_usd_per_hr
+    * (v.total_number_of_machine_gpus - v.number_of_available_gpus)
+    / nullif(v.total_number_of_machine_gpus, 0) as expected_profit_per_gpu_usd_per_hr,
+
     v.valid_from
 from {{ ref('fct_gpu_variants') }} as v
 inner join {{ ref('fct_gpu_variants_by_tier') }} as t

@@ -18,6 +18,7 @@ select
 
     count(*) as number_of_machines,
     sum(number_of_machine_gpus) as total_number_of_machine_gpus,
+    sum(number_of_available_gpus) as number_of_available_gpus,
 
     -- Hosts report specs per machine and one card varies (a 4090 24GB reports 150-600 W), so the variant takes the
     -- median (#53). A reported 0 is no value; the machine still counts for price and profit.
