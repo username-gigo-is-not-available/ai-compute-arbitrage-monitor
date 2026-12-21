@@ -8,35 +8,39 @@
 -- value has its own rows, since a new host starts unverified. Ranking is left to the reader (the API), with
 -- number_of_machines to judge how solid each median is.
 select
-    v.gpu_architecture,
-    v.gpu_model_name,
-    v.gpu_memory_gb,
-    t.tariff_tier_skey,
-    t.consumer_category,
-    t.tariff_window_type,
-    t.tariff_block_number,
-    v.verification_flag,
+    gpu_architecture,
+    gpu_model_name,
+    gpu_memory_gb,
+    tariff_tier_skey,
+    consumer_category,
+    tariff_window_type,
+    tariff_block_number,
+    verification_flag,
 
-    v.tflops_per_gpu,
-    v.gpu_tdp_watts,
+    tflops_per_gpu,
+    gpu_tdp_watts,
 
-    v.number_of_machines,
+    number_of_machines,
 
-    v.market_ask_per_gpu_usd_per_hr,
-    v.available_market_ask_per_gpu_usd_per_hr,
-    v.taken_market_ask_per_gpu_usd_per_hr,
+    market_ask_per_gpu_usd_per_hr,
+    available_market_ask_per_gpu_usd_per_hr,
+    taken_market_ask_per_gpu_usd_per_hr,
 
-    t.median_cost_per_gpu_usd_per_hr,
-    t.median_profit_per_gpu_usd_per_hr,
-    t.median_profit_per_tflop_usd,
-    t.pct_profitable,
+    median_cost_per_gpu_usd_per_hr,
+    median_profit_per_gpu_usd_per_hr,
+    median_profit_per_tflop_usd,
+    pct_profitable,
 
-    v.valid_from
-from {{ ref('fct_gpu_variants') }} as v
-inner join {{ ref('fct_gpu_variants_by_tier') }} as t
-    on
-        t.valid_from = v.valid_from
-        and t.gpu_model_name = v.gpu_model_name
-        and t.gpu_memory_gb = v.gpu_memory_gb
-        and t.verification_flag = v.verification_flag
-where v.valid_to = timestamp '9999-12-31'
+    -- The profit above is per rented hour; a host earns it only while rented. The share of the variant's GPUs taken
+    -- in the census stands in for how often a GPU is rented (ADR-030 amendment). An idle GPU is counted as 0.
+    round(
+        100.0 * (total_number_of_machine_gpus - number_of_available_gpus)
+        / nullif(total_number_of_machine_gpus, 0), 2
+    ) as pct_taken,
+    median_profit_per_gpu_usd_per_hr
+    * (total_number_of_machine_gpus - number_of_available_gpus)
+    / nullif(total_number_of_machine_gpus, 0) as expected_profit_per_gpu_usd_per_hr,
+
+    valid_from
+from {{ ref('fct_gpu_variants_by_tier') }}
+where valid_to = timestamp '9999-12-31'

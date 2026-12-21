@@ -12,7 +12,7 @@ rates — then models them into analytical outputs that answer arbitrage questio
 | Question                                                                       | Where to look                  |
 |--------------------------------------------------------------------------------|--------------------------------|
 | Which GPU is worth hosting, by its typical machine's profit per GPU?           | `mart_gpu_profitability`       |
-| How big and healthy is each GPU's market (machines, verified, available)?      | `mart_gpu_model_summary`       |
+| How big and healthy is each GPU's market, day by day (machines, verified, available)? | `mart_gpu_market` |
 | Does profitability change by time of day (high vs low tariff hours)?           | `mart_gpu_history`             |
 
 The core calculation: `profit = GPU rental revenue − electricity cost`, where electricity cost is derived from **GPU

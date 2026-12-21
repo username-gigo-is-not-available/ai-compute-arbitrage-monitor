@@ -54,3 +54,14 @@ Both were incremental, which caused three problems:
   - The by-tier table is recalculated for all censuses on every run, ~57,600 more rows each day. If that gets slow,
     it can become incremental again.
   - The new grain needs one `dbt build --full-refresh --select fct_compute_offers+` when this is deployed.
+
+## Amendment (2026-12-21): the price marts read one table
+
+- **`fct_compute_offers_by_tier` carries every column** of the `fct_compute_offers` row (`o.*`), not only the ones
+  its cost needs.
+- **`fct_gpu_variants_by_tier` takes all its medians from it**: counts, TDP, TFLOPS, the three asks, cost, profit.
+  `mart_gpu_profitability` and `mart_gpu_history` read only this table; they no longer join `fct_gpu_variants`.
+- **`fct_gpu_variants` stays for the forecast**, which prices future hours with today's tariffs and so needs the
+  medians with no tier.
+- **Cost:** the machine medians are written once per tier (7×) and in two models. Both are rebuilt from the same
+  machines on every run, so they agree; the tables hold hundreds of rows per census.

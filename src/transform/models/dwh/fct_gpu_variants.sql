@@ -2,10 +2,10 @@
     materialized = 'table',
     tags         = ['compute_offers']
 ) }}
--- The typical machine of each GPU variant (model + memory), once for every mart that shows prices: one row per
--- variant, census and verification. A host is always one verification value, so there is no row for all machines
--- together (ADR-026 amendment). Every machine counts, available or taken. Values are per GPU, since machines differ in
--- size. Cost and profit depend on the tariff tier, so they are in fct_gpu_variants_by_tier (ADR-031).
+-- The typical machine of each GPU variant (model + memory), with no tier: one row per variant, census and
+-- verification. A host is always one verification value, so there is no row for all machines together (ADR-026
+-- amendment). Every machine counts, available or taken. Values are per GPU, since machines differ in size. The forecast
+-- reads it, since it prices with today's tariffs; the price marts read fct_gpu_variants_by_tier (ADR-031).
 select
     valid_from,
     valid_to,

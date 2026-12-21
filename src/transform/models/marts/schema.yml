@@ -103,6 +103,16 @@ models:
               arguments:
                 expression: ">= 0 and pct_profitable <= 100"
 
+      - name: pct_taken
+        description: "Share of the variant's GPUs rented in the census, in percent: how often a GPU is rented (ADR-030 amendment)"
+        tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0 and pct_taken <= 100"
+
+      - name: expected_profit_per_gpu_usd_per_hr
+        description: "median_profit_per_gpu_usd_per_hr x pct_taken / 100: the profit per GPU per hour, idle hours counted as 0"
+
       - name: valid_from
         description: "Timestamp of the latest census for this GPU variant and tier"
         tests:
@@ -217,20 +227,26 @@ models:
       - name: tariff_block_number
         description: "Tariff block number within the consumer category"
 
-  - name: mart_gpu_model_summary
+  - name: mart_gpu_market
     description: >
-      The market of each GPU variant (model + memory) over the latest census, counting machines, not their
-      overlapping offers (ADR-020): machine and GPU counts, pct_verified, pct_available and host reliability.
-      Nothing here depends on the tariff, so there is no tier; prices and profit are in mart_gpu_profitability
-      (ADR-026). One row per (gpu_architecture, gpu_model_name, gpu_memory_gb).
+      The market of each GPU variant (model + memory) in each census, counting machines, not their overlapping
+      offers (ADR-020): machine and GPU counts, verified machines, available GPUs, and their shares. The latest
+      census_date is today's market. The raw counts sit beside each share, so a month or a year is sum / sum, not an
+      average of daily shares. Nothing here depends on the tariff, so there is no tier; prices and profit are in
+      mart_gpu_profitability (ADR-026). One row per (census_date, gpu_architecture, gpu_model_name, gpu_memory_gb).
     tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns:
+              - census_date
               - gpu_architecture
               - gpu_model_name
               - gpu_memory_gb
     columns:
+      - name: census_date
+        description: "Macedonian local date of the census (one census a day, ADR-020)"
+        tests:
+          - not_null
       - name: gpu_architecture
         description: "GPU architecture family"
         tests:
@@ -243,42 +259,47 @@ models:
         description: "GPU VRAM in gigabytes - part of grain to separate RTX 4090 16GB vs 32GB"
 
       - name: number_of_machines
-        description: "Machines of this GPU variant in the latest census"
+        description: "Machines of this GPU variant in the census"
         tests:
           - not_null
           - dbt_utils.expression_is_true:
               arguments:
                 expression: "> 0"
 
+      - name: number_of_verified_machines
+        description: "Those machines whose host is verified"
+        tests:
+          - not_null
+
       - name: total_number_of_machine_gpus
         description: "GPUs across those machines (sum of number_of_machine_gpus, rented or not)"
         tests:
           - not_null
 
-      - name: avg_kwh_per_tflop
-        description: "Average energy efficiency ratio - kWh per TFLOP"
+      - name: number_of_available_gpus
+        description: "GPUs across those machines that an offer lists as rentable now (ADR-030)"
+        tests:
+          - not_null
 
       - name: pct_verified
-        description: "Percentage of machines with verified hosts"
+        description: "number_of_verified_machines / number_of_machines, in percent"
         tests:
           - dbt_utils.expression_is_true:
               arguments:
                 expression: ">= 0 and pct_verified <= 100"
 
       - name: pct_available
-        description: "Percentage of the variant's GPUs that are available (an offer that can be rented now lists them); the rest are taken (ADR-030)"
+        description: "number_of_available_gpus / total_number_of_machine_gpus, in percent; the rest are taken (ADR-030)"
         tests:
           - dbt_utils.expression_is_true:
               arguments:
                 expression: ">= 0 and pct_available <= 100"
 
-      - name: avg_reliability_score
-        description: "Average host reliability score"
+      - name: median_kwh_per_tflop
+        description: "Median energy efficiency of the machines - kWh per TFLOP"
 
-      - name: last_seen_at
-        description: "Most recent ingest timestamp in this group"
-        tests:
-          - not_null
+      - name: median_reliability_score
+        description: "Median host reliability score of the machines"
 
   - name: mart_gpu_forecast
     description: >

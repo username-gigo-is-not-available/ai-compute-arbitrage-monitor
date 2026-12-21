@@ -2,12 +2,14 @@
     materialized = 'table',
     tags         = ['compute_offers']
 ) }}
--- The cost and profit of each GPU variant under every tariff tier: the medians of its machines in
--- fct_compute_offers_by_tier (ADR-031).
+-- The typical machine of each GPU variant under every tariff tier: one row per variant, census, verification and
+-- tier, the medians of its machines in fct_compute_offers_by_tier (ADR-031). The price marts read only this. The
+-- machine medians are the same for every tier, and the same as fct_gpu_variants', which the forecast reads.
 select
     valid_from,
     valid_to,
 
+    gpu_architecture,
     gpu_model_name,
     gpu_memory_gb,
     verification_flag,
@@ -16,6 +18,22 @@ select
     consumer_category,
     tariff_window_type,
     tariff_block_number,
+
+    count(*) as number_of_machines,
+    sum(number_of_machine_gpus) as total_number_of_machine_gpus,
+    sum(number_of_available_gpus) as number_of_available_gpus,
+
+    -- A reported 0 is no value; the machine still counts for price and profit (#53).
+    approx_quantiles(nullif(gpu_tdp_watts, 0), 100)[offset(50)] as gpu_tdp_watts,
+    approx_quantiles(nullif(tflops_per_gpu, 0), 100)[offset(50)] as tflops_per_gpu,
+
+    approx_quantiles(revenue_per_gpu_usd_per_hr, 100)[offset(50)] as market_ask_per_gpu_usd_per_hr,
+    -- A partly rented machine counts in both: its available GPUs compete, its taken GPUs are paid that price (ADR-030).
+    approx_quantiles(if(number_of_available_gpus > 0, revenue_per_gpu_usd_per_hr, null), 100)[offset(50)]
+        as available_market_ask_per_gpu_usd_per_hr,
+    approx_quantiles(
+        if(number_of_available_gpus < number_of_machine_gpus, revenue_per_gpu_usd_per_hr, null), 100
+    )[offset(50)] as taken_market_ask_per_gpu_usd_per_hr,
 
     approx_quantiles(cost_per_gpu_usd_per_hr, 100)[offset(50)] as median_cost_per_gpu_usd_per_hr,
 
@@ -31,6 +49,7 @@ from {{ ref('fct_compute_offers_by_tier') }}
 group by
     valid_from,
     valid_to,
+    gpu_architecture,
     gpu_model_name,
     gpu_memory_gb,
     verification_flag,

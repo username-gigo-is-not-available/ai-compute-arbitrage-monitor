@@ -735,7 +735,7 @@ models:
       Each machine of each census in fct_compute_offers priced under every EVN tariff tier: electricity cost and
       profit, with the tariff and exchange rate of the census day. One row per (machine_id, valid_from,
       tariff_tier_skey). Rebuilt in full on every run, so a corrected tariff or exchange rate reprices past censuses
-      too (ADR-031).
+      too (ADR-031). Carries every column of the fct_compute_offers row.
     tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
@@ -878,7 +878,7 @@ models:
     description: >
       The typical machine of each GPU variant (model + memory): machine counts and the medians of specs and ask. One row
       per variant, census and verification value; no row for all machines together, since a host is always one value
-      (ADR-026 amendment). Read by mart_gpu_profitability, mart_gpu_history and mart_gpu_forecast.
+      (ADR-026 amendment). Read by mart_gpu_forecast, which prices with today's tariffs.
     tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
@@ -910,9 +910,10 @@ models:
 
   - name: fct_gpu_variants_by_tier
     description: >
-      Median cost and profit of each GPU variant in fct_gpu_variants under every tariff tier (ADR-031), from each
-      machine's own cost and profit in fct_compute_offers_by_tier. One row per variant, census, verification value and
-      tariff tier. Read by mart_gpu_profitability and mart_gpu_history.
+      The typical machine of each GPU variant under every tariff tier (ADR-031): machine and GPU counts, the medians
+      of specs and ask, and the medians of each machine's own cost and profit, all from fct_compute_offers_by_tier.
+      One row per variant, census, verification value and tariff tier. The only table mart_gpu_profitability and
+      mart_gpu_history read.
     tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
