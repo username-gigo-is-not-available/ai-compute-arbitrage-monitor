@@ -18,6 +18,8 @@ select
     consumer_category,
     tariff_window_type,
     tariff_block_number,
+    lower_bound_kwh,
+    upper_bound_kwh,
 
     count(*) as number_of_machines,
     sum(number_of_machine_gpus) as total_number_of_machine_gpus,
@@ -58,4 +60,6 @@ group by
     tariff_tier_skey,
     consumer_category,
     tariff_window_type,
-    tariff_block_number
+    tariff_block_number,
+    lower_bound_kwh,
+    upper_bound_kwh
