@@ -1,6 +1,76 @@
 version: 2
 
 models:
+  - name: int_clore_ai_machines
+    description: "One row per Clore.ai machine per day in the units and column names of int_compute_offers (ADR-032); machines with different GPU models, no price or no power limit are dropped"
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - machine_id
+              - valid_from
+    columns:
+      - name: machine_id
+        description: "Clore.ai machine identifier"
+        tests:
+          - not_null
+
+      - name: host_id
+        description: "Clore.ai owner identifier"
+        tests:
+          - not_null
+
+      - name: total_price_usd_per_hr
+        description: "Hourly price of the whole machine - the dollar price, or the coin price in dollars where the host takes no dollars"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "> 0"
+
+      - name: minimum_bid_price_usd
+        description: "Hourly spot price of the whole machine - null when the host takes no dollars"
+
+      - name: gpu_model_name
+        description: "GPU model name in Vast.ai's spelling"
+        tests:
+          - not_null
+
+      - name: gpu_memory_gb
+        description: "GPU VRAM in gigabytes, snapped to the card's size"
+        tests:
+          - not_null
+
+      - name: gpu_tdp_watts
+        description: "Average power limit of the machine's GPUs, set by the host"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "> 0"
+
+      - name: number_of_machine_gpus
+        description: "GPUs in the machine, rented or not"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 1"
+
+      - name: number_of_available_gpus
+        description: "GPUs that can be rented now"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "between 0 and number_of_machine_gpus"
+
+      - name: valid_from
+        description: "The day the machine was listed"
+        tests:
+          - not_null
+
+
   - name: int_compute_offers
     description: "One row per machine per census (ADR-020): a machine's offers collapsed onto its largest offer, prices as per-GPU price x machine size; unit conversions, country code extraction and memory normalization applied"
     tests:

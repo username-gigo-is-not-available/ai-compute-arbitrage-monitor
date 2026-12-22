@@ -1,0 +1,34 @@
+# ADR 032: Clore.ai is the second marketplace
+
+## Status
+
+Accepted (2026-12-22).
+
+## Context
+
+The project prices a host's GPU on Vast.ai only. A second marketplace would answer where to list it. It has to take new
+hosts and publish each machine's price and whether it is rented, or the medians and the share taken can't be computed.
+
+## Decision
+
+- **Clore.ai is the second marketplace.** Hosts set their own price, and one public request returns every machine
+  (3,148 on 2026-12-22), one row per machine.
+- **Collected once a day.** The response is today's market, so a day not collected is lost (ADR-019).
+- **Bronze keeps Clore's own names and units**: price per day for the whole machine, in each currency the host accepts.
+- **Silver gives the GPUs Vast.ai's names** (`RTX 4070 Ti SUPER` -> `RTX 4070S Ti`), by fixed rules, so both sites share
+  one GPU variant and nothing changes for Vast.ai's history.
+- **`int_clore_ai_machines` gives Vast.ai's units**: price per hour, memory snapped to the card's size. The price is the
+  dollar price, or the coin price in dollars where the host takes no dollars (2%).
+
+## Considered Options
+
+- **RunPod.** Rejected: closed to new hosts, one price per GPU type, no machines and no rented share.
+- **TensorDock.** Rejected: its API is shut down.
+- **Akash.** Rejected: its public price API is per GPU type and covers about 400 GPUs.
+- **Fuzzy name matching.** Rejected: "RTX 4070 Ti" and "RTX 4070 Ti SUPER" look alike, and a wrong match is silent.
+
+## Consequences
+
+- A GPU that needs a new name rule shows up as its own variant until the rule is added.
+- Clore's power limits are the hosts' settings, often below the card's default, so they are not its TDP.
+- About 4% of machines mix GPU models; `int_clore_ai_machines` drops them, as Vast.ai's are.

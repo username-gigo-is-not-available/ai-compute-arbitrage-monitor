@@ -13,6 +13,9 @@ sources:
       - name: compute_offers
         description: "Vast.ai GPU compute offers"
 
+      - name: clore_ai_machines
+        description: "Clore.ai machines"
+
       - name: exchange_rates
         description: "USD/MKD exchange rate"
 

@@ -62,6 +62,13 @@ class Ingestor(ABC, Generic[ConfigT, RecordT]):
         # Fetching a day twice is harmless, Silver keeps the latest copy; override it where a fetch is scarce
         return False
 
+    def snapshot_in_bronze(self) -> bool:
+        # A snapshot is written whole or not at all, so one row means the day is complete
+        catalog = lakehouse_catalog.open_catalog(self.lakehouse_config)
+        table = catalog.load_table(self.lakehouse_config.table_id(DataStageType.BRONZE, self.dataset))
+        same_day = f"snapshot_at = '{self.snapshot.at.isoformat()}'"
+        return table.scan(row_filter=same_day, selected_fields=("snapshot_at",), limit=1).to_arrow().num_rows > 0
+
     def run(self) -> None:
         # Every source serves only its current state, so a past day cannot be fetched (ADR-019); without the skip a
         # backfill run fetches today's data and Airflow shows a success for a day nothing was fetched for (#61)

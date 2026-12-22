@@ -3,6 +3,7 @@ from pyiceberg.transforms import DayTransform
 from common.enums import DatasetName
 from lakehouse.partition import Partition
 from refine.load_strategy import OverwriteByPartition, SilverTable
+from refine.schemas.clore_ai_machines import CLORE_AI_MACHINES_SILVER_SCHEMA
 from refine.schemas.compute_offers import COMPUTE_OFFERS_SILVER_SCHEMA
 from refine.schemas.electricity_tariff_blocks import ELECTRICITY_TARIFF_BLOCKS_SILVER_SCHEMA
 from refine.schemas.electricity_tariff_fees import ELECTRICITY_TARIFF_FEES_SILVER_SCHEMA
@@ -14,6 +15,9 @@ from refine.schemas.exchange_rates import EXCHANGE_RATES_SILVER_SCHEMA
 SILVER_TABLES: dict[DatasetName, SilverTable] = {
     DatasetName.COMPUTE_OFFERS: SilverTable(
         COMPUTE_OFFERS_SILVER_SCHEMA, OverwriteByPartition(Partition("snapshot_at", DayTransform()))
+    ),
+    DatasetName.CLORE_AI_MACHINES: SilverTable(
+        CLORE_AI_MACHINES_SILVER_SCHEMA, OverwriteByPartition(Partition("snapshot_at", DayTransform()))
     ),
     DatasetName.EXCHANGE_RATES: SilverTable(EXCHANGE_RATES_SILVER_SCHEMA, OverwriteByPartition(Partition("timestamp"))),
     DatasetName.ELECTRICITY_TARIFF_TIERS: SilverTable(ELECTRICITY_TARIFF_TIERS_SILVER_SCHEMA, OverwriteByPartition()),

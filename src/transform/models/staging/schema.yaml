@@ -1,6 +1,47 @@
 version: 2
 
 models:
+  - name: stg_clore_ai_machines
+    description: "Staged Clore.ai machines, one row per machine and day, in Clore.ai's own units (ADR-032)"
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - machine_id
+              - snapshot_at
+    columns:
+      - name: machine_id
+        description: "Clore.ai machine identifier"
+        tests:
+          - not_null
+
+      - name: host_id
+        description: "Clore.ai owner identifier"
+        tests:
+          - not_null
+
+      - name: on_demand_price_usd_per_day
+        description: "Price of the whole machine per day in dollars - null when the host takes no dollars"
+
+      - name: gpu_model_names
+        description: "One name per GPU of the machine, in Vast.ai's spelling"
+        tests:
+          - not_null
+
+      - name: rented_flag
+        description: "True when the machine is rented"
+        tests:
+          - not_null
+
+      - name: number_of_available_gpus
+        description: "Free GPUs - null when the machine is only rented whole"
+
+      - name: snapshot_at
+        description: "The day the machine was listed"
+        tests:
+          - not_null
+
+
   - name: stg_compute_offers
     description: "Staged Vast.ai GPU compute offers - typed and renamed from bronze"
     tests:

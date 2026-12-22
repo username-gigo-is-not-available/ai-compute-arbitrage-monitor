@@ -11,6 +11,10 @@ apis:
     census_range_count: 128
     request_interval_seconds: 1.0
 
+  clore_ai:
+    enabled: true
+    base_url: "https://api.clore.ai/v1"
+
   exchange_rate:
     enabled: true
     base_url: "https://v6.exchangerate-api.com/v6"
