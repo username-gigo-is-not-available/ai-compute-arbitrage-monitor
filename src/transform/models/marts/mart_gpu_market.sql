@@ -28,7 +28,7 @@ select
     -- Share of GPUs, not machines: a partly rented machine is only partly available (ADR-030).
     round(100.0 * sum(number_of_available_gpus) / nullif(sum(number_of_machine_gpus), 0), 2) as pct_available,
 
-    -- Medians, like fct_gpu_variants: a few odd hosts would pull an average.
+    -- Medians, like fct_gpu_variants_by_tier: a few odd hosts would pull an average.
     approx_quantiles(kwh_per_tflop, 100)[offset(50)] as median_kwh_per_tflop,
     approx_quantiles(reliability_score, 100)[offset(50)] as median_reliability_score
 

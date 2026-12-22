@@ -51,114 +51,47 @@ spine_with_window as (
 ),
 
 
--- The variant's specs and ask in the latest census, per verification value. The tiers priced below are the ones in
--- force now, which may be newer than the census.
-gpu_variants as (
-    select
-        gpu_model_name,
-        gpu_memory_gb,
-        verification_flag,
-        gpu_tdp_watts,
-        tflops_per_gpu,
-        gpu_bandwidth_gbytes_per_sec,
-        gpu_max_cuda_version_supported,
-        market_ask_per_gpu_usd_per_hr,
-        pct_taken
-    from {{ ref('fct_gpu_variants') }}
-    where valid_to = timestamp '9999-12-31'
-),
-
-
--- The rates in force now. Block bounds are for a 30-day billing period; the app scales them (ADR-021).
-tariff_rates as (
+-- The latest census, priced with the tariffs and exchange rate of its day. New tariffs show up with the next census.
+variants as (
     select *
-    from {{ ref('dim_electricity_tariff_rates') }}
+    from {{ ref('fct_gpu_variants_by_tier') }}
     where valid_to = timestamp '9999-12-31'
-),
-
-
-exchange_rate as (
-    select value as usd_to_mkd_rate
-    from {{ ref('dim_exchange_rates') }}
-    where
-        from_currency = 'USD'
-        and to_currency = 'MKD'
-    qualify row_number() over (order by valid_from desc) = 1
-),
-
-
-combined as (
-    select
-        sw.forecast_hour,
-        sw.day_of_week,
-        sw.hour,
-        sw.tariff_window_type,
-        gv.gpu_model_name,
-        gv.gpu_tdp_watts,
-        gv.gpu_tdp_watts / 1000.0 as kwh_per_gpu_per_hr,
-        gv.tflops_per_gpu,
-        gv.gpu_memory_gb,
-        gv.verification_flag,
-        gv.gpu_bandwidth_gbytes_per_sec,
-        gv.gpu_max_cuda_version_supported,
-        gv.market_ask_per_gpu_usd_per_hr,
-        gv.pct_taken,
-        tr.tariff_tier_skey,
-        tr.consumer_category,
-        tr.tariff_value,
-        tr.tariff_block_number,
-        tr.lower_bound_kwh,
-        tr.upper_bound_kwh,
-        tr.distribution_fee,
-        tr.vat_rate,
-        er.usd_to_mkd_rate
-    from spine_with_window as sw
-    cross join gpu_variants as gv
-    inner join tariff_rates as tr
-        on tr.tariff_window_type = sw.tariff_window_type
-    cross join exchange_rate as er
-),
-
-
--- Electricity only: the access fee is paid whether or not the GPU runs (ADR-007, ADR-025).
-metrics as (
-    select
-        *,
-        {{ cost_usd_per_hr('kwh_per_gpu_per_hr') }} as cost_per_gpu_usd_per_hr
-    from combined
 )
 
 select
-    forecast_hour,
-    day_of_week,
-    hour as hour_of_day,
-    tariff_window_type as scheduled_tariff_window_type,
+    sw.forecast_hour,
+    sw.day_of_week,
+    sw.hour as hour_of_day,
+    sw.tariff_window_type as scheduled_tariff_window_type,
 
-    gpu_model_name,
-    gpu_tdp_watts,
-    tflops_per_gpu,
-    gpu_memory_gb,
-    verification_flag,
-    gpu_bandwidth_gbytes_per_sec,
-    gpu_max_cuda_version_supported,
+    v.gpu_model_name,
+    v.gpu_tdp_watts,
+    v.tflops_per_gpu,
+    v.gpu_memory_gb,
+    v.verification_flag,
+    v.gpu_bandwidth_gbytes_per_sec,
+    v.gpu_max_cuda_version_supported,
 
-    kwh_per_gpu_per_hr,
-    market_ask_per_gpu_usd_per_hr,
-    cost_per_gpu_usd_per_hr,
+    v.gpu_tdp_watts / 1000.0 as kwh_per_gpu_per_hr,
+    v.market_ask_per_gpu_usd_per_hr,
+    v.median_cost_per_gpu_usd_per_hr as cost_per_gpu_usd_per_hr,
     -- Profit at the market ask, per rented hour; the share taken in the latest census scales it to expected
     -- (ADR-030 amendment). A user with their own ask uses the cost and pct_taken instead.
-    pct_taken,
-    market_ask_per_gpu_usd_per_hr - cost_per_gpu_usd_per_hr as profit_per_gpu_usd_per_hr,
-    (market_ask_per_gpu_usd_per_hr - cost_per_gpu_usd_per_hr) * pct_taken / 100 as expected_profit_per_gpu_usd_per_hr,
+    v.pct_taken,
+    v.market_ask_per_gpu_usd_per_hr - v.median_cost_per_gpu_usd_per_hr as profit_per_gpu_usd_per_hr,
+    (v.market_ask_per_gpu_usd_per_hr - v.median_cost_per_gpu_usd_per_hr) * v.pct_taken / 100
+        as expected_profit_per_gpu_usd_per_hr,
 
-    tariff_tier_skey,
-    consumer_category,
-    tariff_block_number,
-    lower_bound_kwh,
-    upper_bound_kwh,
-    tariff_value,
-    distribution_fee,
-    vat_rate,
-    usd_to_mkd_rate
+    v.tariff_tier_skey,
+    v.consumer_category,
+    v.tariff_block_number,
+    v.lower_bound_kwh,
+    v.upper_bound_kwh,
+    v.tariff_value,
+    v.distribution_fee,
+    v.vat_rate,
+    v.usd_to_mkd_rate
 
-from metrics
+from spine_with_window as sw
+inner join variants as v
+    on v.tariff_window_type = sw.tariff_window_type

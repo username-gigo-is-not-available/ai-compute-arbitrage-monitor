@@ -2,8 +2,8 @@
 {{ config(materialized = 'ephemeral') }}
 
 -- What one kWh costs under each tariff tier: one row per tier per period in which its price, distribution fee and
--- block bounds all stay the same, so a change to any of the three starts a new row. fct_compute_offers takes the
--- row in force at each census; mart_gpu_forecast takes the current one (valid_to = 9999-12-31).
+-- block bounds all stay the same, so a change to any of the three starts a new row. fct_gpu_variants_by_tier
+-- takes the row in force at each census.
 with tariff_tiers as (
     select
         skey as tariff_tier_skey,

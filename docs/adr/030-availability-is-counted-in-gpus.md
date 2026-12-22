@@ -63,7 +63,7 @@ at most ~4% (RTX 5070 Ti $0.206 → $0.214 per GPU).
 - **Profit is per rented hour.** `median_profit_per_gpu_usd_per_hr` assumes the GPU is rented the whole hour; a
   host earns it only while rented, and nothing while idle.
 - **`pct_taken`** = `1 - sum(number_of_available_gpus) / sum(number_of_machine_gpus)`, per variant, census and
-  verification value, is calculated once in `fct_gpu_variants` and `fct_gpu_variants_by_tier`.
+  verification value, is calculated once in `fct_gpu_variants_by_tier`.
 - **`mart_gpu_profitability` and `mart_gpu_history` add `expected_profit_per_gpu_usd_per_hr`** = the median profit ×
   `pct_taken` / 100. `mart_gpu_forecast` adds both at the market ask (ask - cost); a user
   with their own ask uses its cost and `pct_taken`.
