@@ -12,7 +12,7 @@ from ingest.models.vast_ai_offer import VastAIOffer
 
 
 @dataclass
-class ComputeOffersIngestor(Ingestor[VastAIConfig, VastAIOffer]):
+class VastAIOffersIngestor(Ingestor[VastAIConfig, VastAIOffer]):
     rows_used: int = field(init=False, default=0)
     requests: int = field(init=False, default=0)
 

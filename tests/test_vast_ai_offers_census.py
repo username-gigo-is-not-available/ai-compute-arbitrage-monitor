@@ -1,4 +1,4 @@
-"""ComputeOffersIngestor fetches the on-demand market as a census of ask_contract_id ranges (ADR-020).
+"""VastAIOffersIngestor fetches the on-demand market as a census of ask_contract_id ranges (ADR-020).
 
 The ingestor's HttpClient sends through a fake market instead of requests.get; no network, no quota.
 """
@@ -15,8 +15,8 @@ from fakes import FakeResponse, build_ingestor
 from common.enums import DatasetName, DatasetType
 from config.apis.vast_ai import VastAIConfig
 from config.loader import ConfigLoader
-from ingest.schemas.compute_offers import COMPUTE_OFFERS_BRONZE_SCHEMA
-from ingest.sources.compute_offers import ComputeOffersIngestor
+from ingest.schemas.vast_ai_offers import VAST_AI_OFFERS_BRONZE_SCHEMA
+from ingest.sources.vast_ai_offers import VastAIOffersIngestor
 
 OFFER = {
     "ask_contract_id": 8_936_325,
@@ -71,8 +71,8 @@ VAST_AI = VastAIConfig(
 )
 
 
-def _ingestor(send: Callable[..., FakeResponse]) -> ComputeOffersIngestor:
-    return build_ingestor(ComputeOffersIngestor, DatasetName.COMPUTE_OFFERS, DatasetType.SOURCES, VAST_AI, send)
+def _ingestor(send: Callable[..., FakeResponse]) -> VastAIOffersIngestor:
+    return build_ingestor(VastAIOffersIngestor, DatasetName.VAST_AI_OFFERS, DatasetType.SOURCES, VAST_AI, send)
 
 
 def _queries(get_mock: mock.Mock) -> list[dict]:
@@ -120,7 +120,7 @@ def test_bronze_rows_keep_the_slice_of_the_machine():
     row = _ingestor(mock.Mock(side_effect=[_offers([OFFER])])).load()[0].to_row()
     assert row["gpu_fraction_of_machine"] == 0.4
     assert row["gpu_ids"] == [55_783, 55_784]
-    assert {"gpu_fraction_of_machine", "gpu_ids"} <= set(COMPUTE_OFFERS_BRONZE_SCHEMA.column_names)
+    assert {"gpu_fraction_of_machine", "gpu_ids"} <= set(VAST_AI_OFFERS_BRONZE_SCHEMA.column_names)
 
 
 def test_a_failed_range_writes_nothing_and_fails_the_run():

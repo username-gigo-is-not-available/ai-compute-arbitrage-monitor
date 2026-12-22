@@ -1,6 +1,6 @@
 {{ config(
     materialized = 'table',
-    tags         = ['compute_offers'],
+    tags         = ['vast_ai_offers'],
     partition_by = {
         'field': 'valid_from',
         'data_type': 'timestamp',

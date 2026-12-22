@@ -21,8 +21,8 @@ class DatasetDeclaration:
 
 
 DATASETS: dict[DatasetName, DatasetDeclaration] = {
-    DatasetName.COMPUTE_OFFERS: DatasetDeclaration(
-        DatasetName.COMPUTE_OFFERS, DatasetType.SOURCES, ConfigLoader.get_vast_ai, "Vast.ai compute offers"
+    DatasetName.VAST_AI_OFFERS: DatasetDeclaration(
+        DatasetName.VAST_AI_OFFERS, DatasetType.SOURCES, ConfigLoader.get_vast_ai, "Vast.ai compute offers"
     ),
     DatasetName.CLORE_AI_MACHINES: DatasetDeclaration(
         DatasetName.CLORE_AI_MACHINES, DatasetType.SOURCES, ConfigLoader.get_clore_ai, "Clore.ai machines"

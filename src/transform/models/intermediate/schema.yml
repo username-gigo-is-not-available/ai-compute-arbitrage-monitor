@@ -2,7 +2,7 @@ version: 2
 
 models:
   - name: int_clore_ai_machines
-    description: "One row per Clore.ai machine per day in the units and column names of int_compute_offers (ADR-032); machines with different GPU models, no price or no power limit are dropped"
+    description: "One row per Clore.ai machine per day in the units and column names of int_vast_ai_machines (ADR-032); machines with different GPU models, no price or no power limit are dropped"
     tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
@@ -71,7 +71,7 @@ models:
           - not_null
 
 
-  - name: int_compute_offers
+  - name: int_vast_ai_machines
     description: "One row per machine per census (ADR-020): a machine's offers collapsed onto its largest offer, prices as per-GPU price x machine size; unit conversions, country code extraction and memory normalization applied"
     tests:
       - dbt_utils.unique_combination_of_columns:

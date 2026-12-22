@@ -1,4 +1,4 @@
-"""Silver idempotency for compute_offers on snapshot_at (ADR-019)."""
+"""Silver idempotency for vast_ai_offers on snapshot_at (ADR-019)."""
 
 from pyiceberg.transforms import DayTransform
 from pyspark.sql import DataFrame, SparkSession, functions as F
@@ -7,8 +7,8 @@ from common.classes import Dataset
 from common.enums import DatasetName, DatasetType
 from lakehouse.partition import Partition
 from refine.load_strategy import OverwriteByPartition, SilverTable
-from refine.schemas.compute_offers import COMPUTE_OFFERS_SILVER_SCHEMA
-from refine.sources.compute_offers import ComputeOffersRefiner, deduplicate_compute_offers
+from refine.schemas.vast_ai_offers import VAST_AI_OFFERS_SILVER_SCHEMA
+from refine.sources.vast_ai_offers import VastAIOffersRefiner, deduplicate_vast_ai_offers
 
 OVERWRITE_BY_DAY = OverwriteByPartition(Partition("snapshot_at", DayTransform()))
 
@@ -61,7 +61,7 @@ def test_retry_replaces_whole_earlier_attempt_not_merges(spark):
         "(3, 'bid', 0.30, '2026-10-01 15:00:00', '2026-10-01 15:05:09'), "
         "(4, 'bid', 0.40, '2026-10-01 16:00:00', '2026-10-01 16:00:03')",
     )
-    rows = {(r["offer_id"], r["price"]) for r in deduplicate_compute_offers(batch).collect()}
+    rows = {(r["offer_id"], r["price"]) for r in deduplicate_vast_ai_offers(batch).collect()}
     assert rows == {(1, 0.12), (3, 0.30), (4, 0.40)}
 
 
@@ -79,16 +79,16 @@ def test_silver_keeps_the_slice_of_the_machine(spark):
         "*",
         *[
             F.lit(None).cast(f.dataType).alias(f.name)
-            for f in COMPUTE_OFFERS_SILVER_SCHEMA.fields
+            for f in VAST_AI_OFFERS_SILVER_SCHEMA.fields
             if f.name not in bronze.columns and f.name != "processed_at"
         ],
     )
-    refiner = ComputeOffersRefiner(
+    refiner = VastAIOffersRefiner(
         session=spark,
-        dataset=Dataset(dataset_name=DatasetName.COMPUTE_OFFERS, dataset_type=DatasetType.SOURCES),
+        dataset=Dataset(dataset_name=DatasetName.VAST_AI_OFFERS, dataset_type=DatasetType.SOURCES),
         config=None,
         lakehouse_config=None,
-        silver_table=SilverTable(COMPUTE_OFFERS_SILVER_SCHEMA, OVERWRITE_BY_DAY),
+        silver_table=SilverTable(VAST_AI_OFFERS_SILVER_SCHEMA, OVERWRITE_BY_DAY),
     )
     row = refiner.transform(bronze).collect()[0]
     assert row["number_of_offer_gpus"] == 2

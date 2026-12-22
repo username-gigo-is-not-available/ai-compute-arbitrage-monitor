@@ -10,7 +10,7 @@ from pyspark.sql.types import (
     TimestampType,
 )
 
-COMPUTE_OFFERS_SILVER_SCHEMA = StructType(
+VAST_AI_OFFERS_SILVER_SCHEMA = StructType(
     [
         StructField("snapshot_at", TimestampType(), nullable=False),
         StructField("offer_id", IntegerType(), nullable=False),

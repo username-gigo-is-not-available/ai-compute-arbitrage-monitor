@@ -4,7 +4,7 @@
     )
 }}
 
--- One row per Clore.ai machine per day, in the units and column names of int_compute_offers; Silver has already given
+-- One row per Clore.ai machine per day, in the units and column names of int_vast_ai_machines; Silver has already given
 -- the GPUs Vast.ai's names (ADR-032). A machine with different GPU models has no one price per GPU, so it is dropped,
 -- as on Vast.ai (ADR-020).
 with single_type_machines as (

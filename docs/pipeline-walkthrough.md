@@ -1,6 +1,6 @@
 # Compute offers: from Vast.ai to the marts
 
-A plain-English walk through the `compute_offers` pipeline, following one machine from Vast.ai to the
+A plain-English walk through the `vast_ai_offers` pipeline, following one machine from Vast.ai to the
 reports. The design decisions behind it are in [ADR-020](adr/020-compute-offers-market-census.md); the
 terms (Offer, Slice, Machine, Census, Available / Taken) are defined in [CONTEXT.md](../CONTEXT.md).
 
@@ -24,7 +24,7 @@ way machines are built ever changes, Gold can be rebuilt from Silver without dow
 
 ## Stage 1: Download → Bronze (raw data)
 
-*Code: `src/ingest/sources/compute_offers.py` · Table: `bronze_sources.compute_offers`*
+*Code: `src/ingest/sources/vast_ai_offers.py` · Table: `bronze_sources.vast_ai_offers`*
 
 **Goal:** every offer on the Vast.ai on-demand market, stored exactly as Vast.ai sent it.
 
@@ -57,7 +57,7 @@ Bronze only grows; nothing in it is changed or deleted. It is the raw history.
 
 ## Stage 2: Clean → Silver
 
-*Code: `src/refine/sources/compute_offers.py` (Spark) · Table: `silver_sources.compute_offers`*
+*Code: `src/refine/sources/vast_ai_offers.py` (Spark) · Table: `silver_sources.vast_ai_offers`*
 
 **Goal:** the same rows, cleaned and reliable.
 
@@ -78,17 +78,17 @@ of what Vast.ai said.
 
 *Code: `src/transform/models/`*
 
-### 3a. `stg_compute_offers`: staging
+### 3a. `stg_vast_ai_offers`: staging
 
 Renames and types the columns. Still one row per offer.
 
-### 3b. `int_compute_offers`: one row per machine
+### 3b. `int_vast_ai_machines`: one row per machine
 
 1. **Group the slices by machine.** Our 3 rows form one group: #15489.
 2. **Machine size from any slice:** GPUs ÷ fraction = 1 ÷ 0.2 = **5 GPUs**, even though the biggest slice
    returned was 4. Every slice gives the same answer. A machine whose slices disagree on GPU model, size
    or per-GPU price (13–20 per census, e.g. a 5090 next to four 4090s) is dropped; the test
-   `assert_stg_compute_offers_machine_slices_agree` warns with them.
+   `assert_stg_vast_ai_offers_machine_slices_agree` warns with them.
 3. **Specs from the biggest slice** (CPU, RAM, disk), scaled to the whole machine when that slice is only
    part of it (here ×5/4). The DL score doesn't grow in step with GPUs, so it is left blank then (#134).
 4. **Price for the whole machine:** $0.40 per GPU × 5 = **$2.00/hr**. The per-GPU price is the same on

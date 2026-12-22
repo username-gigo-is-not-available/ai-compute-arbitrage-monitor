@@ -11,26 +11,26 @@ from pyiceberg.table import Table
 from pyiceberg.transforms import DayTransform, HourTransform
 from pyiceberg.types import DoubleType, IntegerType, LongType, NestedField, StringType, TimestamptzType
 
-from ingest.schemas.compute_offers import COMPUTE_OFFERS_BRONZE_SCHEMA
+from ingest.schemas.vast_ai_offers import VAST_AI_OFFERS_BRONZE_SCHEMA
 from lakehouse.sync import sync_table
 
-TABLE = ("bronze_sources", "compute_offers")
+TABLE = ("bronze_sources", "vast_ai_offers")
 
 
 class TestSyncCreates:
     def test_existing_namespace_is_kept(self):
         catalog = FakeCatalog(namespaces={"silver_sources"})
-        sync_table(catalog, ("silver_sources", "compute_offers"), COMPUTE_OFFERS_BRONZE_SCHEMA, PartitionSpec())
+        sync_table(catalog, ("silver_sources", "vast_ai_offers"), VAST_AI_OFFERS_BRONZE_SCHEMA, PartitionSpec())
         assert catalog.namespaces == {"silver_sources"}
 
     def test_sync_creates_namespace_and_missing_table(self, catalog):
-        sync_table(catalog, TABLE, schema=COMPUTE_OFFERS_BRONZE_SCHEMA, partition_spec=PartitionSpec())
+        sync_table(catalog, TABLE, schema=VAST_AI_OFFERS_BRONZE_SCHEMA, partition_spec=PartitionSpec())
         assert catalog.namespaces == {"bronze_sources"}
         assert catalog.created_tables == [TABLE]
 
     def test_sync_does_not_recreate_existing_table(self, catalog):
         for _ in range(2):
-            sync_table(catalog, TABLE, schema=COMPUTE_OFFERS_BRONZE_SCHEMA, partition_spec=PartitionSpec())
+            sync_table(catalog, TABLE, schema=VAST_AI_OFFERS_BRONZE_SCHEMA, partition_spec=PartitionSpec())
         assert catalog.created_tables == [TABLE]
 
 
@@ -40,16 +40,16 @@ class TestSyncSchemaEvolution:
     def test_existing_table_gains_missing_columns_in_schema_order(self, catalog):
         # The Bronze table as created before ADR-020, then synced with the schema that adds the slice columns.
         new_columns = {"gpu_fraction_of_machine", "gpu_ids"}
-        old = Schema(*[f for f in COMPUTE_OFFERS_BRONZE_SCHEMA.fields if f.name not in new_columns])
+        old = Schema(*[f for f in VAST_AI_OFFERS_BRONZE_SCHEMA.fields if f.name not in new_columns])
         sync_table(catalog, TABLE, schema=old, partition_spec=PartitionSpec())
-        sync_table(catalog, TABLE, schema=COMPUTE_OFFERS_BRONZE_SCHEMA, partition_spec=PartitionSpec())
+        sync_table(catalog, TABLE, schema=VAST_AI_OFFERS_BRONZE_SCHEMA, partition_spec=PartitionSpec())
         names = [f.name for f in catalog.load_table(TABLE).schema().fields]
-        assert names == [f.name for f in COMPUTE_OFFERS_BRONZE_SCHEMA.fields]
+        assert names == [f.name for f in VAST_AI_OFFERS_BRONZE_SCHEMA.fields]
 
     def test_existing_table_with_the_same_schema_is_left_alone(self, catalog):
-        sync_table(catalog, TABLE, schema=COMPUTE_OFFERS_BRONZE_SCHEMA, partition_spec=PartitionSpec())
+        sync_table(catalog, TABLE, schema=VAST_AI_OFFERS_BRONZE_SCHEMA, partition_spec=PartitionSpec())
         schema_id = catalog.load_table(TABLE).schema().schema_id
-        sync_table(catalog, TABLE, schema=COMPUTE_OFFERS_BRONZE_SCHEMA, partition_spec=PartitionSpec())
+        sync_table(catalog, TABLE, schema=VAST_AI_OFFERS_BRONZE_SCHEMA, partition_spec=PartitionSpec())
         assert catalog.load_table(TABLE).schema().schema_id == schema_id
 
 

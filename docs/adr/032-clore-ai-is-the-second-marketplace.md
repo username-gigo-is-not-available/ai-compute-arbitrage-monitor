@@ -17,6 +17,8 @@ hosts and publish each machine's price and whether it is rented, or the medians 
 - **Bronze keeps Clore's own names and units**: price per day for the whole machine, in each currency the host accepts.
 - **Silver gives the GPUs Vast.ai's names** (`RTX 4070 Ti SUPER` -> `RTX 4070S Ti`), by fixed rules, so both sites share
   one GPU variant and nothing changes for Vast.ai's history.
+- **Names are the site plus what one row is**: `vast_ai_offers` up to `stg`, `int_vast_ai_machines` from there, and
+  `clore_ai_machines` throughout. `compute_offers` in older ADRs is today's `vast_ai_offers`.
 - **`int_clore_ai_machines` gives Vast.ai's units**: price per hour, memory snapped to the card's size. The price is the
   dollar price, or the coin price in dollars where the host takes no dollars (2%).
 

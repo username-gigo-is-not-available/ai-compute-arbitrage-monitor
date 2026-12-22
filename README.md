@@ -202,7 +202,7 @@ docker compose --env-file ../../.env up --build -d
 In the Airflow UI, trigger each source DAG manually for the first run (they must all complete at least once before the
 marts DAG can run):
 
-1. `gpu_arbitrage__compute_offers`
+1. `gpu_arbitrage__vast_ai_offers`
 2. `gpu_arbitrage__exchange_rates`
 3. `gpu_arbitrage__electricity_tariff_prices`
 4. `gpu_arbitrage__electricity_tariffs_schedule`
@@ -335,7 +335,7 @@ gpu-arbitrage-monitor/
 │   │   │   ├── casting.py
 │   │   │   └── extract.py
 │   │   └── pipelines/
-│   │       ├── compute_offers.py
+│   │       ├── vast_ai_offers.py
 │   │       ├── exchange_rates.py
 │   │       ├── electricity_tariff_prices.py
 │   │       └── electricity_tariffs_schedule.py
@@ -346,8 +346,8 @@ gpu-arbitrage-monitor/
 │       ├── sources.yaml
 │       ├── macros/                 # cast_utc, round_gpu_mb, translate_tariff_description, etc.
 │       └── models/
-│           ├── staging/            # stg_compute_offers, stg_exchange_rates, ...
-│           ├── intermediate/       # int_compute_offers, int_exchange_rates, ...
+│           ├── staging/            # stg_vast_ai_offers, stg_exchange_rates, ...
+│           ├── intermediate/       # int_vast_ai_machines, int_exchange_rates, ...
 │           ├── warehouse/          # fct_compute_offers, dim_exchange_rates, ...
 │           └── marts/              # mart_gpu_profitability, mart_gpu_history, ...
 │
