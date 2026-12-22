@@ -65,3 +65,18 @@ Both were incremental, which caused three problems:
   medians with no tier.
 - **Cost:** the machine medians are written once per tier (7×) and in two models. Both are rebuilt from the same
   machines on every run, so they agree; the tables hold hundreds of rows per census.
+
+## Amendment (2026-12-22): one TDP per GPU variant, no machine-by-tier table
+
+- **Every machine of a GPU variant is priced with the same TDP**: the median of what all hosts of that variant report
+  in the census, whatever their verification. The electricity cost then depends on the variant and tier, not the
+  machine.
+- **`fct_compute_offers_by_tier` is gone.** `fct_gpu_variants_by_tier` prices the variants itself, and is still rebuilt
+  in full on every run. `fct_compute_offers` keeps the TDP each host reported.
+- **`fct_gpu_variants` is gone.** The forecast reads `fct_gpu_variants_by_tier` too, so it uses the tariffs and
+  exchange rate of the latest census day; new ones reach it with the next census.
+- **Rejected: the highest TDP.** One host allowing 600 W would raise the cost of every RTX 4090 by a third.
+- **Rejected: official TDPs from DBGPU.** For most common cards the median is already close to them, so it isn't worth
+  the name matching.
+- **Cost:** hosts who limit their power no longer show a lower cost, and the TDP of a variant with few machines can move
+  between censuses. On 2026-11-15, 20 of 1,001 rows with 5 or more machines changed sign, 18 of them to a loss.

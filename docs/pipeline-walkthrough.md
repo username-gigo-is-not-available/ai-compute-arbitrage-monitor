@@ -105,31 +105,32 @@ On 2026-10-05: 13,069 offers → **7,338 machines**, 23,362 GPUs (19 mixed machi
 
 ### 3c. The facts: machines, then cost and profit
 
-**Goal:** for each machine, its profit if it ran in Macedonia, under every EVN tariff.
+**Goal:** for each GPU variant (model + memory), its profit if it ran in Macedonia, under every EVN tariff.
 
-`fct_compute_offers` keeps each census as Vast.ai reported it, one row per machine: 7,338 rows.
-`fct_compute_offers_by_tier` prices those machines and is rebuilt on every run, so a corrected tariff or exchange
-rate reprices past censuses too (ADR-031):
+`fct_compute_offers` keeps each census as Vast.ai reported it, one row per machine: 7,338 rows. When the next census
+arrives, the previous rows get an end (`valid_to`); current rows have `valid_to = 9999-12-31`.
 
-1. **One row per machine per tariff tier.** There are 7 tiers (consumer category × low/high window ×
-   block), so 7,338 machines × 7 = 51,366 rows.
-2. **Look up that day's values:** USD→MKD exchange rate, the tier's price per kWh, distribution fee.
-3. **Calculate:**
-   - power: TDP × GPUs, e.g. 450 W × 5 = 2.25 kWh per hour
-   - **cost** per hour (what running the GPUs adds to the bill): kWh × (tariff + distribution fee), plus
-     18% VAT for households, ÷ exchange rate. The monthly access fee is left out: the host pays it whether
-     the GPU runs or not (ADR-025)
-   - revenue: the machine's price, $2.00/hr
-   - profit: revenue − cost, also per TFLOP
-4. **History:** when the next census arrives, the previous rows get an end (`valid_to`). Current rows have
-   `valid_to = 9999-12-31`. `fct_compute_offers` does this; the by-tier table copies it.
+`fct_gpu_variants_by_tier` turns those machines into one typical machine per variant and prices it. It is rebuilt on
+every run, so a corrected tariff or exchange rate reprices past censuses too (ADR-031):
+
+1. **One TDP per variant:** the median over all its machines in the census. Hosts of an RTX 4090 24 GB report 150 to
+   600 W; the variant takes 450 W.
+2. **One row per variant, verification value and tariff tier.** There are 7 tiers (consumer category × low/high
+   window × block).
+3. **Look up that day's values:** USD→MKD exchange rate, the tier's price per kWh, distribution fee.
+4. **Calculate, per GPU:**
+   - power: 450 W = 0.45 kWh per hour
+   - **cost** per hour (what running the GPU adds to the bill): kWh × (tariff + distribution fee), plus 18% VAT for
+     households, ÷ exchange rate. The monthly access fee is left out: the host pays it whether the GPU runs or not
+     (ADR-025)
+   - ask: the median price per GPU
+   - profit: ask − cost, also per TFLOP
+   - % profitable: the share of machines whose own ask is above that cost
 
 ### 3d. The marts: the answers
 
-`fct_gpu_variants_by_tier` (in `dwh`) first calculates the typical machine (the medians) of each GPU variant, per
-census, verification value and tier, with its cost and profit, from `fct_compute_offers_by_tier`, which carries every
-machine column. Profitability and history read only it. The forecast prices with today's tariffs, so it reads
-`fct_gpu_variants`, the same medians with no tier, and the market mart counts machines in `fct_compute_offers`.
+Profitability, history and the forecast read only `fct_gpu_variants_by_tier`. The market mart counts machines in
+`fct_compute_offers`.
 
 | Mart | Question it answers |
 |---|---|

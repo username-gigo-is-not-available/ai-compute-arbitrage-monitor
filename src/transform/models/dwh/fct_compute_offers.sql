@@ -42,7 +42,7 @@ revenue_and_power as (
 )
 
 select
-    -- One row per machine per census (ADR-020), as Vast.ai reported it; fct_compute_offers_by_tier prices it (ADR-031)
+    -- One row per machine per census (ADR-020), as Vast.ai reported it; fct_gpu_variants_by_tier prices it (ADR-031)
     machine_id,
     host_id,
     valid_from,

@@ -124,8 +124,8 @@ models:
       (model + memory), hour and tariff tier (#40). The census is daily (ADR-020), so each census's machines are
       priced at every local hour of their census date, matching each tier to the EVN schedule in Macedonian local
       time with the tariffs valid on that date (ADR-021). Every machine counts, available or taken. TDP, TFLOPS and
-      ask are medians across the variant's machines; profit is the median of each machine's profit, from its
-      own costs in fct_compute_offers_by_tier (electricity only, ADR-025). Like the forecast, it carries the block
+      ask are medians across the variant's machines; profit is the median ask minus the electricity cost at the
+      variant's TDP (ADR-025, ADR-031). Like the forecast, it carries the block
       bounds and pct_taken, so the app can say what a user would have made: it walks their blocks with a running kWh
       total and sums profit x pct_taken / 100 x their GPU count over the hours.
       One row per (census_at, history_hour, gpu_model_name, gpu_memory_gb, verification_flag, tariff_tier_skey).

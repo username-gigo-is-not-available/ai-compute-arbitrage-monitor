@@ -408,7 +408,7 @@ models:
               - to_currency
 
   - name: fct_compute_offers
-    description: "Core fact table - one row per (Vast.ai machine, census), as Vast.ai reported it (ADR-020). Incremental, since a census can't be fetched again; fct_compute_offers_by_tier prices it under every EVN tariff tier (ADR-031)."
+    description: "Core fact table - one row per (Vast.ai machine, census), as Vast.ai reported it (ADR-020). Incremental, since a census can't be fetched again; fct_gpu_variants_by_tier prices it under every EVN tariff tier (ADR-031)."
     columns:
       - name: machine_id
         description: "Vast.ai machine identifier"
@@ -730,190 +730,12 @@ models:
             natural_key_columns:
               - machine_id
 
-  - name: fct_compute_offers_by_tier
-    description: >
-      Each machine of each census in fct_compute_offers priced under every EVN tariff tier: electricity cost and
-      profit, with the tariff and exchange rate of the census day. One row per (machine_id, valid_from,
-      tariff_tier_skey). Rebuilt in full on every run, so a corrected tariff or exchange rate reprices past censuses
-      too (ADR-031). Carries every column of the fct_compute_offers row.
-    tests:
-      - dbt_utils.unique_combination_of_columns:
-          arguments:
-            combination_of_columns:
-              - machine_id
-              - valid_from
-              - tariff_tier_skey
-    columns:
-      - name: machine_id
-        description: "Vast.ai machine identifier"
-        tests:
-          - not_null
-
-      - name: valid_from
-        description: "Time of the census, from fct_compute_offers"
-        tests:
-          - not_null
-
-      - name: valid_to
-        description: "Time of the next census, from fct_compute_offers - 9999-12-31 for the latest one"
-        tests:
-          - not_null
-
-      - name: gpu_model_name
-        description: "GPU model name, from fct_compute_offers"
-        tests:
-          - not_null
-
-      - name: gpu_memory_gb
-        description: "GPU VRAM per GPU in gigabytes, from fct_compute_offers"
-        tests:
-          - not_null
-
-      - name: verification_flag
-        description: "Vast.ai host verification status, from fct_compute_offers"
-        tests:
-          - not_null
-          - accepted_values:
-              arguments:
-                values: [ 'verified', 'unverified', 'deverified' ]
-
-      - name: tariff_tier_skey
-        description: "Foreign key to dim_electricity_tariff_tiers"
-        tests:
-          - not_null
-
-      - name: consumer_category
-        description: "Consumer category (e.g., household, business)"
-        tests:
-          - not_null
-
-      - name: tariff_type
-        description: "Classification of the billed component derived from the label - e.g. 'energy' for active electrical energy consumption. Null for components not classified."
-        tests:
-          - dbt_utils.expression_is_true:
-              arguments:
-                expression: "is null or tariff_type = 'energy'"
-
-      - name: tariff_metric
-        description: "Unit of measurement (e.g., kWh)"
-        tests:
-          - not_null
-
-      - name: tariff_value
-        description: "Price per unit in MKD for this tariff tier"
-        tests:
-          - not_null
-          - dbt_utils.expression_is_true:
-              arguments:
-                expression: "> 0"
-
-      - name: tariff_window_type
-        description: "Tariff window - low or high"
-        tests:
-          - accepted_values:
-              arguments:
-                values: [ 'low', 'high' ]
-
-      - name: tariff_block_number
-        description: "Tariff block number or null for tiers with no block distinction. Authority set is dim_electricity_tariff_blocks (cross-checked by assert_tariff_tiers_blocks_consistency)."
-        tests: []
-
-      - name: distribution_fee
-        description: "Per-kWh distribution fee in MKD (from dim_electricity_tariff_fees)"
-
-      - name: vat_rate
-        description: "VAT rate added on top of EVN prices - household_vat_rate for households, 0 for business (a VAT-registered business reclaims it) (ADR-021)"
-
-      - name: exchange_rate_skey
-        description: "Foreign key to dim_exchange_rates"
-        tests:
-          - not_null
-
-      - name: usd_to_mkd_rate
-        description: "USD to MKD exchange rate on the census day"
-        tests:
-          - not_null:
-              config:
-                severity: warn
-          - dbt_utils.expression_is_true:
-              arguments:
-                expression: "> 0"
-              config:
-                severity: warn
-
-      - name: cost_usd_per_hr
-        description: "Cost in USD/hr for this tariff tier - kWh x (tariff + distribution fee) x (1 + VAT); what running the machine adds to the bill (ADR-025)"
-        tests:
-          - not_null:
-              config:
-                severity: warn
-          - dbt_utils.expression_is_true:
-              arguments:
-                expression: "> 0"
-              config:
-                severity: warn
-
-      - name: profit_usd_per_hr
-        description: "Hourly profit in USD for this tariff tier - negative means unprofitable"
-
-      - name: cost_per_gpu_usd_per_hr
-        description: "Cost per GPU of the machine (cost_usd_per_hr / number_of_machine_gpus)"
-
-      - name: profit_per_gpu_usd_per_hr
-        description: "Profit per GPU of the machine (profit_usd_per_hr / number_of_machine_gpus)"
-
-      - name: cost_per_tflop_usd
-        description: "Cost per TFLOP in USD for this tariff tier"
-        tests:
-          - dbt_utils.expression_is_true:
-              arguments:
-                expression: "> 0"
-              config:
-                severity: warn
-
-      - name: profit_per_tflop_usd
-        description: "Hourly profit per TFLOP in USD for this tariff tier - negative means unprofitable"
-
-  - name: fct_gpu_variants
-    description: >
-      The typical machine of each GPU variant (model + memory): machine counts and the medians of specs and ask. One row
-      per variant, census and verification value; no row for all machines together, since a host is always one value
-      (ADR-026 amendment). Read by mart_gpu_forecast, which prices with today's tariffs.
-    tests:
-      - dbt_utils.unique_combination_of_columns:
-          arguments:
-            combination_of_columns:
-              - valid_from
-              - gpu_model_name
-              - gpu_memory_gb
-              - verification_flag
-    columns:
-      - name: valid_from
-        description: "Time of the census"
-        tests:
-          - not_null
-      - name: valid_to
-        description: "Time of the next census - 9999-12-31 for the latest one"
-        tests:
-          - not_null
-      - name: verification_flag
-        description: "Vast.ai verification value of the machines behind the row; a host is always one of them"
-        tests:
-          - not_null
-          - accepted_values:
-              arguments:
-                values: [ 'verified', 'unverified', 'deverified' ]
-      - name: number_of_machines
-        description: "Machines behind the medians"
-        tests:
-          - not_null
-
   - name: fct_gpu_variants_by_tier
     description: >
       The typical machine of each GPU variant under every tariff tier (ADR-031): machine and GPU counts, the medians
-      of specs and ask, and the medians of each machine's own cost and profit, all from fct_compute_offers_by_tier.
-      One row per variant, census, verification value and tariff tier. The only table mart_gpu_profitability and
-      mart_gpu_history read.
+      of specs and ask, and the cost and profit at the variant's one TDP, with the tariff and exchange rate of the
+      census day. One row per variant, census, verification value and tariff tier. Rebuilt in full on every run. The
+      only table mart_gpu_profitability, mart_gpu_history and mart_gpu_forecast read.
     tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
@@ -943,8 +765,35 @@ models:
         description: "Foreign key to dim_electricity_tariff_tiers"
         tests:
           - not_null
+      - name: tariff_value
+        description: "Price per kWh in MKD for this tariff tier"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "> 0"
+      - name: distribution_fee
+        description: "Per-kWh distribution fee in MKD (from dim_electricity_tariff_fees)"
+        tests:
+          - not_null
+      - name: vat_rate
+        description: "VAT rate added on top of EVN prices - household_vat_rate for households, 0 for business (ADR-021)"
+      - name: usd_to_mkd_rate
+        description: "USD to MKD exchange rate on the census day"
+        tests:
+          - not_null
+      - name: gpu_tdp_watts
+        description: "The variant's one TDP: the median over all its machines in the census, whatever their verification"
+        tests:
+          - not_null
+      - name: median_cost_per_gpu_usd_per_hr
+        description: "Electricity cost per GPU in USD/hr at the variant's TDP - kWh x (tariff + distribution fee) x (1 + VAT) (ADR-025)"
+        tests:
+          - not_null
+      - name: pct_profitable
+        description: "Share of the variant's machines whose own ask is above the variant's cost"
       - name: median_profit_per_gpu_usd_per_hr
-        description: "Median of each machine's profit per GPU in USD/hr for this tariff tier"
+        description: "Median ask minus the variant's cost, per GPU in USD/hr for this tariff tier"
         tests:
           - not_null
 

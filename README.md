@@ -424,6 +424,6 @@ gpu-arbitrage-monitor/
 
 **Scale**
 
-- One census is ~8,000 machines × 7 tariff tiers, so `fct_compute_offers_by_tier` grows by ~56,000 rows/day and is
-  rebuilt in full on every run (ADR-031). BigQuery handles this comfortably, but downstream tools connecting directly
+- One census is ~8,000 machines, so `fct_compute_offers` grows by ~8,000 rows/day. `fct_gpu_variants_by_tier` prices
+  them per GPU variant and tier, ~2,000 rows/day, and is rebuilt in full on every run (ADR-031). BigQuery handles this comfortably, but downstream tools connecting directly
   to the fact tables (rather than the marts) should always apply date range filters.
