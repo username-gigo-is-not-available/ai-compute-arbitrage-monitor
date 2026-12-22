@@ -5,11 +5,11 @@ A dbt project that ingests Vast.ai GPU compute offers, joins them with Macedonia
 ## Language
 
 **Marketplace**:
-A site where hosts list their machines for rent at their own price: Vast.ai or Clore.ai. Prices and profit are from Vast.ai only until both share one fact table (ADR-032).
+A site where hosts list their machines for rent at their own price: Vast.ai or Clore.ai. The marts have separate rows for each, but a GPU variant has one TDP across both (ADR-032).
 _Avoid_: Provider, platform, cloud
 
 **Machine**:
-A physical GPU server listed on Vast.ai, identified by `machine_id`. The unit of market-benchmarking: every offer on a machine has the same per-GPU price, and its **machine size** (total GPU count, rented or not) is known from any one of its offers (ADR-020).
+A physical GPU server listed on a marketplace, identified by `marketplace` and `machine_id`; the same number on the other site is a different machine. The unit of market-benchmarking: every offer on a machine has the same per-GPU price, and its **machine size** (total GPU count, rented or not) is known from any one of its offers (ADR-020).
 _Avoid_: Node, instance, box
 
 **GPU variant**:
@@ -41,7 +41,7 @@ A **GPU** is available when an offer that can be rented right now lists it (Vast
 _Avoid_: Rented (Vast.ai's `rented` flag means rented by the API caller, not by anyone)
 
 **Verification**:
-Vast.ai's trust status of a machine: `verified` (passed Vast.ai's reliability checks), `unverified` (not yet checked; every new host starts here) or `deverified` (lost its verification). A market median is computed per verification value. There is no median for all machines together: a host is always one value, so the API asks which (ADR-026).
+Vast.ai's trust status of a machine: `verified` (passed Vast.ai's reliability checks), `unverified` (not yet checked; every new host starts here) or `deverified` (lost its verification). Clore.ai has no such status, so its machines are `not_applicable`. A market median is computed per verification value. There is no median for all machines together: a host is always one value, so the API asks which (ADR-026).
 _Avoid_: Verified flag, trusted
 
 **Tariff tier**:

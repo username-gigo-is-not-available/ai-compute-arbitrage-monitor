@@ -1,10 +1,11 @@
 -- Recompute fct_gpu_variants_by_tier's cost from its inputs (ADR-021, ADR-025).
 --   cost = kWh x (tariff + distribution fee) x (1 + VAT) / USD->MKD rate
 -- VAT applies to households only: a VAT-registered business reclaims it.
--- The TDP must be the same for every verification value of a variant in a census (ADR-031 amendment).
+-- The TDP must be the same for every marketplace and verification value of a variant in a census (ADR-031 amendment).
 
 with expected as (
     select
+        marketplace,
         valid_from,
         gpu_model_name,
         gpu_memory_gb,

@@ -348,7 +348,7 @@ gpu-arbitrage-monitor/
 │       └── models/
 │           ├── staging/            # stg_vast_ai_offers, stg_exchange_rates, ...
 │           ├── intermediate/       # int_vast_ai_machines, int_exchange_rates, ...
-│           ├── warehouse/          # fct_compute_offers, dim_exchange_rates, ...
+│           ├── warehouse/          # fct_machines, dim_exchange_rates, ...
 │           └── marts/              # mart_gpu_profitability, mart_gpu_history, ...
 │
 ├── infra/
@@ -424,6 +424,6 @@ gpu-arbitrage-monitor/
 
 **Scale**
 
-- One census is ~8,000 machines, so `fct_compute_offers` grows by ~8,000 rows/day. `fct_gpu_variants_by_tier` prices
-  them per GPU variant and tier, ~2,000 rows/day, and is rebuilt in full on every run (ADR-031). BigQuery handles this comfortably, but downstream tools connecting directly
+- One day is ~9,000 Vast.ai and ~3,000 Clore.ai machines, so `fct_machines` grows by ~12,000 rows/day. `fct_gpu_variants_by_tier` prices
+  them per GPU variant and tier, a few thousand rows/day, and is rebuilt in full on every run (ADR-031). BigQuery handles this comfortably, but downstream tools connecting directly
   to the fact tables (rather than the marts) should always apply date range filters.

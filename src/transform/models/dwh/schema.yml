@@ -306,7 +306,7 @@ models:
               - hour
 
   - name: dim_electricity_tariff_rates
-    description: "Ephemeral: what one kWh costs under each tariff tier. One row per tier per period in which its price, distribution fee and block bounds all stay the same. Shared by fct_compute_offers (row in force at each census) and mart_gpu_forecast (current row)."
+    description: "Ephemeral: what one kWh costs under each tariff tier. One row per tier per period in which its price, distribution fee and block bounds all stay the same. Read by fct_gpu_variants_by_tier, which takes the row in force at each census."
     tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
@@ -407,16 +407,23 @@ models:
               - from_currency
               - to_currency
 
-  - name: fct_compute_offers
-    description: "Core fact table - one row per (Vast.ai machine, census), as Vast.ai reported it (ADR-020). Incremental, since a census can't be fetched again; fct_gpu_variants_by_tier prices it under every EVN tariff tier (ADR-031)."
+  - name: fct_machines
+    description: "Core fact table - one row per (marketplace, machine, census), as the site reported it (ADR-020, ADR-032). Incremental, since a census can't be fetched again; fct_gpu_variants_by_tier prices it under every EVN tariff tier (ADR-031). A column only one site reports is null for the other."
     columns:
+      - name: marketplace
+        description: "The site the machines are listed on: vast_ai or clore_ai (ADR-032)"
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [ 'vast_ai', 'clore_ai' ]
       - name: machine_id
-        description: "Vast.ai machine identifier"
+        description: "Machine identifier on its marketplace; the same number on the other site is a different machine"
         tests:
           - not_null
 
       - name: host_id
-        description: "Vast.ai host identifier"
+        description: "Host identifier on its marketplace"
         tests:
           - not_null
 
@@ -441,12 +448,12 @@ models:
                 severity: warn
 
       - name: verification_flag
-        description: "Vast.ai host verification status"
+        description: "Vast.ai verification value, or not_applicable on Clore.ai, which has none; a host is always one of them"
         tests:
           - not_null
           - accepted_values:
               arguments:
-                values: [ 'verified', 'unverified', 'deverified' ]
+                values: [ 'verified', 'unverified', 'deverified', 'not_applicable' ]
 
       - name: number_of_available_gpus
         description: "GPUs that an offer which can be rented now lists (available); the rest are taken: rented, switched off, or listed in no offer (ADR-030)"
@@ -457,7 +464,7 @@ models:
                 expression: "between 0 and number_of_machine_gpus"
 
       - name: reliability_score
-        description: "Vast.ai host reliability score"
+        description: "Host reliability score as the marketplace reports it"
         tests:
           - not_null
           - dbt_utils.expression_is_true:
@@ -487,6 +494,7 @@ models:
         tests:
           - not_null:
               config:
+                where: "marketplace = 'vast_ai'"
                 severity: warn
 
       - name: gpu_tdp_watts
@@ -510,7 +518,9 @@ models:
       - name: gpu_bandwidth_gbytes_per_sec
         description: "GPU memory bandwidth in GB/s"
         tests:
-          - not_null
+          - not_null:
+              config:
+                where: "marketplace = 'vast_ai'"
           - dbt_utils.expression_is_true:
               arguments:
                 expression: "> 0"
@@ -520,7 +530,9 @@ models:
       - name: cpu_architecture
         description: "CPU architecture e.g. amd64, arm64"
         tests:
-          - not_null
+          - not_null:
+              config:
+                where: "marketplace = 'vast_ai'"
 
       - name: cpu_model_name
         description: "CPU model name"
@@ -587,6 +599,7 @@ models:
         tests:
           - not_null:
               config:
+                where: "marketplace = 'vast_ai'"
                 severity: warn
           - dbt_utils.expression_is_true:
               arguments:
@@ -617,7 +630,9 @@ models:
       - name: network_download_cost_usd_per_gbit
         description: "Network download cost per gigabit in USD"
         tests:
-          - not_null
+          - not_null:
+              config:
+                where: "marketplace = 'vast_ai'"
           - dbt_utils.expression_is_true:
               arguments:
                 expression: ">= 0"
@@ -625,7 +640,9 @@ models:
       - name: network_upload_cost_usd_per_gbit
         description: "Network upload cost per gigabit in USD"
         tests:
-          - not_null
+          - not_null:
+              config:
+                where: "marketplace = 'vast_ai'"
           - dbt_utils.expression_is_true:
               arguments:
                 expression: ">= 0"
@@ -643,7 +660,9 @@ models:
       - name: gpu_price_usd_per_hr
         description: "Base GPU rental cost per hour excluding storage and bandwidth"
         tests:
-          - not_null
+          - not_null:
+              config:
+                where: "marketplace = 'vast_ai'"
           - dbt_utils.expression_is_true:
               arguments:
                 expression: ">= 0"
@@ -651,7 +670,9 @@ models:
       - name: minimum_bid_price_usd
         description: "Lowest minimum bid for the whole machine: lowest per-GPU minimum bid among its offers x number_of_machine_gpus"
         tests:
-          - not_null
+          - not_null:
+              config:
+                where: "marketplace = 'vast_ai'"
           - dbt_utils.expression_is_true:
               arguments:
                 expression: ">= 0"
@@ -659,7 +680,9 @@ models:
       - name: storage_cost_usd_per_hr
         description: "Storage cost component of the hourly price in USD"
         tests:
-          - not_null
+          - not_null:
+              config:
+                where: "marketplace = 'vast_ai'"
           - dbt_utils.expression_is_true:
               arguments:
                 expression: ">= 0"
@@ -694,6 +717,7 @@ models:
         tests:
           - not_null:
               config:
+                where: "marketplace = 'vast_ai'"
                 severity: warn
           - dbt_utils.expression_is_true:
               arguments:
@@ -714,38 +738,51 @@ models:
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns:
+              - marketplace
               - machine_id
               - valid_from
       - dbt_utils.expression_is_true:
           arguments:
             expression: "valid_from < valid_to"
-      - assert_closed_at_next_version
+      - assert_closed_at_next_version:
+          arguments:
+            source_column: marketplace
       - assert_scd2_double_active:
           arguments:
             natural_key_columns:
+              - marketplace
               - machine_id
             active_value: "timestamp '9999-12-31'"
       - assert_scd2_no_overlapping_ranges:
           arguments:
             natural_key_columns:
+              - marketplace
               - machine_id
 
   - name: fct_gpu_variants_by_tier
     description: >
       The typical machine of each GPU variant under every tariff tier (ADR-031): machine and GPU counts, the medians
       of specs and ask, and the cost and profit at the variant's one TDP, with the tariff and exchange rate of the
-      census day. One row per variant, census, verification value and tariff tier. Rebuilt in full on every run. The
-      only table mart_gpu_profitability, mart_gpu_history and mart_gpu_forecast read.
+      census day. One row per marketplace, variant, census, verification value and tariff tier. Rebuilt in full on
+      every run. The only table mart_gpu_profitability, mart_gpu_history and mart_gpu_forecast read.
     tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns:
+              - marketplace
               - valid_from
               - gpu_model_name
               - gpu_memory_gb
               - tariff_tier_skey
               - verification_flag
     columns:
+      - name: marketplace
+        description: "The site the machines are listed on: vast_ai or clore_ai (ADR-032)"
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [ 'vast_ai', 'clore_ai' ]
       - name: valid_from
         description: "Time of the census"
         tests:
@@ -755,12 +792,12 @@ models:
         tests:
           - not_null
       - name: verification_flag
-        description: "Vast.ai verification value of the machines behind the row; a host is always one of them"
+        description: "Vast.ai verification value, or not_applicable on Clore.ai, which has none; a host is always one of them"
         tests:
           - not_null
           - accepted_values:
               arguments:
-                values: [ 'verified', 'unverified', 'deverified' ]
+                values: [ 'verified', 'unverified', 'deverified', 'not_applicable' ]
       - name: tariff_tier_skey
         description: "Foreign key to dim_electricity_tariff_tiers"
         tests:
@@ -783,7 +820,7 @@ models:
         tests:
           - not_null
       - name: gpu_tdp_watts
-        description: "The variant's one TDP: the median over all its machines in the census, whatever their verification"
+        description: "The variant's one TDP: the median over all its machines in the census, whatever their marketplace or verification"
         tests:
           - not_null
       - name: median_cost_per_gpu_usd_per_hr

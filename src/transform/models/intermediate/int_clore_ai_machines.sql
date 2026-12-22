@@ -22,12 +22,15 @@ with single_type_machines as (
 
 transformed as (
     select
+        'clore_ai' as marketplace,
         machine_id,
         host_id,
 
         price_usd_per_day / 24 as total_price_usd_per_hr,
         spot_price_usd_per_day / 24 as minimum_bid_price_usd,
 
+        -- Clore doesn't report it; every card it lists is NVIDIA's.
+        'nvidia' as gpu_architecture,
         gpu_model_name,
         cast({{ mb_to_gb(round_gpu_mb('gpu_memory_gb * 1024')) }} as int64) as gpu_memory_gb,
         -- The host's own power limit, not the card's TDP.
@@ -57,6 +60,9 @@ transformed as (
         number_of_ratings,
         maximum_rental_hours,
         country_code,
+
+        -- Clore doesn't rate its hosts.
+        'not_applicable' as verification_flag,
 
         -- Without a count the machine is rented whole: all of its GPUs are available, or none.
         coalesce(number_of_available_gpus, if(rented_flag, 0, number_of_machine_gpus)) as number_of_available_gpus,

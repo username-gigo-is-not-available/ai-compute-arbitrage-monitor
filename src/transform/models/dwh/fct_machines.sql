@@ -1,35 +1,46 @@
 {{
     config(
         materialized     = 'incremental',
-        unique_key       = ['machine_id', 'valid_from'],
+        unique_key       = ['marketplace', 'machine_id', 'valid_from'],
         on_schema_change = 'append_new_columns',
-        tags = ['vast_ai_offers'],
+        tags = ['marts'],
         partition_by     = {
                 'field': 'valid_from',
                 'data_type': 'timestamp',
                 'granularity': 'day'
             },
         cluster_by       = ['gpu_model_name', 'machine_id'],
-        post_hook        = "{{ close_old_versions() }}"
+        post_hook        = "{{ close_old_versions('marketplace') }}"
     )
 }}
 
-with latest_fct_date as (
-    select coalesce(max(valid_from), timestamp '1900-01-01') as max_valid_from
-    from (
-        {% if is_incremental() %}
-            select valid_from from {{ this }}
-        {% else %}
-            select timestamp '1900-01-01' as valid_from
-        {% endif %}
-    )
+-- One row per machine per census, from either marketplace, as the site reported it (ADR-020, ADR-032);
+-- fct_gpu_variants_by_tier prices it (ADR-031). A column only one site reports is null for the other.
+with both_marketplaces as (
+    select * from {{ ref('int_vast_ai_machines') }}
+    full outer union all by name
+    select * from {{ ref('int_clore_ai_machines') }}
 ),
 
-offers as (
-    select * from {{ ref('int_vast_ai_machines') }}
+{% if is_incremental() %}
+    loaded as (
+        select
+            marketplace,
+            max(valid_from) as latest_valid_from
+        from {{ this }}
+        group by marketplace
+    ),
+{% endif %}
+
+-- Only the censuses newer than the marketplace's own latest one, so a day one site missed doesn't hold back the other.
+new_machines as (
+    select m.*
+    from both_marketplaces as m
 
     {% if is_incremental() %}
-        where valid_from > (select max_valid_from from latest_fct_date)
+        left join loaded
+            on loaded.marketplace = m.marketplace
+        where loaded.latest_valid_from is null or m.valid_from > loaded.latest_valid_from
     {% endif %}
 ),
 
@@ -38,11 +49,11 @@ revenue_and_power as (
         *,
         total_price_usd_per_hr as revenue_usd_per_hr,
         gpu_tdp_watts * number_of_machine_gpus / 1000.0 as total_system_kwh_per_hr
-    from offers
+    from new_machines
 )
 
 select
-    -- One row per machine per census (ADR-020), as Vast.ai reported it; fct_gpu_variants_by_tier prices it (ADR-031)
+    marketplace,
     machine_id,
     host_id,
     valid_from,
@@ -53,6 +64,9 @@ select
     verification_flag,
     number_of_available_gpus,
     reliability_score,
+    rating_average,
+    number_of_ratings,
+    maximum_rental_hours,
 
     gpu_architecture,
     gpu_model_name,
@@ -63,6 +77,7 @@ select
     gpu_max_cuda_version_supported,
     gpu_bandwidth_gbytes_per_sec,
 
+    motherboard_model_name,
     cpu_architecture,
     cpu_model_name,
     number_of_cpu_cores,
@@ -74,6 +89,7 @@ select
     disk_bandwidth_gbytes_per_sec,
 
     pcie_generation,
+    pcie_width,
     pcie_bandwidth_gbytes_per_sec,
 
     network_download_mbits_per_sec,

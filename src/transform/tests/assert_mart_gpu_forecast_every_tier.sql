@@ -7,6 +7,7 @@
 
 with row_counts as (
     select
+        marketplace,
         gpu_model_name,
         gpu_memory_gb,
         verification_flag,
@@ -14,7 +15,8 @@ with row_counts as (
         scheduled_tariff_window_type,
         count(*) as tier_count
     from {{ ref('mart_gpu_forecast') }}
-    group by gpu_model_name, gpu_memory_gb, verification_flag, forecast_hour, scheduled_tariff_window_type
+    group by
+        marketplace, gpu_model_name, gpu_memory_gb, verification_flag, forecast_hour, scheduled_tariff_window_type
 ),
 
 expected_tiers as (
@@ -28,6 +30,7 @@ expected_tiers as (
 
 tier_mismatches as (
     select
+        r.marketplace,
         r.gpu_model_name,
         r.gpu_memory_gb,
         r.verification_flag,
@@ -44,12 +47,16 @@ tier_mismatches as (
 ),
 
 expected_variants as (
-    select count(distinct format('%s %d %s', gpu_model_name, gpu_memory_gb, verification_flag)) as expected_count
+    select
+        count(
+            distinct format('%s %s %d %s', marketplace, gpu_model_name, gpu_memory_gb, verification_flag)
+        ) as expected_count
     from row_counts
 ),
 
 model_mismatches as (
     select
+        cast(null as string) as marketplace,
         cast(null as string) as gpu_model_name,
         cast(null as int64) as gpu_memory_gb,
         cast(null as string) as verification_flag,

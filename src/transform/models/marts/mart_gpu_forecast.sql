@@ -64,6 +64,7 @@ select
     sw.hour as hour_of_day,
     sw.tariff_window_type as scheduled_tariff_window_type,
 
+    v.marketplace,
     v.gpu_model_name,
     v.gpu_tdp_watts,
     v.tflops_per_gpu,

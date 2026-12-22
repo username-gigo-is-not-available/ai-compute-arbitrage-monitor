@@ -107,15 +107,17 @@ On 2026-10-05: 13,069 offers → **7,338 machines**, 23,362 GPUs (19 mixed machi
 
 **Goal:** for each GPU variant (model + memory), its profit if it ran in Macedonia, under every EVN tariff.
 
-`fct_compute_offers` keeps each census as Vast.ai reported it, one row per machine: 7,338 rows. When the next census
-arrives, the previous rows get an end (`valid_to`); current rows have `valid_to = 9999-12-31`.
+`fct_machines` keeps each census as the site reported it, one row per machine: 7,338 rows on 2026-10-05. Since
+2026-12-22 it also holds Clore.ai's machines, about 3,000 a day; `marketplace` says which site a row is from (ADR-032).
+When a site's next census arrives, its previous rows get an end (`valid_to`); current rows have
+`valid_to = 9999-12-31`.
 
 `fct_gpu_variants_by_tier` turns those machines into one typical machine per variant and prices it. It is rebuilt on
 every run, so a corrected tariff or exchange rate reprices past censuses too (ADR-031):
 
-1. **One TDP per variant:** the median over all its machines in the census. Hosts of an RTX 4090 24 GB report 150 to
+1. **One TDP per variant:** the median over all its machines in the census, from both sites. Hosts of an RTX 4090 24 GB report 150 to
    600 W; the variant takes 450 W.
-2. **One row per variant, verification value and tariff tier.** There are 7 tiers (consumer category × low/high
+2. **One row per marketplace, variant, verification value and tariff tier.** There are 7 tiers (consumer category × low/high
    window × block).
 3. **Look up that day's values:** USD→MKD exchange rate, the tier's price per kWh, distribution fee.
 4. **Calculate, per GPU:**
@@ -130,7 +132,7 @@ every run, so a corrected tariff or exchange rate reprices past censuses too (AD
 ### 3d. The marts: the answers
 
 Profitability, history and the forecast read only `fct_gpu_variants_by_tier`. The market mart counts machines in
-`fct_compute_offers`.
+`fct_machines`. The marts DAG builds these two tables as well, after either site's DAG finishes.
 
 | Mart | Question it answers |
 |---|---|

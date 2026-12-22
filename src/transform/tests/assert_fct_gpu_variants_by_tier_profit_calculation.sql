@@ -4,6 +4,7 @@
 -- Floats are compared within 1e-9.
 
 select
+    marketplace,
     valid_from,
     gpu_model_name,
     gpu_memory_gb,

@@ -10,9 +10,9 @@
 ) }}
 
 -- The past-facing pair of mart_gpu_forecast, at the same grain: GPU variant (model + memory) x hour x tariff tier
--- x verification (#40). The census is daily (ADR-020), so each census's variants are shown at every local hour of
--- their census date, each tier only at the hours whose EVN window is the tier's window, with the tariffs valid on
--- that date.
+-- x marketplace x verification (#40). The census is daily (ADR-020), so each census's variants are shown at every
+-- local hour of their census date, each tier only at the hours whose EVN window is the tier's window, with the
+-- tariffs valid on that date.
 with variants as (
     select
         *,
@@ -49,6 +49,7 @@ select
     ch.hour_of_day,
     v.tariff_window_type as scheduled_tariff_window_type,
 
+    v.marketplace,
     v.gpu_architecture,
     v.gpu_model_name,
     v.gpu_memory_gb,
