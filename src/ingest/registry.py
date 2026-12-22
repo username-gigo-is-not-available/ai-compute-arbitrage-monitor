@@ -10,6 +10,7 @@ from ingest.seeds.electricity_tariff_blocks import ElectricityTariffBlocksIngest
 from ingest.seeds.electricity_tariff_fees import ElectricityTariffFeesIngestor
 from ingest.seeds.electricity_tariff_tiers import ElectricityTariffTiersIngestor
 from ingest.seeds.electricity_tariff_window_schedule import ElectricityTariffWindowScheduleIngestor
+from ingest.sources.clore_ai_machines import CloreAIMachinesIngestor
 from ingest.sources.compute_offers import ComputeOffersIngestor
 from ingest.sources.exchange_rates import ExchangeRateIngestor
 from ingest.tables import BRONZE_TABLES
@@ -17,6 +18,7 @@ from ingest.tables import BRONZE_TABLES
 # Loading only (DML): the table's shape is in ingest.tables, type and settings in config.datasets
 INGESTORS: dict[DatasetName, type[Ingestor[Any, Any]]] = {
     DatasetName.COMPUTE_OFFERS: ComputeOffersIngestor,
+    DatasetName.CLORE_AI_MACHINES: CloreAIMachinesIngestor,
     DatasetName.EXCHANGE_RATES: ExchangeRateIngestor,
     DatasetName.ELECTRICITY_TARIFF_TIERS: ElectricityTariffTiersIngestor,
     DatasetName.ELECTRICITY_TARIFF_FEES: ElectricityTariffFeesIngestor,

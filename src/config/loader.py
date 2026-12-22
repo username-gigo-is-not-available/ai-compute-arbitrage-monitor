@@ -7,6 +7,7 @@ import yaml
 from dotenv import load_dotenv
 
 from common.enums import CloudRunJobType, ExecutionType
+from config.apis.clore_ai import CloreAIConfig
 from config.apis.evn import EVNConfig
 from config.apis.exchange_rate import ExchangeRateConfig
 from config.apis.vast_ai import VastAIConfig
@@ -51,6 +52,10 @@ class ConfigLoader:
             request_interval_seconds=vast_ai_config["request_interval_seconds"],
             api_key=os.getenv("VASTAI_API_KEY", ""),
         )
+
+    def get_clore_ai(self) -> CloreAIConfig:
+        clore_ai_config: dict[str, Any] = self._raw["apis"]["clore_ai"]
+        return CloreAIConfig(enabled=clore_ai_config["enabled"], base_url=clore_ai_config["base_url"])
 
     def get_exchange_rate(self) -> ExchangeRateConfig:
         exchange_rate_config: dict[str, Any] = self._raw["apis"]["exchange_rate"]

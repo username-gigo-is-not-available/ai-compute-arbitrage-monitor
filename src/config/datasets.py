@@ -24,6 +24,9 @@ DATASETS: dict[DatasetName, DatasetDeclaration] = {
     DatasetName.COMPUTE_OFFERS: DatasetDeclaration(
         DatasetName.COMPUTE_OFFERS, DatasetType.SOURCES, ConfigLoader.get_vast_ai, "Vast.ai compute offers"
     ),
+    DatasetName.CLORE_AI_MACHINES: DatasetDeclaration(
+        DatasetName.CLORE_AI_MACHINES, DatasetType.SOURCES, ConfigLoader.get_clore_ai, "Clore.ai machines"
+    ),
     DatasetName.EXCHANGE_RATES: DatasetDeclaration(
         DatasetName.EXCHANGE_RATES, DatasetType.SOURCES, ConfigLoader.get_exchange_rate, "MKD/USD exchange rate"
     ),

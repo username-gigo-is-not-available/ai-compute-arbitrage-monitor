@@ -300,7 +300,7 @@ gpu-arbitrage-monitor/
 ├── src/
 │   ├── config/                     # Pydantic config models + YAML loader
 │   │   ├── loader.py               # ConfigLoader: settings.yaml + .env → configs
-│   │   ├── apis/                   # VastAIConfig, ExchangeRateConfig, EVNConfig, KeyedApiConfig
+│   │   ├── apis/                   # VastAIConfig, CloreAIConfig, ExchangeRateConfig, EVNConfig, KeyedApiConfig
 │   │   ├── http.py                 # HttpConfig
 │   │   ├── big_lake.py             # GCPBigLakeConfig
 │   │   ├── cloud_storage.py        # GCPCloudStorageConfig

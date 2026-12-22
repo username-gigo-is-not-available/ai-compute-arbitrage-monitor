@@ -24,6 +24,7 @@ class DatasetType(StrEnum):
 
 class DatasetName(StrEnum):
     COMPUTE_OFFERS = auto()
+    CLORE_AI_MACHINES = auto()
     EXCHANGE_RATES = auto()
     ELECTRICITY_TARIFF_TIERS = auto()
     ELECTRICITY_TARIFF_FEES = auto()

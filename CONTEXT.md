@@ -4,6 +4,10 @@ A dbt project that ingests Vast.ai GPU compute offers, joins them with Macedonia
 
 ## Language
 
+**Marketplace**:
+A site where hosts list their machines for rent at their own price: Vast.ai or Clore.ai. Prices and profit are from Vast.ai only until both share one fact table (ADR-032).
+_Avoid_: Provider, platform, cloud
+
 **Machine**:
 A physical GPU server listed on Vast.ai, identified by `machine_id`. The unit of market-benchmarking: every offer on a machine has the same per-GPU price, and its **machine size** (total GPU count, rented or not) is known from any one of its offers (ADR-020).
 _Avoid_: Node, instance, box
