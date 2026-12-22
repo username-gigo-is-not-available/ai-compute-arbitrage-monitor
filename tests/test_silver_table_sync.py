@@ -9,25 +9,25 @@ from pyspark.sql.pandas.types import to_arrow_schema
 from lakehouse.partition import Partition
 from lakehouse.sync import sync_table
 from refine.load_strategy import OverwriteByPartition, SilverTable
-from refine.schemas.compute_offers import COMPUTE_OFFERS_SILVER_SCHEMA
 from refine.schemas.electricity_tariff_tiers import ELECTRICITY_TARIFF_TIERS_SILVER_SCHEMA
+from refine.schemas.vast_ai_offers import VAST_AI_OFFERS_SILVER_SCHEMA
 
-COMPUTE_OFFERS = SilverTable(
-    COMPUTE_OFFERS_SILVER_SCHEMA, OverwriteByPartition(Partition("snapshot_at", DayTransform()))
+VAST_AI_OFFERS = SilverTable(
+    VAST_AI_OFFERS_SILVER_SCHEMA, OverwriteByPartition(Partition("snapshot_at", DayTransform()))
 )
-TABLE = ("silver_sources", "compute_offers")
+TABLE = ("silver_sources", "vast_ai_offers")
 
 
 class TestIcebergSchema:
     def test_columns_follow_the_spark_schema_then_the_meta_columns(self):
-        names = [f.name for f in COMPUTE_OFFERS.iceberg_schema().fields]
-        assert names == [f.name for f in COMPUTE_OFFERS_SILVER_SCHEMA.fields] + ["ingested_at", "processed_at"]
+        names = [f.name for f in VAST_AI_OFFERS.iceberg_schema().fields]
+        assert names == [f.name for f in VAST_AI_OFFERS_SILVER_SCHEMA.fields] + ["ingested_at", "processed_at"]
 
     def test_every_column_is_optional(self):
-        assert not any(f.required for f in COMPUTE_OFFERS.iceberg_schema().fields)
+        assert not any(f.required for f in VAST_AI_OFFERS.iceberg_schema().fields)
 
     def test_types_carry_over(self):
-        schema = COMPUTE_OFFERS.iceberg_schema()
+        schema = VAST_AI_OFFERS.iceberg_schema()
         assert str(schema.find_field("snapshot_at").field_type) == "timestamptz"
         assert str(schema.find_field("offer_id").field_type) == "int"
         assert str(schema.find_field("gpu_ids").field_type) == "list<long>"
@@ -35,7 +35,7 @@ class TestIcebergSchema:
 
 class TestPartitionSpec:
     def test_day_transform_partitions_by_day(self):
-        spec = COMPUTE_OFFERS.partition_spec()
+        spec = VAST_AI_OFFERS.partition_spec()
         assert [(f.name, str(f.transform)) for f in spec.fields] == [("snapshot_at_day", "day")]
 
     def test_default_transform_partitions_by_identity(self):
@@ -46,7 +46,7 @@ class TestPartitionSpec:
 def test_existing_spark_created_table_converges(catalog):
     # As Spark created it: required columns from nullable=False, partitioned by hour(snapshot_at)
     spark_created = assign_fresh_schema_ids(
-        Catalog._convert_schema_if_needed(to_arrow_schema(COMPUTE_OFFERS.table_schema()))
+        Catalog._convert_schema_if_needed(to_arrow_schema(VAST_AI_OFFERS.table_schema()))
     )
     source_id = spark_created.find_field("snapshot_at").field_id
     hourly = PartitionSpec(
@@ -54,7 +54,7 @@ def test_existing_spark_created_table_converges(catalog):
     )
     catalog.create_table_if_not_exists(TABLE, schema=spark_created, partition_spec=hourly)
 
-    sync_table(catalog, TABLE, schema=COMPUTE_OFFERS.iceberg_schema(), partition_spec=COMPUTE_OFFERS.partition_spec())
+    sync_table(catalog, TABLE, schema=VAST_AI_OFFERS.iceberg_schema(), partition_spec=VAST_AI_OFFERS.partition_spec())
 
     table = catalog.load_table(TABLE)
     assert not any(f.required for f in table.schema().fields)

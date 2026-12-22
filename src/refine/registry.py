@@ -8,13 +8,13 @@ from refine.seeds.electricity_tariff_fees import ElectricityTariffFeesRefiner
 from refine.seeds.electricity_tariff_tiers import ElectricityTariffTiersRefiner
 from refine.seeds.electricity_tariff_window_schedule import ElectricityTariffWindowScheduleRefiner
 from refine.sources.clore_ai_machines import CloreAIMachinesRefiner
-from refine.sources.compute_offers import ComputeOffersRefiner
 from refine.sources.exchange_rates import ExchangeRatesRefiner
+from refine.sources.vast_ai_offers import VastAIOffersRefiner
 from refine.tables import SILVER_TABLES
 
 # Loading only (DML): the table's shape is in refine.tables, type and settings in config.datasets
 REFINERS: dict[DatasetName, type[Refiner]] = {
-    DatasetName.COMPUTE_OFFERS: ComputeOffersRefiner,
+    DatasetName.VAST_AI_OFFERS: VastAIOffersRefiner,
     DatasetName.CLORE_AI_MACHINES: CloreAIMachinesRefiner,
     DatasetName.EXCHANGE_RATES: ExchangeRatesRefiner,
     DatasetName.ELECTRICITY_TARIFF_TIERS: ElectricityTariffTiersRefiner,

@@ -2,7 +2,7 @@
 
 locals {
   scheduled_datasets = {
-    compute_offers    = "compute-offers"
+    vast_ai_offers    = "vast-ai-offers"
     exchange_rates    = "exchange-rates"
     clore_ai_machines = "clore-ai-machines"
   }

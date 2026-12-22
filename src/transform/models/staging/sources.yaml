@@ -10,7 +10,7 @@ sources:
     database: "{{ target.project }}.ai_compute_arbitrage_monitor_catalog"
     schema: silver_sources
     tables:
-      - name: compute_offers
+      - name: vast_ai_offers
         description: "Vast.ai GPU compute offers"
 
       - name: clore_ai_machines

@@ -1,6 +1,6 @@
 {{ config(
     materialized = 'table',
-    tags         = ['compute_offers']
+    tags         = ['vast_ai_offers']
 ) }}
 -- The typical machine of each GPU variant under every tariff tier: one row per variant, census, verification and
 -- tier, the medians of its machines in fct_compute_offers_by_tier (ADR-031). The price marts read only this. The

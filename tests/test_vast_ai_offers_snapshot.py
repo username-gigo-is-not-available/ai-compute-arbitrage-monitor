@@ -1,4 +1,4 @@
-"""ComputeOffersIngestor stamps offers with the scheduled snapshot_at (ADR-019)."""
+"""VastAIOffersIngestor stamps offers with the scheduled snapshot_at (ADR-019)."""
 
 from datetime import UTC, datetime
 
@@ -7,7 +7,7 @@ from fakes import build_ingestor
 from common.classes import Snapshot
 from common.enums import DatasetName, DatasetType, OfferType
 from config.apis.vast_ai import VastAIConfig
-from ingest.sources.compute_offers import ComputeOffersIngestor
+from ingest.sources.vast_ai_offers import VastAIOffersIngestor
 
 OFFER = {
     "ask_contract_id": 111,
@@ -39,10 +39,10 @@ VAST_AI = VastAIConfig(
 )
 
 
-def _ingestor(snapshot_at: datetime) -> ComputeOffersIngestor:
+def _ingestor(snapshot_at: datetime) -> VastAIOffersIngestor:
     return build_ingestor(
-        ComputeOffersIngestor,
-        DatasetName.COMPUTE_OFFERS,
+        VastAIOffersIngestor,
+        DatasetName.VAST_AI_OFFERS,
         DatasetType.SOURCES,
         VAST_AI,
         snapshot=Snapshot(at=snapshot_at),

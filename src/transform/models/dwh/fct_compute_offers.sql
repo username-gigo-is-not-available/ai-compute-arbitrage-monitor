@@ -3,7 +3,7 @@
         materialized     = 'incremental',
         unique_key       = ['machine_id', 'valid_from'],
         on_schema_change = 'append_new_columns',
-        tags = ['compute_offers'],
+        tags = ['vast_ai_offers'],
         partition_by     = {
                 'field': 'valid_from',
                 'data_type': 'timestamp',
@@ -26,7 +26,7 @@ with latest_fct_date as (
 ),
 
 offers as (
-    select * from {{ ref('int_compute_offers') }}
+    select * from {{ ref('int_vast_ai_machines') }}
 
     {% if is_incremental() %}
         where valid_from > (select max_valid_from from latest_fct_date)

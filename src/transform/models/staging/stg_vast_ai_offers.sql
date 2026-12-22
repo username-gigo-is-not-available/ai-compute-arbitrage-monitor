@@ -3,13 +3,13 @@
         materialized = 'incremental',
         unique_key       = ['offer_id', 'snapshot_at'],
         on_schema_change = 'append_new_columns',
-        tags = ['compute_offers']
+        tags = ['vast_ai_offers']
     )
 }}
 
 with source as (
     select *
-    from {{ source('sources', 'compute_offers') }}
+    from {{ source('sources', 'vast_ai_offers') }}
 ),
 
 renamed as (

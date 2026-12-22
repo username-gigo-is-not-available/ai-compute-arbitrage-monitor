@@ -14,7 +14,7 @@ CONFIG = GCPBigLakeConfig(
     project_id="graphic-mission-505412-j7",
     warehouse="bl://projects/graphic-mission-505412-j7/catalogs/ai-compute-arbitrage-monitor-catalog",
 )
-COMPUTE_OFFERS = Dataset(dataset_name=DatasetName.COMPUTE_OFFERS, dataset_type=DatasetType.SOURCES)
+VAST_AI_OFFERS = Dataset(dataset_name=DatasetName.VAST_AI_OFFERS, dataset_type=DatasetType.SOURCES)
 TARIFF_TIERS = Dataset(dataset_name=DatasetName.ELECTRICITY_TARIFF_TIERS, dataset_type=DatasetType.SEEDS)
 
 
@@ -29,14 +29,14 @@ class TestNamespace:
 
 
 def test_table_id_is_namespace_and_name():
-    assert CONFIG.table_id(DataStageType.BRONZE, COMPUTE_OFFERS) == ("bronze_sources", "compute_offers")
+    assert CONFIG.table_id(DataStageType.BRONZE, VAST_AI_OFFERS) == ("bronze_sources", "vast_ai_offers")
 
 
 class TestSparkTable:
     def test_format(self):
         assert (
-            CONFIG.spark_table(DataStageType.BRONZE, COMPUTE_OFFERS)
-            == "ai-compute-arbitrage-monitor-catalog.bronze_sources.compute_offers"
+            CONFIG.spark_table(DataStageType.BRONZE, VAST_AI_OFFERS)
+            == "ai-compute-arbitrage-monitor-catalog.bronze_sources.vast_ai_offers"
         )
 
     def test_seed(self):

@@ -34,7 +34,7 @@ class _FakeDbtAdapter:
 
 def _dag(python_job_strategy):
     return DagFactory(
-        pipeline_config=PipelineConfig(dataset_name=DatasetName.COMPUTE_OFFERS),
+        pipeline_config=PipelineConfig(dataset_name=DatasetName.VAST_AI_OFFERS),
         python_job_strategy=python_job_strategy,
         spark_job_strategy=LocalSparkJobStrategy(),
         transform_strategy=LocalTransformStrategy(dbt_adapter=_FakeDbtAdapter()),
@@ -43,15 +43,15 @@ def _dag(python_job_strategy):
 
 def test_local_setup_and_ingest_are_commands():
     dag = _dag(LocalPythonJobStrategy())
-    assert dag.get_task("setup").bash_command == "python -m lakehouse.main compute_offers"
-    assert dag.get_task("ingest").bash_command == "python -m ingest.main compute_offers {{ data_interval_end }}"
+    assert dag.get_task("setup").bash_command == "python -m lakehouse.main vast_ai_offers"
+    assert dag.get_task("ingest").bash_command == "python -m ingest.main vast_ai_offers {{ data_interval_end }}"
 
 
 def test_cloud_run_setup_and_ingest_pass_the_module_and_args_to_the_python_job():
     dag = _dag(CloudRunPythonJobStrategy(GCPCloudRunConfig(project_id="p", region_name="r", job_name="python-job")))
     for task_id, args in [
-        ("setup", ["lakehouse.main", "compute_offers"]),
-        ("ingest", ["ingest.main", "compute_offers", "{{ data_interval_end }}"]),
+        ("setup", ["lakehouse.main", "vast_ai_offers"]),
+        ("ingest", ["ingest.main", "vast_ai_offers", "{{ data_interval_end }}"]),
     ]:
         task = dag.get_task(task_id)
         assert task.job_name == "python-job"

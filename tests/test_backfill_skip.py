@@ -15,8 +15,8 @@ from ingest.seeds.electricity_tariff_blocks import ElectricityTariffBlocksIngest
 from ingest.seeds.electricity_tariff_fees import ElectricityTariffFeesIngestor
 from ingest.seeds.electricity_tariff_tiers import ElectricityTariffTiersIngestor
 from ingest.seeds.electricity_tariff_window_schedule import ElectricityTariffWindowScheduleIngestor
-from ingest.sources.compute_offers import ComputeOffersIngestor
 from ingest.sources.exchange_rates import ExchangeRateIngestor
+from ingest.sources.vast_ai_offers import VastAIOffersIngestor
 
 VAST_AI = VastAIConfig(
     enabled=True,
@@ -32,7 +32,7 @@ EXCHANGE_RATE = ExchangeRateConfig(
 EVN = ConfigLoader().get_evn()
 
 INGESTORS = [
-    (ComputeOffersIngestor, DatasetName.COMPUTE_OFFERS, DatasetType.SOURCES, VAST_AI),
+    (VastAIOffersIngestor, DatasetName.VAST_AI_OFFERS, DatasetType.SOURCES, VAST_AI),
     (ExchangeRateIngestor, DatasetName.EXCHANGE_RATES, DatasetType.SOURCES, EXCHANGE_RATE),
     (ElectricityTariffTiersIngestor, DatasetName.ELECTRICITY_TARIFF_TIERS, DatasetType.SEEDS, EVN),
     (ElectricityTariffFeesIngestor, DatasetName.ELECTRICITY_TARIFF_FEES, DatasetType.SEEDS, EVN),

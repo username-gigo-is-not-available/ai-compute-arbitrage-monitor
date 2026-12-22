@@ -1,6 +1,6 @@
 {{ config(
     materialized = 'table',
-    tags         = ['compute_offers']
+    tags         = ['vast_ai_offers']
 ) }}
 -- The typical machine of each GPU variant (model + memory), with no tier: one row per variant, census and
 -- verification. A host is always one verification value, so there is no row for all machines together (ADR-026

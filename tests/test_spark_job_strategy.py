@@ -73,11 +73,11 @@ def render_batch_id(dataset_name: DatasetName, try_number: int) -> str:
 
 
 def test_a_retry_gets_its_own_batch_id():
-    first = render_batch_id(DatasetName.COMPUTE_OFFERS, try_number=1)
-    retry = render_batch_id(DatasetName.COMPUTE_OFFERS, try_number=2)
+    first = render_batch_id(DatasetName.VAST_AI_OFFERS, try_number=1)
+    retry = render_batch_id(DatasetName.VAST_AI_OFFERS, try_number=2)
 
-    assert first == "refine-compute-offers-20261126t000000-1"
-    assert retry == "refine-compute-offers-20261126t000000-2"
+    assert first == "refine-vast-ai-offers-20261126t000000-1"
+    assert retry == "refine-vast-ai-offers-20261126t000000-2"
 
 
 # Dataproc batch ids: lowercase letters, digits and hyphens, 4-63 characters

@@ -4,19 +4,19 @@ from datetime import UTC, datetime, timedelta
 from unittest import mock
 
 from fakes import FakeResponse, build_ingestor
-from test_compute_offers_census import OFFER, VAST_AI
+from test_vast_ai_offers_census import OFFER, VAST_AI
 
 from common.classes import Snapshot
 from common.enums import DatasetName, DatasetType
-from ingest.sources.compute_offers import ComputeOffersIngestor
+from ingest.sources.vast_ai_offers import VastAIOffersIngestor
 
 TODAY = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
 
 
-def _ingestor(send, snapshot_at: datetime = TODAY) -> ComputeOffersIngestor:
+def _ingestor(send, snapshot_at: datetime = TODAY) -> VastAIOffersIngestor:
     return build_ingestor(
-        ComputeOffersIngestor,
-        DatasetName.COMPUTE_OFFERS,
+        VastAIOffersIngestor,
+        DatasetName.VAST_AI_OFFERS,
         DatasetType.SOURCES,
         VAST_AI,
         send,
