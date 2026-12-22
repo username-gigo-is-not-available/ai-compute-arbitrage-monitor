@@ -34,3 +34,19 @@ hosts and publish each machine's price and whether it is rented, or the medians 
 - A GPU that needs a new name rule shows up as its own variant until the rule is added.
 - Clore's power limits are the hosts' settings, often below the card's default, so they are not its TDP.
 - About 4% of machines mix GPU models; `int_clore_ai_machines` drops them, as Vast.ai's are.
+
+## Amendment (2026-12-22): both marketplaces share one fact table
+
+- **`fct_machines` replaces `fct_compute_offers`**: one row per marketplace, machine and census. 30 machine IDs exist on
+  both sites for different machines, so `marketplace` is part of the key.
+- **Each marketplace loads and closes on its own.** Closing at the table's next census would end a site's rows on a day
+  only the other site was collected.
+- **The marts have rows per marketplace.** Clore.ai's verification is `not_applicable`: calling its hosts `unverified`
+  would mean they have yet to pass a check that doesn't exist.
+- **One TDP per GPU variant over both sites** (ADR-031). On 2026-12-22 it moved 15 of 79 shared variants by more than 5%,
+  since Clore.ai's hosts set lower limits; the RTX 5090 went from 570 to 550 W and the RTX 4090 stayed at 450 W.
+- **Clore.ai's TFLOPS are the variant's median on Vast.ai**, as it reports none. Cards only Clore.ai lists have none.
+- **The marts DAG builds `fct_machines` and `fct_gpu_variants_by_tier`.** Two dataset DAGs would write to one table at
+  the same time; the marts DAG runs once at a time, after either.
+- **Not included: marketplace fees.** Profit is the ask minus electricity, so it doesn't yet say which site pays a host
+  more.

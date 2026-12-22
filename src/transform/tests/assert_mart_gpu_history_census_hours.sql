@@ -1,20 +1,23 @@
 -- mart_gpu_history prices each census at every local hour of its census date, with every machine (#40).
 --   1. Each census has one row set per local hour of its date: 24 hours, or 23/25 on a DST change day.
---   2. Each (census, hour, tier) counts every machine of the census exactly once - no filters, nothing dropped.
+--   2. Each (marketplace, census, hour, tier) counts every machine of the census exactly once - nothing
+--      dropped.
 --   3. Each hour's window is the EVN schedule's window at that local hour, recomputed with datetime() independently
 --      of the evn_* macros (ADR-021).
 
 with census_machines as (
     select
+        marketplace,
         valid_from as census_at,
         count(distinct machine_id) as expected_count
-    from {{ ref('fct_compute_offers') }}
-    group by valid_from
+    from {{ ref('fct_machines') }}
+    group by marketplace, valid_from
 ),
 
 -- Starts from the fact's censuses, so a census missing from the mart fails with 0 hours.
 hour_counts as (
     select
+        c.marketplace,
         c.census_at,
         cast(null as timestamp) as history_hour,
         'hour count' as failure,
@@ -26,12 +29,13 @@ hour_counts as (
         )) as expected_count
     from census_machines as c
     left join {{ ref('mart_gpu_history') }} as h
-        on h.census_at = c.census_at
-    group by c.census_at
+        on h.census_at = c.census_at and h.marketplace = c.marketplace
+    group by c.marketplace, c.census_at
 ),
 
 machine_counts as (
     select
+        h.marketplace,
         h.census_at,
         h.history_hour,
         'machine count' as failure,
@@ -39,12 +43,13 @@ machine_counts as (
         any_value(c.expected_count) as expected_count
     from {{ ref('mart_gpu_history') }} as h
     inner join census_machines as c
-        on c.census_at = h.census_at
-    group by h.census_at, h.history_hour, h.tariff_tier_skey
+        on c.census_at = h.census_at and c.marketplace = h.marketplace
+    group by h.marketplace, h.census_at, h.history_hour, h.tariff_tier_skey
 ),
 
 local_hours as (
     select distinct
+        marketplace,
         census_at,
         history_hour,
         scheduled_tariff_window_type,
@@ -54,6 +59,7 @@ local_hours as (
 
 window_mismatches as (
     select
+        l.marketplace,
         l.census_at,
         l.history_hour,
         'scheduled window' as failure,

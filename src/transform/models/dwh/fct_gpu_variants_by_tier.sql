@@ -1,10 +1,11 @@
 {{ config(
     materialized = 'table',
-    tags         = ['vast_ai_offers']
+    tags         = ['marts']
 ) }}
--- The typical machine of each GPU variant (model + memory) under every tariff tier: one row per variant, census,
--- verification and tier. Values are per GPU, since machines differ in size, and every machine counts, available or
--- taken. Rebuilt in full on every run, so a corrected tariff or exchange rate reprices past censuses too (ADR-031).
+-- The typical machine of each GPU variant (model + memory) under every tariff tier: one row per marketplace, variant,
+-- census, verification and tier. Values are per GPU, since machines differ in size, and every machine counts,
+-- available or taken. Rebuilt in full on every run, so a corrected tariff or exchange rate reprices past censuses too
+-- (ADR-031).
 with exchange_rates as (
     select
         value as usd_to_mkd_rate,
@@ -16,15 +17,19 @@ with exchange_rates as (
         and to_currency = 'MKD'
 ),
 
--- One TDP per variant and census, whatever the verification: hosts report it per machine and one card varies (a 4090
--- 24GB reports 150-600 W), so the variant takes the median (#53). A reported 0 is no value.
+-- One TDP per variant and census, whatever the marketplace or verification: hosts report it per machine and one card
+-- varies (a 4090 24GB reports 150-600 W), so the variant takes the median (#53). A reported 0 is no value.
 machines as (
     select
         *,
         percentile_disc(nullif(gpu_tdp_watts, 0), 0.5) over (
             partition by valid_from, gpu_model_name, gpu_memory_gb
-        ) as variant_tdp_watts
-    from {{ ref('fct_compute_offers') }}
+        ) as variant_tdp_watts,
+        -- For Clore.ai, which doesn't report TFLOPS (ADR-032).
+        percentile_disc(nullif(tflops_per_gpu, 0), 0.5) over (
+            partition by valid_from, gpu_model_name, gpu_memory_gb
+        ) as variant_tflops_per_gpu
+    from {{ ref('fct_machines') }}
 ),
 
 -- The rates on the census day, not today's. A census without one is dropped here, and
@@ -63,6 +68,7 @@ priced as (
 
 variants as (
     select
+        marketplace,
         valid_from,
         valid_to,
 
@@ -89,7 +95,9 @@ variants as (
         round(100.0 * (1 - sum(number_of_available_gpus) / sum(number_of_machine_gpus)), 2) as pct_taken,
 
         any_value(variant_tdp_watts) as gpu_tdp_watts,
-        approx_quantiles(nullif(tflops_per_gpu, 0), 100)[offset(50)] as tflops_per_gpu,
+        coalesce(
+            approx_quantiles(nullif(tflops_per_gpu, 0), 100)[offset(50)], any_value(variant_tflops_per_gpu)
+        ) as tflops_per_gpu,
         approx_quantiles(gpu_bandwidth_gbytes_per_sec, 100)[offset(50)] as gpu_bandwidth_gbytes_per_sec,
         approx_quantiles(gpu_max_cuda_version_supported, 100)[offset(50)] as gpu_max_cuda_version_supported,
 
@@ -107,6 +115,7 @@ variants as (
 
     from priced
     group by
+        marketplace,
         valid_from,
         valid_to,
         gpu_architecture,

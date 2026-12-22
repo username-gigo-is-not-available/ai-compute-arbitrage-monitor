@@ -10,6 +10,13 @@ models:
               - machine_id
               - valid_from
     columns:
+      - name: marketplace
+        description: "The site the machines are listed on: vast_ai or clore_ai (ADR-032)"
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [ 'vast_ai', 'clore_ai' ]
       - name: machine_id
         description: "Clore.ai machine identifier"
         tests:
@@ -80,6 +87,13 @@ models:
               - machine_id
               - valid_from
     columns:
+      - name: marketplace
+        description: "The site the machines are listed on: vast_ai or clore_ai (ADR-032)"
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [ 'vast_ai', 'clore_ai' ]
       - name: machine_id
         description: "Vast.ai machine identifier"
         tests:
@@ -371,7 +385,7 @@ models:
                   expression: "<= current_timestamp"
 
       - name: valid_to
-        description: "End of validity; 9999-12-31 here, closed in fct_compute_offers when a newer census arrives"
+        description: "End of validity; 9999-12-31 here, closed in fct_machines when a newer census arrives"
 
       - name: processed_at
         description: "Timestamp when the record was processed by Spark into silver"

@@ -67,6 +67,7 @@ machines as (
 
 transformed as (
     select
+        'vast_ai' as marketplace,
         machine_id,
         host_id,
 

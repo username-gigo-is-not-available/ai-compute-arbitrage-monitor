@@ -8,6 +8,7 @@
 -- value has its own rows, since a new host starts unverified. Ranking is left to the reader (the API), with
 -- number_of_machines to judge how solid each median is.
 select
+    marketplace,
     gpu_architecture,
     gpu_model_name,
     gpu_memory_gb,

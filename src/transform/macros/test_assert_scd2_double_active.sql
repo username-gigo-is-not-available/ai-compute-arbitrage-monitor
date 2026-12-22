@@ -1,5 +1,5 @@
 -- More than one active row per natural key, where active is the table's own sentinel (active_value), e.g.
--- `date '9999-12-31'` for the dims and `timestamp '9999-12-31'` for fct_compute_offers.
+-- `date '9999-12-31'` for the dims and `timestamp '9999-12-31'` for fct_machines.
 -- Used from schema.yml as assert_scd2_double_active: dbt drops the test_ prefix.
 {% macro test_assert_scd2_double_active(
     model,

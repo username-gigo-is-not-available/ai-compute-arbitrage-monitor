@@ -3,7 +3,7 @@ version: 2
 models:
   - name: mart_gpu_profitability
     description: >
-      Which GPU is worth hosting: one row per GPU variant (model + memory) and tariff tier over the latest census,
+      Which GPU is worth hosting: one row per marketplace, GPU variant (model + memory) and tariff tier over the latest census,
       with the medians of its machines rather than its best listing (a single listing is often an unsold
       overpriced ask). Every current machine counts, available and taken. No rank: the reader
       orders the rows, using number_of_machines to judge how solid each median is. Cost is electricity only
@@ -12,12 +12,20 @@ models:
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns:
+              - marketplace
               - gpu_architecture
               - gpu_model_name
               - gpu_memory_gb
               - tariff_tier_skey
               - verification_flag
     columns:
+      - name: marketplace
+        description: "The site the machines are listed on: vast_ai or clore_ai (ADR-032)"
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [ 'vast_ai', 'clore_ai' ]
 
       - name: gpu_architecture
         description: "GPU architecture family e.g. nvidia"
@@ -54,12 +62,12 @@ models:
         description: "Tariff block number within the consumer category"
 
       - name: verification_flag
-        description: "Vast.ai verification value of the machines behind the row; a host is always one of them"
+        description: "Vast.ai verification value, or not_applicable on Clore.ai, which has none; a host is always one of them"
         tests:
           - not_null
           - accepted_values:
               arguments:
-                values: [ 'verified', 'unverified', 'deverified' ]
+                values: [ 'verified', 'unverified', 'deverified', 'not_applicable' ]
 
       - name: tflops_per_gpu
         description: "Median TFLOPS per GPU across the variant's machines; a reported 0 is left out"
@@ -128,11 +136,12 @@ models:
       variant's TDP (ADR-025, ADR-031). Like the forecast, it carries the block
       bounds and pct_taken, so the app can say what a user would have made: it walks their blocks with a running kWh
       total and sums profit x pct_taken / 100 x their GPU count over the hours.
-      One row per (census_at, history_hour, gpu_model_name, gpu_memory_gb, verification_flag, tariff_tier_skey).
+      One row per (marketplace, census_at, history_hour, gpu_model_name, gpu_memory_gb, verification_flag, tariff_tier_skey).
     tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns:
+              - marketplace
               - census_at
               - history_hour
               - gpu_model_name
@@ -140,8 +149,15 @@ models:
               - verification_flag
               - tariff_tier_skey
     columns:
+      - name: marketplace
+        description: "The site the machines are listed on: vast_ai or clore_ai (ADR-032)"
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [ 'vast_ai', 'clore_ai' ]
       - name: census_at
-        description: "Timestamp of the census (fct_compute_offers.valid_from)"
+        description: "Timestamp of the census (fct_machines.valid_from)"
         tests:
           - not_null
       - name: census_date
@@ -184,12 +200,12 @@ models:
       - name: gpu_memory_gb
         description: "GPU VRAM in gigabytes - part of grain to separate e.g. A100 40GB vs 80GB"
       - name: verification_flag
-        description: "Vast.ai verification value of the machines behind the row; a host is always one of them"
+        description: "Vast.ai verification value, or not_applicable on Clore.ai, which has none; a host is always one of them"
         tests:
           - not_null
           - accepted_values:
               arguments:
-                values: [ 'verified', 'unverified', 'deverified' ]
+                values: [ 'verified', 'unverified', 'deverified', 'not_applicable' ]
       - name: gpu_tdp_watts
         description: "Median TDP of the variant's machines in watts - a host-set power limit, not a spec"
       - name: tflops_per_gpu
@@ -254,16 +270,24 @@ models:
       offers (ADR-020): machine and GPU counts, verified machines, available GPUs, and their shares. The latest
       census_date is today's market. The raw counts sit beside each share, so a month or a year is sum / sum, not an
       average of daily shares. Nothing here depends on the tariff, so there is no tier; prices and profit are in
-      mart_gpu_profitability (ADR-026). One row per (census_date, gpu_architecture, gpu_model_name, gpu_memory_gb).
+      mart_gpu_profitability (ADR-026). One row per (census_date, marketplace, gpu_architecture, gpu_model_name, gpu_memory_gb).
     tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns:
+              - marketplace
               - census_date
               - gpu_architecture
               - gpu_model_name
               - gpu_memory_gb
     columns:
+      - name: marketplace
+        description: "The site the machines are listed on: vast_ai or clore_ai (ADR-032)"
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [ 'vast_ai', 'clore_ai' ]
       - name: census_date
         description: "Macedonian local date of the census (one census a day, ADR-020)"
         tests:
@@ -303,7 +327,7 @@ models:
           - not_null
 
       - name: pct_verified
-        description: "number_of_verified_machines / number_of_machines, in percent"
+        description: "number_of_verified_machines / number_of_machines, in percent; null on Clore.ai, which has no verification"
         tests:
           - dbt_utils.expression_is_true:
               arguments:
@@ -333,17 +357,25 @@ models:
       bandwidth and CUDA version are the medians of the variant's current machines, like mart_gpu_history (#53). Cost is electricity only:
       kWh x (tariff_value + distribution_fee) x (1 + VAT; households only, business reclaims it), excluding the fixed access fee.
       Covers the next forecast_days (default 32) days.
-      One row per (gpu_model_name, gpu_memory_gb, verification_flag, forecast_hour, tariff_tier_skey).
+      One row per (marketplace, gpu_model_name, gpu_memory_gb, verification_flag, forecast_hour, tariff_tier_skey).
     tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns:
+              - marketplace
               - gpu_model_name
               - gpu_memory_gb
               - verification_flag
               - forecast_hour
               - tariff_tier_skey
     columns:
+      - name: marketplace
+        description: "The site the machines are listed on: vast_ai or clore_ai (ADR-032)"
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [ 'vast_ai', 'clore_ai' ]
       - name: forecast_hour
         description: "The forecast hour (UTC timestamp)"
         tests:
@@ -391,12 +423,12 @@ models:
         tests:
           - not_null
       - name: verification_flag
-        description: "Vast.ai verification value of the machines behind the row; a host is always one of them"
+        description: "Vast.ai verification value, or not_applicable on Clore.ai, which has none; a host is always one of them"
         tests:
           - not_null
           - accepted_values:
               arguments:
-                values: [ 'verified', 'unverified', 'deverified' ]
+                values: [ 'verified', 'unverified', 'deverified', 'not_applicable' ]
       - name: gpu_bandwidth_gbytes_per_sec
         description: "GPU memory bandwidth in GB/s"
       - name: gpu_max_cuda_version_supported
