@@ -145,8 +145,11 @@ select
     kwh_per_gpu_per_hr,
     market_ask_per_gpu_usd_per_hr,
     cost_per_gpu_usd_per_hr,
-    -- The app's profit is per rented hour; this share of the latest census scales it to expected (ADR-030 amendment).
+    -- Profit at the market ask, per rented hour; the share taken in the latest census scales it to expected
+    -- (ADR-030 amendment). A user with their own ask uses the cost and pct_taken instead.
     pct_taken,
+    market_ask_per_gpu_usd_per_hr - cost_per_gpu_usd_per_hr as profit_per_gpu_usd_per_hr,
+    (market_ask_per_gpu_usd_per_hr - cost_per_gpu_usd_per_hr) * pct_taken / 100 as expected_profit_per_gpu_usd_per_hr,
 
     tariff_tier_skey,
     consumer_category,

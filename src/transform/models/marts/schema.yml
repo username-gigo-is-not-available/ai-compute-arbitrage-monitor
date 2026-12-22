@@ -327,8 +327,9 @@ models:
       Forward-looking, per-GPU grid of market ask and electricity cost per GPU variant (model + memory), future hour
       and tariff tier, the grain of mart_gpu_history (#40), aligned to the EVN tariff window schedule in Macedonian local time (ADR-007, ADR-021). It carries every
       consumer category and tariff block and no per-user input: the app picks the user's category, walks the
-      blocks with a running total from their billing-period consumption, and scales by their GPU count and ask
-      price, which gives the profit. The market ask is the current one (median per-GPU ask of the variant's machines in the latest census), per verification value. TDP, TFLOPS,
+      blocks with a running total from their billing-period consumption, and multiplies the profit by their GPU
+      count. Profit and expected profit are at the market ask; a user with their own ask uses the cost and
+      pct_taken. The market ask is the current one (median per-GPU ask of the variant's machines in the latest census), per verification value. TDP, TFLOPS,
       bandwidth and CUDA version are the medians of the variant's current machines, like mart_gpu_history (#53). Cost is electricity only:
       kWh x (tariff_value + distribution_fee) x (1 + VAT; households only, business reclaims it), excluding the fixed access fee.
       Covers the next forecast_days (default 32) days.
@@ -456,8 +457,16 @@ models:
                 severity: warn
 
       - name: pct_taken
-        description: "Share of the variant's GPUs rented in the latest census, in percent. The app's profit is per rented hour; x pct_taken / 100 gives the expected profit (ADR-030 amendment)"
+        description: "Share of the variant's GPUs rented in the latest census, in percent: how often a GPU is rented (ADR-030 amendment)"
         tests:
           - dbt_utils.expression_is_true:
               arguments:
                 expression: ">= 0 and pct_taken <= 100"
+
+      - name: profit_per_gpu_usd_per_hr
+        description: "market_ask_per_gpu_usd_per_hr - cost_per_gpu_usd_per_hr: the profit per GPU per rented hour at the market ask"
+        tests:
+          - not_null
+
+      - name: expected_profit_per_gpu_usd_per_hr
+        description: "profit_per_gpu_usd_per_hr x pct_taken / 100: the profit per GPU per hour, idle hours counted as 0"
