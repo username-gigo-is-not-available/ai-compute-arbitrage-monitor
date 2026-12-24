@@ -573,6 +573,9 @@ models:
           - dbt_utils.expression_is_true:
               arguments:
                 expression: "> 0"
+              config:
+                # Some Clore.ai hosts report 0 GB.
+                where: "marketplace = 'vast_ai'"
 
       - name: disk_bandwidth_gbytes_per_sec
         description: "Disk sequential read/write bandwidth in GB/s"

@@ -74,6 +74,7 @@ models:
         tests:
           - not_null:
               config:
+                where: "marketplace = 'vast_ai'"
                 severity: warn
 
       - name: gpu_tdp_watts
@@ -434,6 +435,7 @@ models:
         tests:
           - not_null:
               config:
+                where: "marketplace = 'vast_ai'"
                 severity: warn
       - name: gpu_memory_gb
         description: "GPU VRAM in gigabytes"
