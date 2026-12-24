@@ -573,6 +573,9 @@ models:
           - dbt_utils.expression_is_true:
               arguments:
                 expression: "> 0"
+              config:
+                # Some Clore.ai hosts report 0 GB.
+                where: "marketplace = 'vast_ai'"
 
       - name: disk_bandwidth_gbytes_per_sec
         description: "Disk sequential read/write bandwidth in GB/s"
@@ -823,14 +826,22 @@ models:
         description: "The variant's one TDP: the median over all its machines in the census, whatever their marketplace or verification"
         tests:
           - not_null
+      - name: host_share
+        description: "The part of the ask the host is paid, after the marketplace's fee: 0.75 on Vast.ai (measured by hosts, not official), 0.80 on Clore.ai (ADR-033)"
+        tests:
+          - not_null
+      - name: host_earnings_per_gpu_usd_per_hr
+        description: "market_ask_per_gpu_usd_per_hr x host_share: what the host is paid per GPU per rented hour, before electricity"
+        tests:
+          - not_null
       - name: median_cost_per_gpu_usd_per_hr
         description: "Electricity cost per GPU in USD/hr at the variant's TDP - kWh x (tariff + distribution fee) x (1 + VAT) (ADR-025)"
         tests:
           - not_null
       - name: pct_profitable
-        description: "Share of the variant's machines whose own ask is above the variant's cost"
+        description: "Share of the variant's machines whose own ask x host_share is above the variant's cost"
       - name: median_profit_per_gpu_usd_per_hr
-        description: "Median ask minus the variant's cost, per GPU in USD/hr for this tariff tier"
+        description: "host_earnings_per_gpu_usd_per_hr minus the variant's cost, per GPU in USD/hr for this tariff tier"
         tests:
           - not_null
 

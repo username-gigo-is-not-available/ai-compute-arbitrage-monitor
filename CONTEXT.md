@@ -84,6 +84,10 @@ _Avoid_: Average rate, effective rate, blended rate
 The hourly cost of running the host's GPU: its electricity at the tariff rate plus the per-kWh distribution fee, with VAT for household hosts. It excludes charges paid whether or not the GPU runs (the access fee and the public-lighting tax), so it is what running the GPU adds to the bill (ADR-025).
 _Avoid_: Marginal cost, average cost, running cost, total cost
 
+**Host share**:
+The part of the renter's price the host is paid after the marketplace's fee: 75% on Vast.ai (measured by hosts, not official) and 80% on Clore.ai. The asking price is always the renter's price; ask × host share is the host's earnings, and profit is earnings minus cost (ADR-033).
+_Avoid_: Commission, take rate, payout
+
 **Valid from / Valid to**:
 SCD Type 2 validity endpoints. Provenance is per-entity: for the four EVN tariff
 tables `valid_from` is a date parsed from the source text during refine
@@ -101,7 +105,7 @@ ranges, enforced by the `assert_scd2_double_active` and `assert_scd2_no_overlapp
 _Avoid_: Closed interval, active period, effective window
 
 **Host**:
-The economic actor this project models — someone who owns GPUs, places them in Macedonia at EVN electricity rates, and rents them out on Vast.ai at the global market price. The cost model is the host's electricity; the revenue is the rental price. The host is a household or a small customer (under 50 employees and €2M revenue), the only consumers on EVN's regulated universal-supply tariffs; typically 1–4 consumer GPUs. Larger operators buy power on the open market at contract prices the cost model doesn't cover, so the marts' cost for datacenter GPUs (B200, H200) is not what their owners pay.
+The economic actor this project models — someone who owns GPUs, places them in Macedonia at EVN electricity rates, and rents them out on Vast.ai at the global market price. The cost model is the host's electricity; the revenue is the host share of the rental price. The host is a household or a small customer (under 50 employees and €2M revenue), the only consumers on EVN's regulated universal-supply tariffs; typically 1–4 consumer GPUs. Larger operators buy power on the open market at contract prices the cost model doesn't cover, so the marts' cost for datacenter GPUs (B200, H200) is not what their owners pay.
 _Avoid_: Renter, consumer, buyer
 
 **Market-benchmarking**:

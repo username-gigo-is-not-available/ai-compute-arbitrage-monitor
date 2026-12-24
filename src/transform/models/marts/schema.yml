@@ -7,7 +7,7 @@ models:
       with the medians of its machines rather than its best listing (a single listing is often an unsold
       overpriced ask). Every current machine counts, available and taken. No rank: the reader
       orders the rows, using number_of_machines to judge how solid each median is. Cost is electricity only
-      (ADR-025). Each variant and tier has a row per verification value its machines have (ADR-026 amendment).
+      (ADR-025), and profit is after the marketplace's fee (ADR-033). Each variant and tier has a row per verification value its machines have (ADR-026 amendment).
     tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
@@ -74,6 +74,7 @@ models:
         tests:
           - not_null:
               config:
+                where: "marketplace = 'vast_ai'"
                 severity: warn
 
       - name: gpu_tdp_watts
@@ -93,19 +94,28 @@ models:
       - name: taken_market_ask_per_gpu_usd_per_hr
         description: "Median per-GPU ask of the machines with a taken GPU: rented, or switched off (null when none are taken). A partly rented machine counts here and in the available median (ADR-030)"
 
+      - name: host_share
+        description: "The part of the ask the host is paid, after the marketplace's fee: 0.75 on Vast.ai (measured by hosts, not official), 0.80 on Clore.ai (ADR-033)"
+        tests:
+          - not_null
+      - name: host_earnings_per_gpu_usd_per_hr
+        description: "market_ask_per_gpu_usd_per_hr x host_share: what the host is paid per GPU per rented hour, before electricity"
+        tests:
+          - not_null
+
       - name: median_cost_per_gpu_usd_per_hr
         description: "Median per-GPU electricity cost in USD/hr for this tariff tier"
 
       - name: median_profit_per_gpu_usd_per_hr
-        description: "Median of each machine's profit per GPU in USD/hr for this tariff tier"
+        description: "host_earnings_per_gpu_usd_per_hr minus the cost, per GPU in USD/hr for this tariff tier"
         tests:
           - not_null
 
       - name: median_profit_per_tflop_usd
-        description: "Median of each machine's profit per TFLOP in USD for this tariff tier"
+        description: "median_profit_per_gpu_usd_per_hr / tflops_per_gpu, in USD for this tariff tier"
 
       - name: pct_profitable
-        description: "Percentage of the variant's machines with profit_usd_per_hr > 0 for this tariff tier"
+        description: "Percentage of the variant's machines whose own ask x host_share is above the cost of this tariff tier"
         tests:
           - dbt_utils.expression_is_true:
               arguments:
@@ -132,8 +142,8 @@ models:
       (model + memory), hour and tariff tier (#40). The census is daily (ADR-020), so each census's machines are
       priced at every local hour of their census date, matching each tier to the EVN schedule in Macedonian local
       time with the tariffs valid on that date (ADR-021). Every machine counts, available or taken. TDP, TFLOPS and
-      ask are medians across the variant's machines; profit is the median ask minus the electricity cost at the
-      variant's TDP (ADR-025, ADR-031). Like the forecast, it carries the block
+      ask are medians across the variant's machines; profit is the host's share of the median ask minus the
+      electricity cost at the variant's TDP (ADR-025, ADR-031, ADR-033). Like the forecast, it carries the block
       bounds and pct_taken, so the app can say what a user would have made: it walks their blocks with a running kWh
       total and sums profit x pct_taken / 100 x their GPU count over the hours.
       One row per (marketplace, census_at, history_hour, gpu_model_name, gpu_memory_gb, verification_flag, tariff_tier_skey).
@@ -245,6 +255,14 @@ models:
       - name: tariff_block_number
         description: "Tariff block number within the consumer category"
 
+      - name: host_share
+        description: "The part of the ask the host is paid, after the marketplace's fee: 0.75 on Vast.ai (measured by hosts, not official), 0.80 on Clore.ai (ADR-033)"
+        tests:
+          - not_null
+      - name: host_earnings_per_gpu_usd_per_hr
+        description: "market_ask_per_gpu_usd_per_hr x host_share: what the host is paid per GPU per rented hour, before electricity"
+        tests:
+          - not_null
       - name: median_cost_per_gpu_usd_per_hr
         description: "Median electricity cost per GPU in USD/hr for this tariff tier, at the tariff of the census day"
 
@@ -352,8 +370,8 @@ models:
       and tariff tier, the grain of mart_gpu_history (#40), aligned to the EVN tariff window schedule in Macedonian local time (ADR-007, ADR-021). It carries every
       consumer category and tariff block and no per-user input: the app picks the user's category, walks the
       blocks with a running total from their billing-period consumption, and multiplies the profit by their GPU
-      count. Profit and expected profit are at the market ask; a user with their own ask uses the cost and
-      pct_taken. The market ask is the current one (median per-GPU ask of the variant's machines in the latest census), per verification value. TDP, TFLOPS,
+      count. Profit and expected profit are at the market ask; a user with their own ask uses host_share,
+      the cost and pct_taken. The market ask is the current one (median per-GPU ask of the variant's machines in the latest census), per verification value. TDP, TFLOPS,
       bandwidth and CUDA version are the medians of the variant's current machines, like mart_gpu_history (#53). Cost is electricity only:
       kWh x (tariff_value + distribution_fee) x (1 + VAT; households only, business reclaims it), excluding the fixed access fee.
       Covers the next forecast_days (default 32) days.
@@ -417,6 +435,7 @@ models:
         tests:
           - not_null:
               config:
+                where: "marketplace = 'vast_ai'"
                 severity: warn
       - name: gpu_memory_gb
         description: "GPU VRAM in gigabytes"
@@ -442,6 +461,14 @@ models:
                 expression: "> 0"
       - name: market_ask_per_gpu_usd_per_hr
         description: "Median per-GPU ask of this GPU variant's machines with this verification value in the latest census, in USD/hr"
+        tests:
+          - not_null
+      - name: host_share
+        description: "The part of the ask the host is paid, after the marketplace's fee: 0.75 on Vast.ai (measured by hosts, not official), 0.80 on Clore.ai (ADR-033)"
+        tests:
+          - not_null
+      - name: host_earnings_per_gpu_usd_per_hr
+        description: "market_ask_per_gpu_usd_per_hr x host_share: what the host is paid per GPU per rented hour, before electricity"
         tests:
           - not_null
       - name: cost_per_gpu_usd_per_hr
@@ -496,7 +523,7 @@ models:
                 expression: ">= 0 and pct_taken <= 100"
 
       - name: profit_per_gpu_usd_per_hr
-        description: "market_ask_per_gpu_usd_per_hr - cost_per_gpu_usd_per_hr: the profit per GPU per rented hour at the market ask"
+        description: "host_earnings_per_gpu_usd_per_hr - cost_per_gpu_usd_per_hr: the profit per GPU per rented hour at the market ask"
         tests:
           - not_null
 

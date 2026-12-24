@@ -49,6 +49,7 @@ priced as (
         r.vat_rate,
         er.usd_to_mkd_rate,
 
+        {{ host_share('m.marketplace') }} as host_share,
         -- What running the GPU adds to the bill; the monthly access fee is paid whether it runs or not (ADR-025).
         {{ cost_usd_per_hr('m.variant_tdp_watts / 1000') }} as cost_per_gpu_usd_per_hr
 
@@ -87,6 +88,7 @@ variants as (
         distribution_fee,
         vat_rate,
         usd_to_mkd_rate,
+        host_share,
 
         count(*) as number_of_machines,
         sum(number_of_machine_gpus) as total_number_of_machine_gpus,
@@ -111,7 +113,9 @@ variants as (
         )[offset(50)] as taken_market_ask_per_gpu_usd_per_hr,
 
         any_value(cost_per_gpu_usd_per_hr) as median_cost_per_gpu_usd_per_hr,
-        round(100.0 * countif(revenue_per_gpu_usd_per_hr > cost_per_gpu_usd_per_hr) / count(*), 2) as pct_profitable
+        round(
+            100.0 * countif(revenue_per_gpu_usd_per_hr * host_share > cost_per_gpu_usd_per_hr) / count(*), 2
+        ) as pct_profitable
 
     from priced
     group by
@@ -131,12 +135,21 @@ variants as (
         tariff_value,
         distribution_fee,
         vat_rate,
-        usd_to_mkd_rate
+        usd_to_mkd_rate,
+        host_share
+),
+
+-- The ask is what the renter pays; the marketplace keeps its fee (ADR-033).
+earnings as (
+    select
+        *,
+        market_ask_per_gpu_usd_per_hr * host_share as host_earnings_per_gpu_usd_per_hr
+    from variants
 )
 
--- Every machine of the variant has the same cost, so the median profit is the median ask minus that cost.
+-- Every machine of the variant has the same share and cost, so the median profit is the median earnings minus the cost.
 select
     *,
-    market_ask_per_gpu_usd_per_hr - median_cost_per_gpu_usd_per_hr as median_profit_per_gpu_usd_per_hr,
-    (market_ask_per_gpu_usd_per_hr - median_cost_per_gpu_usd_per_hr) / tflops_per_gpu as median_profit_per_tflop_usd
-from variants
+    host_earnings_per_gpu_usd_per_hr - median_cost_per_gpu_usd_per_hr as median_profit_per_gpu_usd_per_hr,
+    (host_earnings_per_gpu_usd_per_hr - median_cost_per_gpu_usd_per_hr) / tflops_per_gpu as median_profit_per_tflop_usd
+from earnings

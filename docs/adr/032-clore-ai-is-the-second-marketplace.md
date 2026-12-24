@@ -48,5 +48,4 @@ hosts and publish each machine's price and whether it is rented, or the medians 
 - **Clore.ai's TFLOPS are the variant's median on Vast.ai**, as it reports none. Cards only Clore.ai lists have none.
 - **The marts DAG builds `fct_machines` and `fct_gpu_variants_by_tier`.** Two dataset DAGs would write to one table at
   the same time; the marts DAG runs once at a time, after either.
-- **Not included: marketplace fees.** Profit is the ask minus electricity, so it doesn't yet say which site pays a host
-  more.
+- **Marketplace fees came later**, in ADR-033. Here profit was the ask minus electricity.
