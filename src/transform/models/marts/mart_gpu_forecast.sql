@@ -75,13 +75,14 @@ select
 
     v.gpu_tdp_watts / 1000.0 as kwh_per_gpu_per_hr,
     v.market_ask_per_gpu_usd_per_hr,
+    v.host_share,
+    v.host_earnings_per_gpu_usd_per_hr,
     v.median_cost_per_gpu_usd_per_hr as cost_per_gpu_usd_per_hr,
     -- Profit at the market ask, per rented hour; the share taken in the latest census scales it to expected
-    -- (ADR-030 amendment). A user with their own ask uses the cost and pct_taken instead.
+    -- (ADR-030 amendment). A user with their own ask uses host_share, the cost and pct_taken instead.
     v.pct_taken,
-    v.market_ask_per_gpu_usd_per_hr - v.median_cost_per_gpu_usd_per_hr as profit_per_gpu_usd_per_hr,
-    (v.market_ask_per_gpu_usd_per_hr - v.median_cost_per_gpu_usd_per_hr) * v.pct_taken / 100
-        as expected_profit_per_gpu_usd_per_hr,
+    v.median_profit_per_gpu_usd_per_hr as profit_per_gpu_usd_per_hr,
+    v.median_profit_per_gpu_usd_per_hr * v.pct_taken / 100 as expected_profit_per_gpu_usd_per_hr,
 
     v.tariff_tier_skey,
     v.consumer_category,

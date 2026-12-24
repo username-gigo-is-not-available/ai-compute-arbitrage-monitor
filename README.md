@@ -15,8 +15,9 @@ rates — then models them into analytical outputs that answer arbitrage questio
 | How big and healthy is each GPU's market, day by day (machines, verified, available)? | `mart_gpu_market` |
 | Does profitability change by time of day (high vs low tariff hours)?           | `mart_gpu_history`             |
 
-The core calculation: `profit = GPU rental revenue − electricity cost`, where electricity cost is derived from **GPU
-TDP × number of GPUs × applicable Macedonian tariff rate**, converted to USD at the current exchange rate.
+The core calculation: `profit = asking price × host share − electricity cost`. The host share is what the marketplace
+pays out (75% on Vast.ai, 80% on Clore.ai, ADR-033), and electricity cost is derived from **GPU TDP × number of GPUs ×
+applicable Macedonian tariff rate**, converted to USD at the current exchange rate.
 
 ---
 
@@ -407,10 +408,12 @@ gpu-arbitrage-monitor/
 
 **Marts**
 
+- Vast.ai doesn't publish its fee. The 75% host share comes from two hosts' own figures, so Vast.ai profits are
+  estimates. Clore.ai's 80% is official, but a host paid in CLORE keeps 95% (ADR-033).
 - The marts are unranked: ranking is left to the API (ADR-026). Sorting `mart_gpu_profitability` by profit alone puts
   single-machine GPUs on top (an RTX 4090D asked at $12.92/hr by one host); check `number_of_machines` first.
-- Profit per machine is in no mart, because cost depends on the host's tariff tier (ADR-027). A machine's ask minus its
-  model's `median_cost_per_gpu_usd_per_hr` is within cents of it: electricity is $0.09–0.45/hr for a B200 against
+- Profit per machine is in no mart, because cost depends on the host's tariff tier (ADR-027). A machine's ask ×
+  `host_share` minus its variant's `median_cost_per_gpu_usd_per_hr` is within cents of it: electricity is $0.09–0.45/hr for a B200 against
   asks of $6–13/hr.
 - A GPU is "taken" when no offer that can be rented now lists it: rented, switched off, or listed in no offer. Vast.ai's
   API can't tell rented from switched off (checked 2026-11-13 across all 95 offer fields), so read the share of taken

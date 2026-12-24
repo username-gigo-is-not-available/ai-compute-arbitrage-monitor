@@ -65,6 +65,8 @@ select
     v.available_market_ask_per_gpu_usd_per_hr,
     v.taken_market_ask_per_gpu_usd_per_hr,
 
+    v.host_share,
+    v.host_earnings_per_gpu_usd_per_hr,
     v.median_cost_per_gpu_usd_per_hr,
     v.median_profit_per_gpu_usd_per_hr,
     -- Profit per rented hour; a host earns it only while rented (ADR-030 amendment).

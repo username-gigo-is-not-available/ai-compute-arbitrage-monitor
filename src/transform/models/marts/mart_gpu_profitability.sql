@@ -27,6 +27,8 @@ select
     available_market_ask_per_gpu_usd_per_hr,
     taken_market_ask_per_gpu_usd_per_hr,
 
+    host_share,
+    host_earnings_per_gpu_usd_per_hr,
     median_cost_per_gpu_usd_per_hr,
     median_profit_per_gpu_usd_per_hr,
     median_profit_per_tflop_usd,
