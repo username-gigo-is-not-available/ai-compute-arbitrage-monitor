@@ -345,7 +345,7 @@ gpu-arbitrage-monitor/
 │       ├── dbt_project.yml
 │       ├── profiles.yml
 │       ├── sources.yaml
-│       ├── macros/                 # cast_utc, round_gpu_mb, translate_tariff_description, etc.
+│       ├── macros/                 # cast_utc, round_gpu_gb, translate_tariff_description, etc.
 │       └── models/
 │           ├── staging/            # stg_vast_ai_offers, stg_exchange_rates, ...
 │           ├── intermediate/       # int_vast_ai_machines, int_exchange_rates, ...

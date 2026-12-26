@@ -32,7 +32,7 @@ transformed as (
         -- Clore doesn't report it; every card it lists is NVIDIA's.
         'nvidia' as gpu_architecture,
         gpu_model_name,
-        cast({{ mb_to_gb(round_gpu_mb('gpu_memory_gb * 1024')) }} as int64) as gpu_memory_gb,
+        {{ round_gpu_gb('gpu_memory_gb') }} as gpu_memory_gb,
         -- The host's own power limit, not the card's TDP.
         (select avg(watts) from unnest(gpu_power_limits_watts) as watts) as gpu_tdp_watts,
         number_of_machine_gpus,
@@ -40,13 +40,11 @@ transformed as (
 
         motherboard_model_name,
         cpu_model_name,
-        -- "48/96" is cores/threads; Vast.ai counts threads.
-        safe_cast(split(cpu_cores_and_threads, '/')[safe_offset(1)] as int64) as number_of_cpu_cores,
+        {{ extract_number_of_cpu_cores('cpu_cores_and_threads') }} as number_of_cpu_cores,
         ram_gb,
 
-        -- "PNY CS3040 1TB SSD 809.496GB"
-        regexp_extract(disk_model_name_and_space, r'^(.*) [0-9.]+GB$') as disk_model_name,
-        safe_cast(regexp_extract(disk_model_name_and_space, r'([0-9.]+)GB$') as float64) as disk_space_gb,
+        {{ extract_disk_model_name('disk_model_name_and_space') }} as disk_model_name,
+        {{ extract_disk_space_gb('disk_model_name_and_space') }} as disk_space_gb,
         {{ mb_to_gb('disk_bandwidth_mbytes_per_sec') }} as disk_bandwidth_gbytes_per_sec,
 
         pcie_generation,

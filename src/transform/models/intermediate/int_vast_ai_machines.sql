@@ -81,7 +81,7 @@ transformed as (
 
         gpu_architecture,
         gpu_model_name,
-        cast({{ mb_to_gb(round_gpu_mb('gpu_memory_mb')) }} as int64) as gpu_memory_gb,
+        {{ round_gpu_gb(mb_to_gb('gpu_memory_mb')) }} as gpu_memory_gb,
         gpu_tdp_watts,
         number_of_machine_gpus,
         round(gpu_max_cuda_version_supported, 1) as gpu_max_cuda_version_supported,
