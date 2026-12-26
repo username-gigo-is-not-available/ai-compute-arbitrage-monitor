@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import shlex
 from abc import ABC, abstractmethod
 
 from airflow.providers.google.cloud.operators.cloud_run import CloudRunExecuteJobOperator
@@ -30,7 +31,8 @@ class PythonJobStrategy(ABC):
 
 class LocalPythonJobStrategy(PythonJobStrategy):
     def build_operator(self, module: str, args: list[str], task_id: str) -> BaseOperator:
-        return BashOperator(task_id=task_id, bash_command=" ".join(["python", "-m", module, *args]))
+        # Quoted, because Airflow prints a datetime with a space in it
+        return BashOperator(task_id=task_id, bash_command=shlex.join(["python", "-m", module, *args]))
 
 
 class CloudRunPythonJobStrategy(PythonJobStrategy):
