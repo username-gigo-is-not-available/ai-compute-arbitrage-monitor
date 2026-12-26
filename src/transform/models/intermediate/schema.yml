@@ -72,6 +72,9 @@ models:
               arguments:
                 expression: "between 0 and number_of_machine_gpus"
 
+      - name: pcie_width
+        description: "PCIe lanes of the GPU's slot e.g. 1, 8, 16"
+
       - name: valid_from
         description: "The day the machine was listed"
         tests:

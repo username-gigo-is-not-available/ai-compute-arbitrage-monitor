@@ -597,6 +597,9 @@ models:
               arguments:
                 expression: "> 0"
 
+      - name: pcie_width
+        description: "PCIe lanes of the GPU's slot e.g. 1, 8, 16 - only Clore.ai reports it"
+
       - name: pcie_bandwidth_gbytes_per_sec
         description: "PCIe bandwidth in GB/s"
         tests:
