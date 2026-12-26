@@ -36,6 +36,7 @@ class FakeResponse:
         self.status_code = status
         self.headers = headers or {}
         self.text = text
+        self.content = text.encode("utf-8")
         self._json_data = json_data or {}
         self.closed = False
 

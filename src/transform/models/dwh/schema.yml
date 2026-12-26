@@ -848,6 +848,63 @@ models:
         tests:
           - not_null
 
+  - name: dim_gpu_specs
+    description: "The current TDP and TFLOPS of each NVIDIA GPU, from GPUArk"
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - gpu_model_name
+              - gpu_memory_gb
+    columns:
+      - name: gpu_model_name
+        description: "GPU model name in Vast.ai's spelling"
+        tests:
+          - not_null
+      - name: gpu_memory_gb
+        description: "GPU VRAM in gigabytes"
+        tests:
+          - not_null
+      - name: tdp_watts
+        description: "TDP of one GPU in watts"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "> 0"
+      - name: tflops
+        description: "Compute speed of one GPU in TFLOPS (FP32), null when GPUArk has none"
+        tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "> 0"
+      - name: snapshot_at
+        description: "The day the list was fetched"
+        tests:
+          - not_null
+
+  - name: dim_cpu_specs
+    description: "The current TDP and cores of each CPU, from CodeCarbon"
+    columns:
+      - name: cpu_key
+        description: "The CPU, whatever the spelling (macro cpu_key)"
+        tests:
+          - not_null
+          - unique
+      - name: tdp_watts
+        description: "TDP of one CPU in watts"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "> 0"
+      - name: number_of_cores
+        description: "Physical cores of one CPU, null when no list has them"
+      - name: snapshot_at
+        description: "The day the list was fetched"
+        tests:
+          - not_null
+
 unit_tests:
   # The fee changes on 1 March while the tier and block do not: each tier must split into a January-February row
   # at the old fee and a row from March at the new one. The low-tariff tier has no block, so null bounds.

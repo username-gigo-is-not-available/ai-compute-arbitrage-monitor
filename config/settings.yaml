@@ -26,6 +26,14 @@ apis:
     tariff_tiers_url: "https://www.evn.mk/Invoices.aspx"
     tariff_system_url: "https://www.evn.mk/AboutInvoices/TariffSystem.aspx"
 
+  gpuark:
+    enabled: true
+    base_url: "https://gpuark.com"
+
+  codecarbon:
+    enabled: true
+    base_url: "https://raw.githubusercontent.com/mlco2/codecarbon/master/codecarbon/data/hardware"
+
 logging:
   level: "INFO"
   format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
