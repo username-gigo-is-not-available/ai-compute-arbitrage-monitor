@@ -25,9 +25,6 @@ class DbtAdapter:
     def base_flags(self) -> str:
         return " " + " ".join(self.base_args)
 
-    def seed(self, tag: str) -> str:
-        return f"{self.dbt_bin_directory_path} seed{self.base_flags()} --select {tag}"
-
     def run(self, tag: str) -> str:
         return f"{self.dbt_bin_directory_path} run{self.base_flags()} --select {tag}"
 

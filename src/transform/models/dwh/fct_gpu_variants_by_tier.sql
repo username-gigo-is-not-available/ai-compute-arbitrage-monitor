@@ -17,23 +17,47 @@ with exchange_rates as (
         and to_currency = 'MKD'
 ),
 
--- The official TDPs (ADR-034). The GPUs of a machine share its CPUs. A machine whose CPU isn't in the list keeps its
--- price and has no CPU watts.
-machines_with_tdp as (
+gpu_variants as (
+    select distinct
+        gpu_model_name,
+        gpu_memory_gb
+    from {{ ref('fct_machines') }}
+),
+
+-- The official TDP and TFLOPS (ADR-034), from the closest memory size GPUArk lists, since the sites can
+-- report another one (140 GB for an H200).
+gpu_specs as (
+    select
+        v.gpu_model_name,
+        v.gpu_memory_gb,
+        g.tdp_watts,
+        g.tflops
+    from gpu_variants as v
+    inner join {{ ref('dim_gpu_specs') }} as g
+        on g.gpu_model_name = v.gpu_model_name
+    qualify row_number() over (
+        partition by v.gpu_model_name, v.gpu_memory_gb
+        order by abs(g.gpu_memory_gb - v.gpu_memory_gb), g.tdp_watts
+    ) = 1
+),
+
+-- The GPUs of a machine share its CPUs. A machine whose CPU isn't in the list keeps its price and has no CPU watts.
+machines_with_specs as (
     select
         m.*,
         g.tdp_watts as official_gpu_tdp_watts,
+        g.tflops as official_tflops_per_gpu,
         c.tdp_watts
         -- CPUs in the machine: its threads over the threads of one CPU, two per core.
         * greatest(1, coalesce(round(m.number_of_cpu_cores / (2 * c.number_of_cores)), 1))
         / m.number_of_machine_gpus as cpu_tdp_watts_per_gpu
     from {{ ref('fct_machines') }} as m
-    left join {{ ref('gpu_tdp') }} as g
+    left join gpu_specs as g
         on
             g.gpu_model_name = m.gpu_model_name
             and g.gpu_memory_gb = m.gpu_memory_gb
-    left join {{ ref('cpu_tdp') }} as c
-        on c.cpu_model_name = m.cpu_model_name
+    left join {{ ref('dim_cpu_specs') }} as c
+        on c.cpu_key = {{ cpu_key('m.cpu_model_name') }}
 ),
 
 -- One value per variant and census, whatever the marketplace or verification.
@@ -46,12 +70,8 @@ machines as (
         -- The lowest limit hosts commonly set, without the few odd ones.
         percentile_disc(gpu_tdp_watts, 0.1) over (
             partition by valid_from, gpu_model_name, gpu_memory_gb
-        ) as variant_low_power_limit_watts,
-        -- For Clore.ai, which doesn't report TFLOPS (ADR-032).
-        percentile_disc(nullif(tflops_per_gpu, 0), 0.5) over (
-            partition by valid_from, gpu_model_name, gpu_memory_gb
-        ) as variant_tflops_per_gpu
-    from machines_with_tdp
+        ) as variant_low_power_limit_watts
+    from machines_with_specs
 ),
 
 -- A variant without a GPU TDP or any known CPU can't be costed; assert_fct_machines_gpu_variants_have_tdp reports it.
@@ -137,9 +157,7 @@ variants as (
         any_value(variant_cpu_tdp_watts_per_gpu) as cpu_tdp_watts_per_gpu,
         any_value(least(variant_low_power_limit_watts, official_gpu_tdp_watts)) as gpu_min_watts,
         any_value(kwh_per_gpu_per_hr) as kwh_per_gpu_per_hr,
-        coalesce(
-            approx_quantiles(nullif(tflops_per_gpu, 0), 100)[offset(50)], any_value(variant_tflops_per_gpu)
-        ) as tflops_per_gpu,
+        any_value(official_tflops_per_gpu) as tflops_per_gpu,
         approx_quantiles(gpu_bandwidth_gbytes_per_sec, 100)[offset(50)] as gpu_bandwidth_gbytes_per_sec,
         approx_quantiles(gpu_max_cuda_version_supported, 100)[offset(50)] as gpu_max_cuda_version_supported,
 

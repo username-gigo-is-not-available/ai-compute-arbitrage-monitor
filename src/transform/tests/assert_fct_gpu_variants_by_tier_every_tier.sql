@@ -5,18 +5,16 @@
 -- The expected tier count is NOT hardcoded: it is derived from dim_electricity_tariff_tiers as of each census, so EVN
 -- tariff regime changes (new blocks / new tariff structure) need no manual update.
 
-with variants_with_tdp as (
+with variants_with_specs as (
     select distinct
         m.valid_from,
         m.gpu_model_name,
         m.gpu_memory_gb
     from {{ ref('fct_machines') }} as m
-    inner join {{ ref('gpu_tdp') }} as g
-        on
-            g.gpu_model_name = m.gpu_model_name
-            and g.gpu_memory_gb = m.gpu_memory_gb
-    inner join {{ ref('cpu_tdp') }} as c
-        on c.cpu_model_name = m.cpu_model_name
+    inner join {{ ref('dim_gpu_specs') }} as g
+        on g.gpu_model_name = m.gpu_model_name
+    inner join {{ ref('dim_cpu_specs') }} as c
+        on c.cpu_key = {{ cpu_key('m.cpu_model_name') }}
 ),
 
 variants as (
@@ -28,7 +26,7 @@ variants as (
         m.gpu_memory_gb,
         m.verification_flag
     from {{ ref('fct_machines') }} as m
-    inner join variants_with_tdp as v
+    inner join variants_with_specs as v
         on
             v.valid_from = m.valid_from
             and v.gpu_model_name = m.gpu_model_name

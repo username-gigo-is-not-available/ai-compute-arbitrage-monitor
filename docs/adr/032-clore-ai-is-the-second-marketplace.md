@@ -46,6 +46,7 @@ hosts and publish each machine's price and whether it is rented, or the medians 
 - **One TDP per GPU variant over both sites** (ADR-031; an official one since ADR-034). On 2026-12-22 it moved 15 of 79 shared variants by more than 5%,
   since Clore.ai's hosts set lower limits; the RTX 5090 went from 570 to 550 W and the RTX 4090 stayed at 450 W.
 - **Clore.ai's TFLOPS are the variant's median on Vast.ai**, as it reports none. Cards only Clore.ai lists have none.
+  _(Since ADR-034 the marts use GPUArk's TFLOPS for both sites.)_
 - **The marts DAG builds `fct_machines` and `fct_gpu_variants_by_tier`.** Two dataset DAGs would write to one table at
   the same time; the marts DAG runs once at a time, after either.
 - **Marketplace fees came later**, in ADR-033. Here profit was the ask minus electricity.

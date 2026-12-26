@@ -826,11 +826,11 @@ models:
         tests:
           - not_null
       - name: gpu_tdp_watts
-        description: "Official TDP of one GPU in watts, from the gpu_tdp seed (ADR-034)"
+        description: "Official TDP of one GPU in watts, from GPUArk (dim_gpu_specs, ADR-034)"
         tests:
           - not_null
       - name: cpu_tdp_watts_per_gpu
-        description: "TDP of the machine's CPUs divided by its GPUs: the median of the variant's machines in the census whose CPU is in the cpu_tdp seed (ADR-034)"
+        description: "TDP of the machine's CPUs divided by its GPUs: the median of the variant's machines in the census whose CPU CodeCarbon lists (dim_cpu_specs, ADR-034)"
         tests:
           - not_null
           - dbt_utils.expression_is_true:

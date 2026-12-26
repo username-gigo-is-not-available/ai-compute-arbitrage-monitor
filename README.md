@@ -19,8 +19,7 @@ The core calculation: `profit = asking price × host share − electricity cost`
 pays out (75% on Vast.ai, 80% on Clore.ai, ADR-033), and electricity cost is derived from **(GPU TDP + half of the
 CPU TDP per GPU) × applicable Macedonian tariff rate**, converted to USD at the current exchange rate (ADR-034).
 
-GPU TDPs are from [GPUArk](https://gpuark.com/datasets/) (CC BY 4.0, some values corrected, see
-`src/transform/seeds/gpu_tdp.csv`), CPU TDPs from [CodeCarbon](https://github.com/mlco2/codecarbon) (MIT).
+GPU TDPs are from [GPUArk](https://gpuark.com/datasets/) (CC BY 4.0, a few values corrected), CPU TDPs from [CodeCarbon](https://github.com/mlco2/codecarbon) (MIT).
 
 ---
 
@@ -410,9 +409,8 @@ gpu-arbitrage-monitor/
 - Cost counts the GPU at its full TDP and the CPU at half of its TDP (ADR-034). A GPU often draws less, depending on
   the workload; the CPU's half is CodeCarbon's assumption, not a measurement. The board, RAM, fans, disks and
   power-supply losses aren't counted (#43).
-- A new GPU or CPU has to be added to the TDP files by hand. A GPU variant without a TDP, or without any machine whose
-  CPU is known, is missing from the profit marts; a dbt test warns with its name.
-- GPUArk doesn't say where its values come from.
+- A GPU variant without a TDP, or without any machine whose CPU is known, is missing from the profit marts; a dbt test
+  warns with its name.
 - The tariff schedule is hardcoded based on the 2026 regulatory decision. If EVN updates their schedule and the page
   text changes, the seed will stop emitting data until manually reviewed and updated.
 - `geolocation` from Vast.AI is a free-text string (e.g. "Texas, US", "Frankfurt, DE"). Country code extraction splits

@@ -115,7 +115,7 @@ When a site's next census arrives, its previous rows get an end (`valid_to`); cu
 `fct_gpu_variants_by_tier` turns those machines into one typical machine per variant and prices it. It is rebuilt on
 every run, so a corrected tariff or exchange rate reprices past censuses too (ADR-031):
 
-1. **One GPU and one CPU TDP per variant** (ADR-034), from two files in the repo, whatever power limit the hosts set. The
+1. **One GPU and one CPU TDP per variant** (ADR-034), from GPUArk and CodeCarbon, whatever power limit the hosts set. The
    GPUs of a machine share its CPU: for an RTX 4090 24 GB that is 450 W for the GPU and 85 W of CPU, the median of its
    machines.
 2. **One row per marketplace, variant, verification value and tariff tier.** There are 7 tiers (consumer category × low/high

@@ -31,11 +31,6 @@ models:
     marts:
       +schema: mrt
 
-seeds:
-  transform:
-    +schema: dwh
-    +tags: ['marts']
-
 vars:
   # EVN prices exclude VAT; the household rate was checked on a real bill (ADR-021).
   household_vat_rate: 0.18
