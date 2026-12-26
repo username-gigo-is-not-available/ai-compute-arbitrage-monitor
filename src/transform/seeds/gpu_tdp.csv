@@ -12,10 +12,10 @@ A30X,24,230,
 A40,48,300,
 A800 PCIE,80,250,
 B200,180,1000,TDP of the same model with another memory size
-B300,180,1100,GetDeploying (datasheet) and the machines say so; GPUArk: 1400
+B300,180,1100,GetDeploying and the median host report this; GPUArk: 1400
 B300 PC,180,1100,as B300
 B300 SXM6 AC,180,1100,as B300
-CMP 100210,16,250,CMP 100HX-210
+CMP 100210,16,250,GPUArk: CMP 100HX-210
 CMP 170HX,40,250,TDP of the same model with another memory size
 CMP 170HX,64,250,TDP of the same model with another memory size
 CMP 170HX,80,250,TDP of the same model with another memory size
@@ -143,7 +143,7 @@ RTX A5000,24,230,
 RTX A5500 laptop,16,165,
 RTX A6000,48,300,
 RTX PRO 2000,16,70,
-RTX PRO 4000,24,145,GetDeploying (datasheet) and the machines say so; GPUArk: 140
+RTX PRO 4000,24,145,GetDeploying and the median host report this; GPUArk: 140
 RTX PRO 4000 SFF,24,70,
 RTX PRO 4500,32,200,
 RTX PRO 5000,48,300,
@@ -155,12 +155,12 @@ T4G,16,70,
 Tesla M40,12,250,
 Tesla M40,24,250,
 Tesla P100,12,250,
-Tesla P100,16,250,GetDeploying (datasheet) and the machines say so; GPUArk: 300 for the SXM2 card
+Tesla P100,16,250,GetDeploying and the median host report this; GPUArk: 300 for the SXM2 card
 Tesla P4,8,75,
 Tesla P40,24,250,
 Tesla T4,16,70,
 Tesla V100,16,250,
-Tesla V100,32,300,GetDeploying (datasheet) and the machines say so; GPUArk: 250
+Tesla V100,32,300,GetDeploying and the median host report this; GPUArk: 250
 Tesla V100S,32,250,
 Titan RTX,24,280,
 Titan V,12,250,
