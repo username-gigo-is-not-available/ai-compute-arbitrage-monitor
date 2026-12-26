@@ -642,3 +642,63 @@ models:
       - name: processed_at
         tests:
           - not_null
+
+  - name: stg_gpu_specs
+    description: "Staged TDPs of NVIDIA GPUs from GPUArk, one row per card and day"
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - gpuark_model_name
+              - snapshot_at
+    columns:
+      - name: gpu_model_name
+        description: "GPU model name in Vast.ai's spelling"
+        tests:
+          - not_null
+      - name: gpuark_model_name
+        description: "The card's name on GPUArk"
+        tests:
+          - not_null
+      - name: gpu_memory_gb
+        description: "GPU VRAM in gigabytes"
+      - name: tdp_watts
+        description: "TDP of one GPU in watts"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "> 0"
+      - name: tflops
+        description: "Compute speed of one GPU in TFLOPS (FP32), null when GPUArk has none"
+        tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "> 0"
+      - name: snapshot_at
+        description: "The day the list was fetched"
+        tests:
+          - not_null
+
+  - name: stg_cpu_specs
+    description: "Staged CPU lists from CodeCarbon, one row per list, CPU and day"
+    columns:
+      - name: list_name
+        description: "Which of its lists the row is from"
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [ 'cpu_power', 'intel', 'amd_desktop', 'amd_server' ]
+      - name: cpu_model_name
+        description: "CPU model name as the list has it"
+        tests:
+          - not_null
+      - name: tdp_watts
+        description: "TDP of one CPU in watts"
+      - name: number_of_cores
+        description: "Physical cores of one CPU - cpu_power has none"
+      - name: snapshot_at
+        description: "The day the list was fetched"
+        tests:
+          - not_null
