@@ -6,9 +6,9 @@ Needs Airflow (the dev dependency group): skipped without it; CI runs it in the 
 import shlex
 import subprocess
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
 
-import pendulum
 import pytest
 
 pytest.importorskip("airflow")
@@ -52,7 +52,7 @@ def test_local_setup_and_ingest_are_commands():
 def test_local_ingest_gets_the_scheduled_time_as_one_argument():
     # Airflow prints a datetime with a space, which the shell would split into two arguments
     ingest = _dag(LocalPythonJobStrategy()).get_task("ingest")
-    context = {"data_interval_end": pendulum.datetime(2026, 12, 26)}
+    context = {"data_interval_end": datetime(2026, 12, 26, tzinfo=UTC)}
     command = ingest.render_template(ingest.bash_command, context)
     assert shlex.split(command)[3:] == ["vast_ai_offers", "2026-12-26 00:00:00+00:00"]
 
