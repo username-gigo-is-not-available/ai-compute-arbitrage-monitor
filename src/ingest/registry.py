@@ -6,12 +6,12 @@ from config.datasets import DATASETS
 from config.loader import ConfigLoader
 from ingest.base import Ingestor
 from ingest.http_client import HttpClient
-from ingest.seeds.cpu_tdp import CpuTdpIngestor
+from ingest.seeds.cpu_specs import CpuSpecsIngestor
 from ingest.seeds.electricity_tariff_blocks import ElectricityTariffBlocksIngestor
 from ingest.seeds.electricity_tariff_fees import ElectricityTariffFeesIngestor
 from ingest.seeds.electricity_tariff_tiers import ElectricityTariffTiersIngestor
 from ingest.seeds.electricity_tariff_window_schedule import ElectricityTariffWindowScheduleIngestor
-from ingest.seeds.gpu_tdp import GpuTdpIngestor
+from ingest.seeds.gpu_specs import GpuSpecsIngestor
 from ingest.sources.clore_ai_machines import CloreAIMachinesIngestor
 from ingest.sources.exchange_rates import ExchangeRateIngestor
 from ingest.sources.vast_ai_offers import VastAIOffersIngestor
@@ -26,8 +26,8 @@ INGESTORS: dict[DatasetName, type[Ingestor[Any, Any]]] = {
     DatasetName.ELECTRICITY_TARIFF_FEES: ElectricityTariffFeesIngestor,
     DatasetName.ELECTRICITY_TARIFF_BLOCKS: ElectricityTariffBlocksIngestor,
     DatasetName.ELECTRICITY_TARIFF_WINDOW_SCHEDULE: ElectricityTariffWindowScheduleIngestor,
-    DatasetName.GPU_TDP: GpuTdpIngestor,
-    DatasetName.CPU_TDP: CpuTdpIngestor,
+    DatasetName.GPU_SPECS: GpuSpecsIngestor,
+    DatasetName.CPU_SPECS: CpuSpecsIngestor,
 }
 
 

@@ -34,7 +34,7 @@ def fill_cores_not_listed(df: DataFrame) -> DataFrame:
 
 
 @dataclass
-class CpuTdpRefiner(Refiner):
+class CpuSpecsRefiner(Refiner):
     transform_steps: list[Callable[[DataFrame], DataFrame]] = field(
         default_factory=lambda: [
             strip_non_ascii,

@@ -45,10 +45,10 @@ DATASETS: dict[DatasetName, DatasetDeclaration] = {
         ConfigLoader.get_evn,
         "EVN tariff window schedule",
     ),
-    DatasetName.GPU_TDP: DatasetDeclaration(
-        DatasetName.GPU_TDP, DatasetType.SEEDS, ConfigLoader.get_gpuark, "GPUArk GPU TDPs"
+    DatasetName.GPU_SPECS: DatasetDeclaration(
+        DatasetName.GPU_SPECS, DatasetType.SEEDS, ConfigLoader.get_gpuark, "GPUArk GPU specs"
     ),
-    DatasetName.CPU_TDP: DatasetDeclaration(
-        DatasetName.CPU_TDP, DatasetType.SEEDS, ConfigLoader.get_codecarbon, "CodeCarbon CPU TDPs"
+    DatasetName.CPU_SPECS: DatasetDeclaration(
+        DatasetName.CPU_SPECS, DatasetType.SEEDS, ConfigLoader.get_codecarbon, "CodeCarbon CPU specs"
     ),
 }

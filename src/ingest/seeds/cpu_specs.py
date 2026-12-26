@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 from common.enums import CpuListType
 from config.apis.codecarbon import CodeCarbonConfig
 from ingest.csv_base import CsvBaseIngestor
-from ingest.models.cpu_tdp import CpuTdp
+from ingest.models.cpu_specs import CpuSpecs
 
 
 @dataclass(frozen=True)
@@ -17,7 +17,7 @@ class CpuList:
 
 
 @dataclass
-class CpuTdpIngestor(CsvBaseIngestor[CodeCarbonConfig, CpuTdp]):
+class CpuSpecsIngestor(CsvBaseIngestor[CodeCarbonConfig, CpuSpecs]):
     # cpu_power has the TDPs CodeCarbon itself uses, the other three have the cores
     def cpu_lists(self) -> list[CpuList]:
         return [
@@ -27,7 +27,7 @@ class CpuTdpIngestor(CsvBaseIngestor[CodeCarbonConfig, CpuTdp]):
             CpuList(CpuListType.AMD_SERVER, self.config.amd_server_cpus_url, "Name", "Default TDP", "# of CPU Cores"),
         ]
 
-    def load(self) -> list[CpuTdp]:
+    def load(self) -> list[CpuSpecs]:
         ingested_at = datetime.now(UTC)
         return [
             self.parse(row=row, cpu_list=cpu_list, ingested_at=ingested_at)
@@ -35,8 +35,8 @@ class CpuTdpIngestor(CsvBaseIngestor[CodeCarbonConfig, CpuTdp]):
             for row in self.fetch_rows(cpu_list.url)
         ]
 
-    def parse(self, row: dict[str, str], cpu_list: CpuList, ingested_at: datetime) -> CpuTdp:
-        return CpuTdp(
+    def parse(self, row: dict[str, str], cpu_list: CpuList, ingested_at: datetime) -> CpuSpecs:
+        return CpuSpecs(
             snapshot_at=self.snapshot.at,
             ingested_at=ingested_at,
             list_name=cpu_list.name,

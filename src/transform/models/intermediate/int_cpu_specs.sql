@@ -1,6 +1,6 @@
 {{
     config(
-        tags = ['cpu_tdp']
+        tags = ['cpu_specs']
     )
 }}
 -- One row per CPU: its TDP from the list CodeCarbon itself uses, its cores from Intel's and AMD's lists. The highest
@@ -9,7 +9,7 @@ with source as (
     select
         *,
         {{ cpu_key('cpu_model_name') }} as cpu_key
-    from {{ ref('stg_cpu_tdp') }}
+    from {{ ref('stg_cpu_specs') }}
 )
 
 select

@@ -63,7 +63,7 @@ def correct_tdp(df: DataFrame) -> DataFrame:
 
 
 @dataclass
-class GpuTdpRefiner(Refiner):
+class GpuSpecsRefiner(Refiner):
     transform_steps: list[Callable[[DataFrame], DataFrame]] = field(
         default_factory=lambda: [
             strip_non_ascii,

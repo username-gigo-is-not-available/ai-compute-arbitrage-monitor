@@ -1,17 +1,17 @@
-"""The TDP ingestors turn GPUArk's and CodeCarbon's lists into Bronze rows, as the sites send them."""
+"""The specs ingestors turn GPUArk's and CodeCarbon's lists into Bronze rows, as the sites send them."""
 
 import pytest
 from fakes import FakeResponse, build_ingestor
 
 from common.enums import DatasetName, DatasetType
 from config.loader import ConfigLoader
-from ingest.seeds.cpu_tdp import CpuTdpIngestor
-from ingest.seeds.gpu_tdp import GpuTdpIngestor
+from ingest.seeds.cpu_specs import CpuSpecsIngestor
+from ingest.seeds.gpu_specs import GpuSpecsIngestor
 
 GPUARK = ConfigLoader().get_gpuark()
 CODECARBON = ConfigLoader().get_codecarbon()
 
-GPUS = "id,name,vendor,ram,tdp\n1,NVIDIA GeForce RTX 4090,nvd,24,450 W\n2,ASUS TUF RTX 4090,,24,450 W\n"
+GPUS = "id,name,vendor,ram,fp32_performance,tdp\n1,NVIDIA GeForce RTX 4090,nvd,24,82.58,450 W\n2,ASUS TUF RTX 4090,,24,,450 W\n"
 CPU_LISTS = {
     CODECARBON.cpu_power_url: "Name,TDP\nAMD EPYC 7742,225\n",
     CODECARBON.intel_cpus_url: "cpu_name,total_cores,tdp\nIntel® Xeon® 6732P Processor,32,350.0\n",
@@ -20,17 +20,21 @@ CPU_LISTS = {
 }
 
 
-def _gpus(text: str) -> GpuTdpIngestor:
+def _gpus(text: str) -> GpuSpecsIngestor:
     return build_ingestor(
-        GpuTdpIngestor, DatasetName.GPU_TDP, DatasetType.SEEDS, GPUARK, lambda url, **kwargs: FakeResponse(text=text)
+        GpuSpecsIngestor,
+        DatasetName.GPU_SPECS,
+        DatasetType.SEEDS,
+        GPUARK,
+        lambda url, **kwargs: FakeResponse(text=text),
     )
 
 
 def test_every_gpu_lands_as_the_site_sent_it(bronze):
     rows = bronze(_gpus(GPUS)).to_pylist()
-    assert [(r["gpu_model_name"], r["vendor"], r["gpu_memory_gb"], r["tdp"]) for r in rows] == [
-        ("NVIDIA GeForce RTX 4090", "nvd", "24", "450 W"),
-        ("ASUS TUF RTX 4090", "", "24", "450 W"),
+    assert [(r["gpu_model_name"], r["vendor"], r["gpu_memory_gb"], r["tdp"], r["tflops"]) for r in rows] == [
+        ("NVIDIA GeForce RTX 4090", "nvd", "24", "450 W", "82.58"),
+        ("ASUS TUF RTX 4090", "", "24", "450 W", ""),
     ]
 
 
@@ -42,8 +46,8 @@ def test_a_broken_list_fails(bronze, text):
 
 def test_the_four_cpu_lists_land_in_one_table(bronze):
     ingestor = build_ingestor(
-        CpuTdpIngestor,
-        DatasetName.CPU_TDP,
+        CpuSpecsIngestor,
+        DatasetName.CPU_SPECS,
         DatasetType.SEEDS,
         CODECARBON,
         lambda url, **kwargs: FakeResponse(text=CPU_LISTS[url]),

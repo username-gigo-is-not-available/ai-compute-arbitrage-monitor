@@ -1,4 +1,4 @@
-"""Silver for the TDP lists: GPU names in Vast.ai's spelling, watts as numbers, and the few values the lists lack."""
+"""Silver for the specs lists: GPU names in Vast.ai's spelling, watts as numbers, and the few values the lists lack."""
 
 from types import SimpleNamespace
 
@@ -7,8 +7,8 @@ from pyspark.sql import DataFrame
 
 from common.enums import DatasetName
 from refine.base import Refiner
-from refine.seeds.cpu_tdp import CpuTdpRefiner
-from refine.seeds.gpu_tdp import GpuTdpRefiner
+from refine.seeds.cpu_specs import CpuSpecsRefiner
+from refine.seeds.gpu_specs import GpuSpecsRefiner
 from refine.tables import SILVER_TABLES
 
 # GPUArk's name, memory and TDP -> our name and watts
@@ -48,10 +48,12 @@ def _bronze(spark, columns: str, rows: list[tuple]) -> DataFrame:
 
 @pytest.fixture(scope="module")
 def gpus(spark) -> dict[str, tuple]:
-    rows = [(name, "nvd", memory, tdp) for name, memory, tdp in GPUS]
-    rows += [("ASUS TUF RTX 4090", "", "24", "450 W"), ("NVIDIA Rubin", "nvd", "288", "unknown")]
+    rows = [(name, "nvd", memory, tdp, "82.58") for name, memory, tdp in GPUS]
+    rows += [("ASUS TUF RTX 4090", "", "24", "450 W", ""), ("NVIDIA Rubin", "nvd", "288", "unknown", "")]
     silver = _transform(
-        GpuTdpRefiner, DatasetName.GPU_TDP, _bronze(spark, "gpu_model_name, vendor, gpu_memory_gb, tdp", rows)
+        GpuSpecsRefiner,
+        DatasetName.GPU_SPECS,
+        _bronze(spark, "gpu_model_name, vendor, gpu_memory_gb, tdp, tflops", rows),
     )
     return {row["gpuark_model_name"]: (row["gpu_model_name"], row["tdp_watts"]) for row in silver}
 
@@ -65,6 +67,16 @@ def test_partner_boards_and_gpus_without_a_tdp_are_left_out(gpus):
     assert len(gpus) == len(GPUS)
 
 
+def test_tflops_become_a_number_and_may_be_missing(spark):
+    rows = [("NVIDIA GeForce RTX 4090", "nvd", "24", "450 W", "82.58"), ("NVIDIA CMP 70HX", "nvd", "8", "220 W", "")]
+    silver = _transform(
+        GpuSpecsRefiner,
+        DatasetName.GPU_SPECS,
+        _bronze(spark, "gpu_model_name, vendor, gpu_memory_gb, tdp, tflops", rows),
+    )
+    assert {row["gpu_model_name"]: row["tflops"] for row in silver} == {"RTX 4090": 82.58, "CMP 70HX": None}
+
+
 def test_cpus_get_numbers_and_the_cores_no_list_has(spark):
     rows = [
         ("cpu_power", "Intel Xeon E5-2686 v4", "145", None),
@@ -75,7 +87,7 @@ def test_cpus_get_numbers_and_the_cores_no_list_has(spark):
     ]
 
     silver = _transform(
-        CpuTdpRefiner, DatasetName.CPU_TDP, _bronze(spark, "list_name, cpu_model_name, tdp, number_of_cores", rows)
+        CpuSpecsRefiner, DatasetName.CPU_SPECS, _bronze(spark, "list_name, cpu_model_name, tdp, number_of_cores", rows)
     )
 
     assert {(r["cpu_model_name"], r["tdp_watts"], r["number_of_cores"]) for r in silver} == {

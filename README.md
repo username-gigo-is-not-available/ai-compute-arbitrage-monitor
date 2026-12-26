@@ -127,12 +127,12 @@ dashboard.
 * [Supported Currencies List](https://www.exchangerate-api.com/docs/supported-currencies)
 * [Error Code Reference](https://www.exchangerate-api.com/docs/error-responses)
 
-#### GPU and CPU TDPs
+#### GPU and CPU specs
 
-No key needed. Both lists are read from the web on every run and stored like the other datasets (`gpu_tdp`, `cpu_tdp`).
+No key needed. Both lists are read from the web on every run and stored like the other datasets (`gpu_specs`, `cpu_specs`).
 
-* [GPUArk](https://gpuark.com/datasets/) (CC BY 4.0): the TDP of every NVIDIA GPU. A few wrong values are corrected in
-  `src/refine/seeds/gpu_tdp.py`
+* [GPUArk](https://gpuark.com/datasets/) (CC BY 4.0): the TDP and TFLOPS of every NVIDIA GPU. A few wrong TDPs are corrected
+  in `src/refine/seeds/gpu_specs.py`
 * [CodeCarbon](https://github.com/mlco2/codecarbon/tree/master/codecarbon/data/hardware) (MIT): the TDP and cores of CPUs
 
 #### Security Keys and Secrets

@@ -2,12 +2,12 @@
     materialized = 'incremental',
     on_schema_change = 'append_new_columns',
     unique_key = ['list_name', 'cpu_model_name', 'snapshot_at'],
-    tags = ['cpu_tdp']
+    tags = ['cpu_specs']
 ) }}
 
 with source as (
     select *
-    from {{ source('seeds', 'cpu_tdp') }}
+    from {{ source('seeds', 'cpu_specs') }}
 ),
 
 renamed as (

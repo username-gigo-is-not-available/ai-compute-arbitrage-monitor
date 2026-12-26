@@ -1,6 +1,6 @@
 from pyspark.sql.types import DoubleType, IntegerType, StringType, StructField, StructType, TimestampType
 
-CPU_TDP_SILVER_SCHEMA = StructType(
+CPU_SPECS_SILVER_SCHEMA = StructType(
     [
         StructField("list_name", StringType(), nullable=False),
         StructField("cpu_model_name", StringType(), nullable=False),

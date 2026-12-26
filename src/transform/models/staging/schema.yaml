@@ -643,7 +643,7 @@ models:
         tests:
           - not_null
 
-  - name: stg_gpu_tdp
+  - name: stg_gpu_specs
     description: "Staged TDPs of NVIDIA GPUs from GPUArk, one row per card and day"
     tests:
       - dbt_utils.unique_combination_of_columns:
@@ -669,12 +669,18 @@ models:
           - dbt_utils.expression_is_true:
               arguments:
                 expression: "> 0"
+      - name: tflops
+        description: "Compute speed of one GPU in TFLOPS (FP32), null when GPUArk has none"
+        tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "> 0"
       - name: snapshot_at
         description: "The day the list was fetched"
         tests:
           - not_null
 
-  - name: stg_cpu_tdp
+  - name: stg_cpu_specs
     description: "Staged CPU lists from CodeCarbon, one row per list, CPU and day"
     columns:
       - name: list_name

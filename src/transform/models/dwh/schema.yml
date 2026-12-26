@@ -848,8 +848,8 @@ models:
         tests:
           - not_null
 
-  - name: dim_gpu_tdp
-    description: "The current TDP of each NVIDIA GPU, from GPUArk"
+  - name: dim_gpu_specs
+    description: "The current TDP and TFLOPS of each NVIDIA GPU, from GPUArk"
     tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
@@ -872,12 +872,18 @@ models:
           - dbt_utils.expression_is_true:
               arguments:
                 expression: "> 0"
+      - name: tflops
+        description: "Compute speed of one GPU in TFLOPS (FP32), null when GPUArk has none"
+        tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "> 0"
       - name: snapshot_at
         description: "The day the list was fetched"
         tests:
           - not_null
 
-  - name: dim_cpu_tdp
+  - name: dim_cpu_specs
     description: "The current TDP and cores of each CPU, from CodeCarbon"
     columns:
       - name: cpu_key
