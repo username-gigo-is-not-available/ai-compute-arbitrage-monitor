@@ -425,6 +425,9 @@ gpu-arbitrage-monitor/
 - GPUArk doesn't say where its TDPs come from. A GPU or CPU missing from the lists has no TDP; a few cores and TDPs the
   lists lack or have wrong are set in the code (`src/refine/seeds/`).
 
+- GPU names are matched between the sites with fixed rules, so a new spelling needs a new rule. An algorithm that suggests
+  matches (entity resolution) is future work (#205).
+
 **Marts**
 
 - Vast.ai doesn't publish its fee. The 75% host share comes from two hosts' own figures, so Vast.ai profits are
