@@ -28,3 +28,7 @@ sources:
       - name: electricity_tariff_blocks
       - name: electricity_tariff_fees
       - name: electricity_tariff_window_schedule
+      - name: gpu_tdp
+        description: "GPU TDPs from GPUArk"
+      - name: cpu_tdp
+        description: "CPU TDPs and cores from CodeCarbon"

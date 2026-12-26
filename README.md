@@ -127,6 +127,14 @@ dashboard.
 * [Supported Currencies List](https://www.exchangerate-api.com/docs/supported-currencies)
 * [Error Code Reference](https://www.exchangerate-api.com/docs/error-responses)
 
+#### GPU and CPU TDPs
+
+No key needed. Both lists are read from the web on every run and stored like the other datasets (`gpu_tdp`, `cpu_tdp`).
+
+* [GPUArk](https://gpuark.com/datasets/) (CC BY 4.0): the TDP of every NVIDIA GPU. A few wrong values are corrected in
+  `src/refine/seeds/gpu_tdp.py`
+* [CodeCarbon](https://github.com/mlco2/codecarbon/tree/master/codecarbon/data/hardware) (MIT): the TDP and cores of CPUs
+
 #### Security Keys and Secrets
 
 `AIRFLOW_FERNET_KEY`: Airflow uses a Fernet key to encrypt connection passwords and variables.
@@ -301,7 +309,7 @@ gpu-arbitrage-monitor/
 ├── src/
 │   ├── config/                     # Pydantic config models + YAML loader
 │   │   ├── loader.py               # ConfigLoader: settings.yaml + .env → configs
-│   │   ├── apis/                   # VastAIConfig, CloreAIConfig, ExchangeRateConfig, EVNConfig, KeyedApiConfig
+│   │   ├── apis/                   # VastAIConfig, CloreAIConfig, ExchangeRateConfig, EVNConfig, GPUArkConfig, ...
 │   │   ├── http.py                 # HttpConfig
 │   │   ├── big_lake.py             # GCPBigLakeConfig
 │   │   ├── cloud_storage.py        # GCPCloudStorageConfig
@@ -407,6 +415,9 @@ gpu-arbitrage-monitor/
   as taken.
 - Vast.ai machines that report no GPU power limit are left out, because their cost is unknown: about 90 per census, on
   2026-12-26 all of them the GB10 (DGX Spark).
+
+- GPUArk doesn't say where its TDPs come from. A GPU or CPU missing from the lists has no TDP; a few cores and TDPs the
+  lists lack or have wrong are set in the code (`src/refine/seeds/`).
 
 **Marts**
 

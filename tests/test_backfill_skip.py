@@ -11,10 +11,12 @@ from common.enums import DatasetName, DatasetType
 from config.apis.exchange_rate import ExchangeRateConfig
 from config.apis.vast_ai import VastAIConfig
 from config.loader import ConfigLoader
+from ingest.seeds.cpu_tdp import CpuTdpIngestor
 from ingest.seeds.electricity_tariff_blocks import ElectricityTariffBlocksIngestor
 from ingest.seeds.electricity_tariff_fees import ElectricityTariffFeesIngestor
 from ingest.seeds.electricity_tariff_tiers import ElectricityTariffTiersIngestor
 from ingest.seeds.electricity_tariff_window_schedule import ElectricityTariffWindowScheduleIngestor
+from ingest.seeds.gpu_tdp import GpuTdpIngestor
 from ingest.sources.exchange_rates import ExchangeRateIngestor
 from ingest.sources.vast_ai_offers import VastAIOffersIngestor
 
@@ -30,6 +32,8 @@ EXCHANGE_RATE = ExchangeRateConfig(
     enabled=True, base_url="https://exchangerate.test/", from_currency="USD", to_currency="MKD", api_key="test-key"
 )
 EVN = ConfigLoader().get_evn()
+GPUARK = ConfigLoader().get_gpuark()
+CODECARBON = ConfigLoader().get_codecarbon()
 
 INGESTORS = [
     (VastAIOffersIngestor, DatasetName.VAST_AI_OFFERS, DatasetType.SOURCES, VAST_AI),
@@ -43,6 +47,8 @@ INGESTORS = [
         DatasetType.SEEDS,
         EVN,
     ),
+    (GpuTdpIngestor, DatasetName.GPU_TDP, DatasetType.SEEDS, GPUARK),
+    (CpuTdpIngestor, DatasetName.CPU_TDP, DatasetType.SEEDS, CODECARBON),
 ]
 TODAY = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
 

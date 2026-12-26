@@ -693,3 +693,60 @@ models:
               - from_currency
               - to_currency
               - timestamp
+
+  - name: int_gpu_tdp
+    description: "One TDP per GPU model, memory size and day"
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - gpu_model_name
+              - gpu_memory_gb
+              - snapshot_at
+    columns:
+      - name: gpu_model_name
+        description: "GPU model name in Vast.ai's spelling"
+        tests:
+          - not_null
+      - name: gpu_memory_gb
+        description: "GPU VRAM in gigabytes"
+        tests:
+          - not_null
+      - name: tdp_watts
+        description: "TDP of one GPU in watts"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "> 0"
+      - name: snapshot_at
+        description: "The day the list was fetched"
+        tests:
+          - not_null
+
+  - name: int_cpu_tdp
+    description: "One TDP and core count per CPU and day"
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - cpu_key
+              - snapshot_at
+    columns:
+      - name: cpu_key
+        description: "The CPU, whatever the spelling (macro cpu_key)"
+        tests:
+          - not_null
+      - name: tdp_watts
+        description: "TDP of one CPU in watts"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "> 0"
+      - name: number_of_cores
+        description: "Physical cores of one CPU, null when no list has them"
+      - name: snapshot_at
+        description: "The day the list was fetched"
+        tests:
+          - not_null

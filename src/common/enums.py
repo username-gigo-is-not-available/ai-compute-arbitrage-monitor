@@ -30,6 +30,15 @@ class DatasetName(StrEnum):
     ELECTRICITY_TARIFF_FEES = auto()
     ELECTRICITY_TARIFF_BLOCKS = auto()
     ELECTRICITY_TARIFF_WINDOW_SCHEDULE = auto()
+    GPU_TDP = auto()
+    CPU_TDP = auto()
+
+
+class CpuListType(StrEnum):
+    CPU_POWER = auto()
+    INTEL = auto()
+    AMD_DESKTOP = auto()
+    AMD_SERVER = auto()
 
 
 class VerificationStatusType(StrEnum):
