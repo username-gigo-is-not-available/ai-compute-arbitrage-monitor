@@ -1,0 +1,1111 @@
+cpu_model_name,tdp_watts,number_of_cores
+11th Gen Core i5-11400,65,6
+11th Gen Core i5-11400F,65,6
+11th Gen Core i5-11500,65,6
+11th Gen Core i5-11600,65,6
+11th Gen Core i5-11600K,125,6
+11th Gen Core i5-11600KF,125,6
+11th Gen Core i7-11700,65,8
+11th Gen Core i7-11700F,65,8
+11th Gen Core i7-11700K,125,8
+11th Gen Core i7-11700KF,125,8
+11th Gen Core i7-11700T,35,8
+11th Gen Core i7-11800H,45,
+11th Gen Core i7-11850H,45,
+11th Gen Core i9-11900,65,8
+11th Gen Core i9-11900F,65,8
+11th Gen Core i9-11900K,125,8
+11th Gen Core i9-11900KF,125,8
+11th Gen Intel(R) Core(TM) i5-11400F @ 2.60GHz,65,6
+11th Gen Intel(R) Core(TM) i5-11400F @ 2.60GHz To Be Filled By O.E.M.,65,6
+11th Gen Intel(R) Core(TM) i5-11500 @ 2.70GHz,65,6
+11th Gen Intel(R) Core(TM) i5-11600K @ 3.90GHz,125,6
+11th Gen Intel(R) Core(TM) i7-11700 @ 2.50GHz,65,8
+11th Gen Intel(R) Core(TM) i7-11700 @ 2.50GHz To Be Filled By O.E.M. C,65,8
+11th Gen Intel(R) Core(TM) i7-11700F @ 2.50GHz,65,8
+11th Gen Intel(R) Core(TM) i7-11700KF @ 3.60GHz,125,8
+11th Gen Intel(R) Core(TM) i9-11900 @ 2.50GHz To Be Filled By O.E.M. C,65,8
+11th Gen Intel(R) Core(TM) i9-11900K @ 3.50GHz,125,8
+12th Gen Core i7-12700K,190,
+12th Gen Intel(R) Core(TM) i7-12700K,190,
+12th Gen Intel(R) Core(TM) i7-1270P,64,
+13th Gen Core i9-13900K,125,
+13th Gen Intel(R) Core(TM) i9-13900K,125,
+AMD Athlon 200GE with Radeon Vega Graphics,35,2
+AMD Athlon 3000G with Radeon Vega Graphics,35,2
+AMD Athlon 3000G with Radeon Vega Graphics      Unknown CPU @ 3.5GHz,35,2
+AMD Athlon 300GE with Radeon Vega Graphics,35,2
+AMD Athlon(tm) II X2 245 Processor,65,
+AMD Athlon(tm) II X3 455 Processor,95,
+AMD EPYC 4344P,65,8
+AMD EPYC 4464P,65,12
+AMD EPYC 4564P,170,16
+AMD EPYC 7203,120,8
+AMD EPYC 7232P,120,8
+AMD EPYC 7252,120,8
+AMD EPYC 7262,155,8
+AMD EPYC 7272,120,12
+AMD EPYC 7282,120,16
+AMD EPYC 7282 16-Core Processor,120,16
+AMD EPYC 7282 16-Core Processor                 Unknown CPU @ 2.8GHz,120,16
+AMD EPYC 7302,155,16
+AMD EPYC 7302 16-Core Processor,155,16
+AMD EPYC 7302P,155,16
+AMD EPYC 7303,130,16
+AMD EPYC 7313,155,16
+AMD EPYC 7313P,155,16
+AMD EPYC 7343,190,16
+AMD EPYC 7352,155,24
+AMD EPYC 73F3,240,16
+AMD EPYC 7401,170,24
+AMD EPYC 7401P,170,24
+AMD EPYC 7402,180,24
+AMD EPYC 7402 24-Core Processor                 Unknown CPU @ 2.8GHz,180,24
+AMD EPYC 7402P,180,24
+AMD EPYC 7413,180,24
+AMD EPYC 7413 24-Core Processor,180,24
+AMD EPYC 7443,200,24
+AMD EPYC 7443P,200,24
+AMD EPYC 7443P 24-Core Processor                Unknown CPU @ 2.8GHz,200,24
+AMD EPYC 7452,155,32
+AMD EPYC 7452 32-Core Processor,155,32
+AMD EPYC 7452 32-Core Processor                 Unknown CPU @ 2.3GHz,155,32
+AMD EPYC 7453,225,28
+AMD EPYC 74F3,240,24
+AMD EPYC 7502,180,32
+AMD EPYC 7502 32-Core Processor,180,32
+AMD EPYC 7502P,180,32
+AMD EPYC 7513,200,32
+AMD EPYC 7532,200,32
+AMD EPYC 7532 32-Core Processor,200,32
+AMD EPYC 7532 32-Core Processor                 Unknown CPU @ 2.4GHz,200,32
+AMD EPYC 7542,225,32
+AMD EPYC 7543,225,32
+AMD EPYC 7543 32-Core Processor,225,32
+AMD EPYC 7543P,225,32
+AMD EPYC 7551,180,32
+AMD EPYC 7551 32-Core Processor                 Unknown CPU @ 2.0GHz,180,32
+AMD EPYC 7551P,180,32
+AMD EPYC 7551P 32-Core Processor,180,32
+AMD EPYC 7551P 32-Core Processor                Unknown CPU @ 2.0GHz,180,32
+AMD EPYC 7552,200,48
+AMD EPYC 7573X,280,32
+AMD EPYC 75F3,280,32
+AMD EPYC 7601,180,32
+AMD EPYC 7642,225,48
+AMD EPYC 7642 48-Core Processor,225,48
+AMD EPYC 7642 48-Core Processor                 Unknown CPU @ 2.3GHz,225,48
+AMD EPYC 7643,225,48
+AMD EPYC 7662,225,64
+AMD EPYC 7662 64-Core Processor,225,64
+AMD EPYC 7663,240,56
+AMD EPYC 7663P,240,56
+AMD EPYC 7702,200,64
+AMD EPYC 7702 64-Core Processor,200,64
+AMD EPYC 7702P,200,64
+AMD EPYC 7713,225,64
+AMD EPYC 7713 64-Core Processor,225,64
+AMD EPYC 7713P,225,64
+AMD EPYC 7742,225,64
+AMD EPYC 7742 64-Core Processor,225,64
+AMD EPYC 7763,280,64
+AMD EPYC 7773X,280,64
+AMD EPYC 7B12,240,64
+AMD EPYC 7B12 64-Core Processor,240,64
+AMD EPYC 7F32,180,8
+AMD EPYC 7F32 8-Core Processor                  Unknown CPU @ 3.7GHz,180,8
+AMD EPYC 7F52,240,16
+AMD EPYC 7F72,240,24
+AMD EPYC 7F72 24-Core Processor                 Unknown CPU @ 3.2GHz,240,24
+AMD EPYC 7H12,280,64
+AMD EPYC 7R13,225,48
+AMD EPYC 7R13 Processor,225,48
+AMD EPYC 7R13 Processor  CPU @ 2.6GHz,225,48
+AMD EPYC 8124P,125,16
+AMD EPYC 8224P,160,24
+AMD EPYC 8434P 48-Core Emb Processor,200,48
+AMD EPYC 8534P,200,64
+AMD EPYC 9015,125,8
+AMD EPYC 9115,125,16
+AMD EPYC 9124,200,16
+AMD EPYC 9124 16-Core Processor                 Unknown CPU @ 3.0GHz,200,16
+AMD EPYC 9135,200,16
+AMD EPYC 9135 16-Core Emb Processor,200,16
+AMD EPYC 9174F,320,16
+AMD EPYC 9175F,320,16
+AMD EPYC 9224,200,24
+AMD EPYC 9254,200,24
+AMD EPYC 9255,200,24
+AMD EPYC 9255 24-Core Processor,200,24
+AMD EPYC 9274F,320,24
+AMD EPYC 9334,210,32
+AMD EPYC 9335,210,32
+AMD EPYC 9354,280,32
+AMD EPYC 9354 32-Core Emb Processor,280,32
+AMD EPYC 9354P,280,32
+AMD EPYC 9354P 32-Core Emb Processor,280,32
+AMD EPYC 9355,280,32
+AMD EPYC 9355P,280,32
+AMD EPYC 9374F,320,32
+AMD EPYC 9384X,320,32
+AMD EPYC 9454,290,48
+AMD EPYC 9454P 48-Core Emb Processor,290,48
+AMD EPYC 9454P 48-Core Processor,290,48
+AMD EPYC 9455,300,48
+AMD EPYC 9474F,360,48
+AMD EPYC 9475F,400,48
+AMD EPYC 9534,280,64
+AMD EPYC 9535,300,64
+AMD EPYC 9554,360,64
+AMD EPYC 9554 64-Core Emb Processor,360,64
+AMD EPYC 9555,360,64
+AMD EPYC 9555P,360,64
+AMD EPYC 9575F,400,64
+AMD EPYC 9634,290,84
+AMD EPYC 9645,320,96
+AMD EPYC 9654,360,96
+AMD EPYC 9654 96-Core Emb Processor,360,96
+AMD EPYC 9654 96-Core Processor,360,96
+AMD EPYC 9654P,360,96
+AMD EPYC 9654P 96-Core Emb Processor,360,96
+AMD EPYC 9655,400,96
+AMD EPYC 9655 96-Core Emb Processor,400,96
+AMD EPYC 9655P,400,96
+AMD EPYC 9684X,400,96
+AMD EPYC 9734,340,112
+AMD EPYC 9745,400,128
+AMD EPYC 9754,360,128
+AMD EPYC 9754 128-Core Emb Processor,360,128
+AMD EPYC 9754 128-Core Processor,360,128
+AMD EPYC 9755,500,128
+AMD EPYC 9845,390,160
+AMD EPYC 9965,500,192
+AMD Ryzen 3 2200G with Radeon Vega Graphics,65,4
+AMD Ryzen 3 2200G with Radeon Vega Graphics     Unknown CPU @ 3.5GHz,65,4
+AMD Ryzen 3 3100,65,4
+AMD Ryzen 3 3100 4-Core Processor,65,4
+AMD Ryzen 3 3100 4-Core Processor               Unknown CPU @ 3.6GHz,65,4
+AMD Ryzen 3 3200G with Radeon Vega Graphics,65,4
+AMD Ryzen 3 3300X,65,4
+AMD Ryzen 3 4100,65,4
+AMD Ryzen 5 2400G with Radeon Vega Graphics,65,4
+AMD Ryzen 5 3500X,65,6
+AMD Ryzen 5 3500X 6-Core Processor,65,6
+AMD Ryzen 5 3600,65,6
+AMD Ryzen 5 3600 6-Core Processor,65,6
+AMD Ryzen 5 3600 6-Core Processor               Unknown CPU @ 3.6GHz,65,6
+AMD Ryzen 5 3600 6-Core Processor               Unknown CPU @ 3.9GHz,65,6
+AMD Ryzen 5 3600 6-Core Processor               Unknown CPU @ 4.2GHz,65,6
+AMD Ryzen 5 3600X,95,6
+AMD Ryzen 5 3600X 6-Core Processor,95,6
+AMD Ryzen 5 3600X 6-Core Processor              Unknown CPU @ 3.8GHz,95,6
+AMD Ryzen 5 3600XT,95,6
+AMD Ryzen 5 4500,65,6
+AMD Ryzen 5 4600G with Radeon Graphics,65,6
+AMD Ryzen 5 4600GE with Radeon Graphics,35,
+AMD Ryzen 5 5500,65,6
+AMD Ryzen 5 5500U with Radeon Graphics,15,6
+AMD Ryzen 5 5600,65,6
+AMD Ryzen 5 5600 6-Core Processor,65,6
+AMD Ryzen 5 5600 6-Core Processor               Unknown CPU @ 3.5GHz,65,6
+AMD Ryzen 5 5600G with Radeon Graphics,65,6
+AMD Ryzen 5 5600GT with Radeon Graphics,65,6
+AMD Ryzen 5 5600T,65,6
+AMD Ryzen 5 5600X,65,6
+AMD Ryzen 5 5600X 6-Core Processor,65,6
+AMD Ryzen 5 5600X 6-Core Processor              Unknown CPU @ 3.7GHz,65,6
+AMD Ryzen 5 5600XT,65,6
+AMD Ryzen 5 7500F,65,6
+AMD Ryzen 5 7500F 6-Core Processor,65,6
+AMD Ryzen 5 7500F 6-Core Processor              Unknown CPU @ 3.7GHz,65,6
+AMD Ryzen 5 7600,65,6
+AMD Ryzen 5 7600 6-Core Processor,65,6
+AMD Ryzen 5 7600 6-Core Processor               Unknown CPU @ 3.8GHz,65,6
+AMD Ryzen 5 7600X,105,6
+AMD Ryzen 5 7600X 6-Core Processor,105,6
+AMD Ryzen 5 7600X 6-Core Processor              Unknown CPU @ 4.7GHz,105,6
+AMD Ryzen 5 7600X3D,65,6
+AMD Ryzen 5 8400F,65,6
+AMD Ryzen 5 9600,65,6
+AMD Ryzen 5 9600X,65,6
+AMD Ryzen 5 9600X 6-Core Processor,65,6
+AMD Ryzen 5 PRO 4650G with Radeon Graphics,65,6
+AMD Ryzen 5 PRO 5650G with Radeon Graphics,65,6
+AMD Ryzen 5 PRO 6650H with Radeon Graphics,45,6
+AMD Ryzen 7 3700X,65,8
+AMD Ryzen 7 3700X 8-Core Processor,65,8
+AMD Ryzen 7 3700X 8-Core Processor              Unknown CPU @ 3.6GHz,65,8
+AMD Ryzen 7 3800X,105,8
+AMD Ryzen 7 3800X 8-Core Processor,105,8
+AMD Ryzen 7 3800XT,105,8
+AMD Ryzen 7 5700,65,8
+AMD Ryzen 7 5700G with Radeon Graphics,65,8
+AMD Ryzen 7 5700G with Radeon Graphics          Unknown CPU @ 3.8GHz,65,8
+AMD Ryzen 7 5700X,65,8
+AMD Ryzen 7 5700X 8-Core Processor,65,8
+AMD Ryzen 7 5700X 8-Core Processor              Unknown CPU @ 3.4GHz,65,8
+AMD Ryzen 7 5700X3D,105,8
+AMD Ryzen 7 5700X3D 8-Core Processor,105,8
+AMD Ryzen 7 5800H with Radeon Graphics,45,8
+AMD Ryzen 7 5800X,105,8
+AMD Ryzen 7 5800X 8-Core Processor,105,8
+AMD Ryzen 7 5800X 8-Core Processor              Unknown CPU @ 3.8GHz,105,8
+AMD Ryzen 7 5800X3D,105,8
+AMD Ryzen 7 5800X3D 8-Core Processor,105,8
+AMD Ryzen 7 5800X3D 8-Core Processor            Unknown CPU @ 3.4GHz,105,8
+AMD Ryzen 7 5800XT,105,8
+AMD Ryzen 7 5800XT 8-Core Processor,105,8
+AMD Ryzen 7 7435HS,45,8
+AMD Ryzen 7 7700,65,8
+AMD Ryzen 7 7700 8-Core Processor,65,8
+AMD Ryzen 7 7700 8-Core Processor               Unknown CPU @ 3.8GHz,65,8
+AMD Ryzen 7 7700X,105,8
+AMD Ryzen 7 7700X 8-Core Processor,105,8
+AMD Ryzen 7 7700X 8-Core Processor              Unknown CPU @ 4.5GHz,105,8
+AMD Ryzen 7 7745HX with Radeon Graphics,55,8
+AMD Ryzen 7 7800X3D,120,8
+AMD Ryzen 7 7800X3D 8-Core Processor,120,8
+AMD Ryzen 7 7800X3D 8-Core Processor            Unknown CPU @ 4.2GHz,120,8
+AMD Ryzen 7 8700F,65,8
+AMD Ryzen 7 8700F 8-Core Processor,65,8
+AMD Ryzen 7 8700F 8-Core Processor              Unknown CPU @ 4.1GHz,65,8
+AMD Ryzen 7 9700X,65,8
+AMD Ryzen 7 9700X 8-Core Processor,65,8
+AMD Ryzen 7 9700X 8-Core Processor              Unknown CPU @ 3.8GHz,65,8
+AMD Ryzen 7 9800X3D,120,8
+AMD Ryzen 7 9800X3D 8-Core Processor,120,8
+AMD Ryzen 7 9800X3D 8-Core Processor            Unknown CPU @ 4.7GHz,120,8
+AMD Ryzen 7 PRO 3700 8-Core Processor,65,8
+AMD Ryzen 7 PRO 5750G with Radeon Graphics,65,8
+AMD Ryzen 9 3900 12-Core Processor,65,12
+AMD Ryzen 9 3900 12-Core Processor              Unknown CPU @ 3.7GHz,65,12
+AMD Ryzen 9 3900X,105,12
+AMD Ryzen 9 3900X 12-Core Processor,105,12
+AMD Ryzen 9 3900X 12-Core Processor             Unknown CPU @ 3.8GHz,105,12
+AMD Ryzen 9 3900XT,105,12
+AMD Ryzen 9 3900XT 12-Core Processor,105,12
+AMD Ryzen 9 3950X,105,16
+AMD Ryzen 9 3950X 16-Core Processor,105,16
+AMD Ryzen 9 3950X 16-Core Processor             Unknown CPU @ 3.5GHz,105,16
+AMD Ryzen 9 5900HX with Radeon Graphics,45,8
+AMD Ryzen 9 5900X,105,12
+AMD Ryzen 9 5900X 12-Core Processor,105,12
+AMD Ryzen 9 5900X 12-Core Processor             Unknown CPU @ 3.7GHz,105,12
+AMD Ryzen 9 5900XT,105,16
+AMD Ryzen 9 5900XT 16-Core Processor,105,16
+AMD Ryzen 9 5900XT 16-Core Processor            Unknown CPU @ 3.3GHz,105,16
+AMD Ryzen 9 5950X,105,16
+AMD Ryzen 9 5950X 16-Core Processor,105,16
+AMD Ryzen 9 5950X 16-Core Processor             Unknown CPU @ 3.4GHz,105,16
+AMD Ryzen 9 5950X 16-Core Processor             Unknown CPU @ 3.7GHz,105,16
+AMD Ryzen 9 7900,65,12
+AMD Ryzen 9 7900 12-Core Processor,65,12
+AMD Ryzen 9 7900 12-Core Processor              Unknown CPU @ 3.7GHz,65,12
+AMD Ryzen 9 7900X,170,12
+AMD Ryzen 9 7900X 12-Core Processor,170,12
+AMD Ryzen 9 7900X 12-Core Processor             Unknown CPU @ 4.7GHz,170,12
+AMD Ryzen 9 7900X 12-Core Processor             Unknown CPU @ 4.9GHz,170,12
+AMD Ryzen 9 7900X3D,120,12
+AMD Ryzen 9 7900X3D 12-Core Processor,120,12
+AMD Ryzen 9 7900X3D 12-Core Processor           Unknown CPU @ 4.4GHz,120,12
+AMD Ryzen 9 7940HX with Radeon Graphics,55,16
+AMD Ryzen 9 7945HX with Radeon Graphics,55,16
+AMD Ryzen 9 7945HX with Radeon Graphics         Unknown CPU @ 2.5GHz,55,16
+AMD Ryzen 9 7945HX3D with Radeon Graphics,55,16
+AMD Ryzen 9 7950X,170,16
+AMD Ryzen 9 7950X 16-Core Processor,170,16
+AMD Ryzen 9 7950X 16-Core Processor             Unknown CPU @ 4.5GHz,170,16
+AMD Ryzen 9 7950X3D,120,16
+AMD Ryzen 9 7950X3D 16-Core Processor,120,16
+AMD Ryzen 9 7950X3D 16-Core Processor           Unknown CPU @ 4.2GHz,120,16
+AMD Ryzen 9 8940HX with Radeon Graphics,55,16
+AMD Ryzen 9 8945HX with Radeon Graphics,55,16
+AMD Ryzen 9 9900X,120,12
+AMD Ryzen 9 9900X 12-Core Processor,120,12
+AMD Ryzen 9 9900X 12-Core Processor             Unknown CPU @ 4.4GHz,120,12
+AMD Ryzen 9 9900X 12-Core Processor  CPU @ 2.0GHz,120,12
+AMD Ryzen 9 9900X3D,120,12
+AMD Ryzen 9 9950X,170,16
+AMD Ryzen 9 9950X 16-Core Processor,170,16
+AMD Ryzen 9 9950X 16-Core Processor             Unknown CPU @ 4.3GHz,170,16
+AMD Ryzen 9 9950X3D,170,16
+AMD Ryzen 9 9950X3D 16-Core Processor,170,16
+AMD Ryzen 9 9950X3D 16-Core Processor           Unknown CPU @ 4.3GHz,170,16
+AMD Ryzen 9 9955HX,55,16
+AMD Ryzen 9 PRO 7945,65,12
+AMD Ryzen 9 PRO 7945 12-Core Processor,65,12
+AMD Ryzen Threadripper 1900X,180,8
+AMD Ryzen Threadripper 1920X,180,12
+AMD Ryzen Threadripper 1950X,180,16
+AMD Ryzen Threadripper 1950X 16-Core Processor,180,16
+AMD Ryzen Threadripper 1950X 16-Core Processor  Unknown CPU @ 3.4GHz,180,16
+AMD Ryzen Threadripper 2920X,180,12
+AMD Ryzen Threadripper 2950X,180,16
+AMD Ryzen Threadripper 2970WX,250,24
+AMD Ryzen Threadripper 2970WX 24-Core Processor,250,24
+AMD Ryzen Threadripper 2990WX,250,32
+AMD Ryzen Threadripper 2990WX 32-Core Processor,250,32
+AMD Ryzen Threadripper 3960X,280,24
+AMD Ryzen Threadripper 3970X,280,32
+AMD Ryzen Threadripper 3970X 32-Core Processor,280,32
+AMD Ryzen Threadripper 3970X 32-Core Processor  Unknown CPU @ 3.7GHz,280,32
+AMD Ryzen Threadripper 3990X,280,64
+AMD Ryzen Threadripper 7960X 24-Cores,350,24
+AMD Ryzen Threadripper 7970X 32-Cores,350,32
+AMD Ryzen Threadripper 7980X 64-Cores,350,64
+AMD Ryzen Threadripper 9960X 24-Cores,350,24
+AMD Ryzen Threadripper 9960X 24-Cores           Unknown CPU @ 4.2GHz,350,24
+AMD Ryzen Threadripper 9970X 32-Cores,350,32
+AMD Ryzen Threadripper 9970X 32-Cores           Unknown CPU @ 4.0GHz,350,32
+AMD Ryzen Threadripper 9980X 64-Cores,350,64
+AMD Ryzen Threadripper 9980X 64-Cores           Unknown CPU @ 3.2GHz,350,64
+AMD Ryzen Threadripper PRO 3945WX 12-Cores,280,12
+AMD Ryzen Threadripper PRO 3955WX 16-Cores,280,16
+AMD Ryzen Threadripper PRO 3975WX 32-Cores,280,32
+AMD Ryzen Threadripper PRO 3975WX 32-Cores      Unknown CPU @ 3.5GHz,280,32
+AMD Ryzen Threadripper PRO 3995WX 64-Cores,280,64
+AMD Ryzen Threadripper PRO 5945WX 12-Cores,280,12
+AMD Ryzen Threadripper PRO 5955WX 16-Cores,280,16
+AMD Ryzen Threadripper PRO 5965WX 24-Cores,280,24
+AMD Ryzen Threadripper PRO 5975WX 32-Cores,280,32
+AMD Ryzen Threadripper PRO 5995WX 64-Cores,280,64
+AMD Ryzen Threadripper PRO 7945WX 12-Cores,350,12
+AMD Ryzen Threadripper PRO 7955WX 16-Cores,350,16
+AMD Ryzen Threadripper PRO 7965WX 24-Cores,350,24
+AMD Ryzen Threadripper PRO 7975WX 32-Cores,350,32
+AMD Ryzen Threadripper PRO 7985WX 64-Cores,350,64
+AMD Ryzen Threadripper PRO 7995WX 96-Cores,350,96
+AMD Ryzen Threadripper PRO 7995WX 96-Cores      Unknown CPU @ 2.5GHz,350,96
+AMD Ryzen Threadripper PRO 9945WX 12-Cores,350,12
+AMD Ryzen Threadripper PRO 9955WX 16-Cores,350,16
+AMD Ryzen Threadripper PRO 9965WX 24-Cores,350,24
+AMD Ryzen Threadripper PRO 9965WX 24-Cores      Unknown CPU @ 4.2GHz,350,24
+AMD Ryzen Threadripper PRO 9975WX 32-Cores,350,32
+AMD Ryzen Threadripper PRO 9975WX 32-Cores      Unknown CPU @ 4.0GHz,350,32
+AMD Ryzen Threadripper PRO 9985WX 64-Cores,350,64
+AMD Ryzen Threadripper PRO 9985WX 64-Cores      Unknown CPU @ 3.2GHz,350,64
+AMD Ryzen Threadripper PRO 9995WX 96-Cores,350,96
+AMD Ryzen Threadripper PRO 9995WX 96-Cores      Unknown CPU @ 2.5GHz,350,96
+Celeron G1620,55,2
+Celeron G3900,51,2
+Celeron G3900T,35,2
+Celeron G3930,51,2
+Celeron G4930,54,2
+Celeron G5900,58,2
+Celeron G5905,58,2
+Core Ultra 9 285K,125,
+Core i3-10100,65,4
+Core i3-10100F,65,4
+Core i3-10105,65,4
+Core i3-10105F,65,4
+Core i3-2100,65,2
+Core i3-2120,65,2
+Core i3-3220,55,2
+Core i3-3240,55,2
+Core i3-4130,54,2
+Core i3-4150,54,2
+Core i3-4160,54,2
+Core i3-6098P,54,2
+Core i3-6100,51,2
+Core i3-6100T,35,2
+Core i3-7100,51,2
+Core i3-7350K,60,2
+Core i3-8100,65,4
+Core i3-8300,62,4
+Core i3-9100,65,4
+Core i3-9100F,65,4
+Core i5 650,73,
+Core i5-10400,65,6
+Core i5-10400F,65,6
+Core i5-10500,65,6
+Core i5-10600K,125,6
+Core i5-2400,95,4
+Core i5-2400S,65,4
+Core i5-3330,77,4
+Core i5-3470,77,4
+Core i5-3570,77,4
+Core i5-3570K,77,4
+Core i5-4440,84,4
+Core i5-4460,84,4
+Core i5-4460S,65,4
+Core i5-4570,84,4
+Core i5-4590,84,4
+Core i5-4670,84,4
+Core i5-4690K,88,4
+Core i5-6400,65,4
+Core i5-6402P,65,4
+Core i5-6500,65,4
+Core i5-6600,65,4
+Core i5-6600K,91,4
+Core i5-7400,65,4
+Core i5-7500,65,4
+Core i5-7600,65,4
+Core i5-7600K,91,4
+Core i5-7640X,112,
+Core i5-8400,65,6
+Core i5-8500,65,6
+Core i5-8500T,35,6
+Core i5-8600,65,6
+Core i5-8600K,95,6
+Core i5-9400,65,6
+Core i5-9400F,65,6
+Core i5-9500,65,6
+Core i5-9600K,95,6
+Core i5-9600KF,95,6
+Core i7 860,95,
+Core i7-10700,65,8
+Core i7-10700F,65,8
+Core i7-10700K,125,8
+Core i7-10700KF,125,8
+Core i7-10700T,35,8
+Core i7-10870H,45,8
+Core i7-2600,95,4
+Core i7-2600K,95,4
+Core i7-3770,77,4
+Core i7-3770K,77,4
+Core i7-3930K,130,6
+Core i7-3960X,130,
+Core i7-4770,84,4
+Core i7-4770K,84,4
+Core i7-4771,84,4
+Core i7-4790,84,4
+Core i7-4790K,88,4
+Core i7-4930K,130,6
+Core i7-5820K,140,6
+Core i7-5930K,140,6
+Core i7-5960X,140,
+Core i7-6700,65,4
+Core i7-6700K,91,4
+Core i7-6800K,140,6
+Core i7-6850K,140,6
+Core i7-6900K,140,8
+Core i7-6950X,140,
+Core i7-7700,65,4
+Core i7-7700K,91,4
+Core i7-7800X,140,
+Core i7-7820X,140,
+Core i7-8700,65,6
+Core i7-8700K,95,6
+Core i7-9700,65,8
+Core i7-9700F,65,8
+Core i7-9700K,95,8
+Core i7-9700KF,95,8
+Core i7-9800X,165,
+Core i9-10850K,125,10
+Core i9-10900,65,10
+Core i9-10900F,65,10
+Core i9-10900K,125,10
+Core i9-10900KF,125,10
+Core i9-10900X,165,
+Core i9-10920X,165,
+Core i9-10940X,165,
+Core i9-10980XE,165,
+Core i9-14900F,65,
+Core i9-14900HX,55,
+Core i9-14900K,125,
+Core i9-14900KF,125,
+Core i9-14900KS,150,
+Core i9-7900X,140,
+Core i9-7920X,140,
+Core i9-7940X,165,
+Core i9-7960X,165,
+Core i9-7980XE,165,
+Core i9-9820X,165,
+Core i9-9900,65,8
+Core i9-9900K,95,8
+Core i9-9900KF,95,8
+Core i9-9900KS,127,8
+Core i9-9900X,165,
+Core i9-9960X,165,
+Core i9-9980XE,165,
+INTEL(R) XEON(R) GOLD 6530  CPU @ 2.1GHz,270,32
+Intel(R) Celeron(R) 2955U @ 1.40GHz,15,2
+Intel(R) Celeron(R) 3205U @ 1.50GHz,15,2
+Intel(R) Celeron(R) CPU  J1900  @ 1.99GHz,10,4
+Intel(R) Celeron(R) CPU 1005M @ 1.90GHz Fill By OEM CPU @ 1.9GHz,35,2
+Intel(R) Celeron(R) CPU 1007U @ 1.50GHz,17,2
+Intel(R) Celeron(R) CPU 1017U @ 1.60GHz,17,2
+Intel(R) Celeron(R) CPU 1037U @ 1.80GHz,17,2
+Intel(R) Celeron(R) CPU 3865U @ 1.80GHz,15,2
+Intel(R) Celeron(R) CPU 847E @ 1.10GHz,17,
+Intel(R) Celeron(R) CPU 877 @ 1.40GHz,17,
+Intel(R) Celeron(R) CPU B820 @ 1.70GHz,35,
+Intel(R) Celeron(R) CPU G1610 @ 2.60GHz,55,2
+Intel(R) Celeron(R) CPU G1620 @ 2.70GHz,55,2
+Intel(R) Celeron(R) CPU G1820 @ 2.70GHz,53,2
+Intel(R) Celeron(R) CPU G1820T @ 2.40GHz,35,2
+Intel(R) Celeron(R) CPU G1830 @ 2.80GHz,53,2
+Intel(R) Celeron(R) CPU G1840 @ 2.80GHz,53,2
+Intel(R) Celeron(R) CPU G1840T @ 2.50GHz,35,2
+Intel(R) Celeron(R) CPU G3900 @ 2.80GHz,51,2
+Intel(R) Celeron(R) CPU G3900 @ 2.80GHz To Be Filled By O.E.M. CPU @ 2,51,2
+Intel(R) Celeron(R) CPU G3900T @ 2.60GHz,35,2
+Intel(R) Celeron(R) CPU G3920 @ 2.90GHz,51,2
+Intel(R) Celeron(R) CPU G3930 @ 2.90GHz,51,2
+Intel(R) Celeron(R) CPU G3930 @ 2.90GHz To Be Filled By O.E.M. CPU @ 2,51,2
+Intel(R) Celeron(R) CPU G3930E @ 2.90GHz,54,2
+Intel(R) Celeron(R) CPU G530 @ 2.40GHz,65,
+Intel(R) Celeron(R) CPU G540 @ 2.50GHz,65,
+Intel(R) Celeron(R) CPU G550 @ 2.60GHz,65,
+Intel(R) Celeron(R) CPU G550 @ 2.60GHz Fill By OEM CPU @ 2.6GHz,65,
+Intel(R) Celeron(R) G4900 CPU @ 3.10GHz,54,2
+Intel(R) Celeron(R) G4900T CPU @ 2.90GHz,35,2
+Intel(R) Celeron(R) G4930 CPU @ 3.20GHz,54,2
+Intel(R) Celeron(R) G4930 CPU @ 3.20GHz To Be Filled By O.E.M. CPU @ 3,54,2
+Intel(R) Celeron(R) G5905 CPU @ 3.50GHz,58,2
+Intel(R) Celeron(R) G5925 CPU @ 3.60GHz,58,2
+Intel(R) Core(TM) Ultra 9 285K,125,
+Intel(R) Core(TM) i3 CPU         540  @ 3.07GHz,73,
+Intel(R) Core(TM) i3-10100 CPU @ 3.60GHz,65,4
+Intel(R) Core(TM) i3-10100F CPU @ 3.60GHz,65,4
+Intel(R) Core(TM) i3-10105 CPU @ 3.70GHz,65,4
+Intel(R) Core(TM) i3-10105 CPU @ 3.70GHz To Be Filled By O.E.M. CPU @,65,4
+Intel(R) Core(TM) i3-10105F CPU @ 3.70GHz,65,4
+Intel(R) Core(TM) i3-10105F CPU @ 3.70GHz To Be Filled By O.E.M. CPU @,65,4
+Intel(R) Core(TM) i3-10300 CPU @ 3.70GHz To Be Filled By O.E.M. CPU @,65,4
+Intel(R) Core(TM) i3-2120 CPU @ 3.30GHz Fill By OEM CPU @ 3.3GHz,65,2
+Intel(R) Core(TM) i3-2310M CPU @ 2.10GHz Fill By OEM CPU @ 2.1GHz,35,2
+Intel(R) Core(TM) i3-2350M CPU @ 2.30GHz,35,2
+Intel(R) Core(TM) i3-2365M CPU @ 1.40GHz,17,2
+Intel(R) Core(TM) i3-2377M CPU @ 1.50GHz Fill By OEM CPU @ 1.5GHz,17,2
+Intel(R) Core(TM) i3-3240T CPU @ 2.90GHz,35,2
+Intel(R) Core(TM) i3-4130 CPU @ 3.40GHz Fill By OEM CPU @ 3.4GHz,54,2
+Intel(R) Core(TM) i3-4130T CPU @ 2.90GHz,35,2
+Intel(R) Core(TM) i3-4150T CPU @ 3.00GHz,35,2
+Intel(R) Core(TM) i3-4160 CPU @ 3.60GHz,54,2
+Intel(R) Core(TM) i3-4330T CPU @ 3.00GHz,35,2
+Intel(R) Core(TM) i3-6100 CPU @ 3.70GHz,51,2
+Intel(R) Core(TM) i3-6100 CPU @ 3.70GHz To Be Filled By O.E.M. CPU @ 3,51,2
+Intel(R) Core(TM) i3-6100T CPU @ 3.20GHz,35,2
+Intel(R) Core(TM) i3-6300 CPU @ 3.80GHz,51,2
+Intel(R) Core(TM) i3-7100 CPU @ 3.90GHz,51,2
+Intel(R) Core(TM) i3-7100T CPU @ 3.40GHz,35,2
+Intel(R) Core(TM) i3-7300 CPU @ 4.00GHz,51,2
+Intel(R) Core(TM) i3-8100 CPU @ 3.60GHz,65,4
+Intel(R) Core(TM) i3-8100 CPU @ 3.60GHz To Be Filled By O.E.M. CPU @ 3,65,4
+Intel(R) Core(TM) i3-8350K CPU @ 4.00GHz To Be Filled By O.E.M. CPU @,91,4
+Intel(R) Core(TM) i3-9100 CPU @ 3.60GHz,65,4
+Intel(R) Core(TM) i3-9100F CPU @ 3.60GHz,65,4
+Intel(R) Core(TM) i3-9100T CPU @ 3.10GHz,35,4
+Intel(R) Core(TM) i5-1030NG7 CPU @ 1.10GHz To Be Filled By O.E.M. CPU,10,
+Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz,65,6
+Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz To Be Filled By O.E.M. CPU @,65,6
+Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz,65,6
+Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz To Be Filled By O.E.M. CPU @,65,6
+Intel(R) Core(TM) i5-10500 CPU @ 3.10GHz To Be Filled By O.E.M. CPU @,65,6
+Intel(R) Core(TM) i5-10505 CPU @ 3.20GHz,65,6
+Intel(R) Core(TM) i5-10600K CPU @ 4.10GHz,125,6
+Intel(R) Core(TM) i5-2310 CPU @ 2.90GHz,95,4
+Intel(R) Core(TM) i5-2320 CPU @ 3.00GHz,95,4
+Intel(R) Core(TM) i5-2500 CPU @ 3.30GHz,95,4
+Intel(R) Core(TM) i5-2500K CPU @ 3.30GHz,95,4
+Intel(R) Core(TM) i5-3330 CPU @ 3.00GHz Fill By OEM CPU @ 3.0GHz,77,4
+Intel(R) Core(TM) i5-3470 CPU @ 3.20GHz,77,4
+Intel(R) Core(TM) i5-3470 CPU @ 3.20GHz Fill By OEM CPU @ 3.2GHz,77,4
+Intel(R) Core(TM) i5-3470S CPU @ 2.90GHz,65,4
+Intel(R) Core(TM) i5-3470T CPU @ 2.90GHz,35,2
+Intel(R) Core(TM) i5-3570 CPU @ 3.40GHz,77,4
+Intel(R) Core(TM) i5-3570K CPU @ 3.40GHz,77,4
+Intel(R) Core(TM) i5-4430 CPU @ 3.00GHz Fill By OEM CPU @ 3.0GHz,84,4
+Intel(R) Core(TM) i5-4440S CPU @ 2.80GHz,65,4
+Intel(R) Core(TM) i5-4460  CPU @ 3.20GHz,84,4
+Intel(R) Core(TM) i5-4460 CPU @ 3.20GHz Fill By OEM CPU @ 3.2GHz,84,4
+Intel(R) Core(TM) i5-4570 CPU @ 3.20GHz,84,4
+Intel(R) Core(TM) i5-4590 CPU @ 3.30GHz,84,4
+Intel(R) Core(TM) i5-4590S CPU @ 3.00GHz,65,4
+Intel(R) Core(TM) i5-4590T CPU @ 2.00GHz,35,4
+Intel(R) Core(TM) i5-4670 CPU @ 3.40GHz,84,4
+Intel(R) Core(TM) i5-4670 CPU @ 3.40GHz Fill By OEM CPU @ 3.6GHz,84,4
+Intel(R) Core(TM) i5-4670K CPU @ 3.40GHz,84,4
+Intel(R) Core(TM) i5-4670K CPU @ 3.40GHz Fill By OEM CPU @ 3.4GHz,84,4
+Intel(R) Core(TM) i5-6400 CPU @ 2.70GHz,65,4
+Intel(R) Core(TM) i5-6500 CPU @ 3.20GHz,65,4
+Intel(R) Core(TM) i5-6500 CPU @ 3.20GHz  CPU @ 3.2GHz,65,4
+Intel(R) Core(TM) i5-6500 CPU @ 3.20GHz To Be Filled By O.E.M. CPU @ 3,65,4
+Intel(R) Core(TM) i5-6500T CPU @ 2.50GHz,35,4
+Intel(R) Core(TM) i5-6500T CPU @ 2.50GHz   CPU @ 2.8GHz,35,4
+Intel(R) Core(TM) i5-6600 CPU @ 3.30GHz,65,4
+Intel(R) Core(TM) i5-6600 CPU @ 3.30GHz To Be Filled By O.E.M. CPU @ 3,65,4
+Intel(R) Core(TM) i5-6600K CPU @ 3.50GHz,91,4
+Intel(R) Core(TM) i5-6600K CPU @ 3.50GHz To Be Filled By O.E.M. CPU @,91,4
+Intel(R) Core(TM) i5-6600T CPU @ 2.70GHz,35,4
+Intel(R) Core(TM) i5-7400 CPU @ 3.00GHz,65,4
+Intel(R) Core(TM) i5-7400T CPU @ 2.40GHz,35,4
+Intel(R) Core(TM) i5-7500 CPU @ 3.40GHz,65,4
+Intel(R) Core(TM) i5-7500 CPU @ 3.40GHz To Be Filled By O.E.M. CPU @ 3,65,4
+Intel(R) Core(TM) i5-7500T CPU @ 2.70GHz,35,4
+Intel(R) Core(TM) i5-7600 CPU @ 3.50GHz,65,4
+Intel(R) Core(TM) i5-7600K CPU @ 3.80GHz,91,4
+Intel(R) Core(TM) i5-8400 CPU @ 2.80GHz,65,6
+Intel(R) Core(TM) i5-8400 CPU @ 2.80GHz To Be Filled By O.E.M. CPU @ 2,65,6
+Intel(R) Core(TM) i5-8400 CPU @ 2.80GHz To Be Filled By O.E.M. CPU @ 3,65,6
+Intel(R) Core(TM) i5-8500 CPU @ 3.00GHz,65,6
+Intel(R) Core(TM) i5-8500T CPU @ 2.10GHz,35,6
+Intel(R) Core(TM) i5-8600K CPU @ 3.60GHz To Be Filled By O.E.M. CPU @,95,6
+Intel(R) Core(TM) i5-9400F CPU @ 2.90GHz,65,6
+Intel(R) Core(TM) i5-9500 CPU @ 3.00GHz,65,6
+Intel(R) Core(TM) i5-9600K CPU @ 3.70GHz,95,6
+Intel(R) Core(TM) i5-9600K CPU @ 3.70GHz To Be Filled By O.E.M. CPU @,95,6
+Intel(R) Core(TM) i7 CPU         950  @ 3.07GHz,130,
+Intel(R) Core(TM) i7-10700 CPU @ 2.90GHz To Be Filled By O.E.M. CPU @,65,8
+Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz,125,8
+Intel(R) Core(TM) i7-10700K CPU @ 3.80GHz To Be Filled By O.E.M. CPU @,125,8
+Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz,45,6
+Intel(R) Core(TM) i7-3770 CPU @ 3.40GHz,77,4
+Intel(R) Core(TM) i7-3770 CPU @ 3.40GHz Fill By OEM CPU @ 3.4GHz,77,4
+Intel(R) Core(TM) i7-3770K CPU @ 3.50GHz,77,4
+Intel(R) Core(TM) i7-4770 CPU @ 3.40GHz,84,4
+Intel(R) Core(TM) i7-4770 CPU @ 3.40GHz Fill By OEM CPU @ 3.4GHz,84,4
+Intel(R) Core(TM) i7-4790 CPU @ 3.60GHz,84,4
+Intel(R) Core(TM) i7-4790 CPU @ 3.60GHz Fill By OEM CPU @ 3.6GHz,84,4
+Intel(R) Core(TM) i7-4790K CPU @ 4.00GHz Fill By OEM CPU @ 4.0GHz,88,4
+Intel(R) Core(TM) i7-4790S CPU @ 3.20GHz Fill By OEM CPU @ 3.6GHz,65,4
+Intel(R) Core(TM) i7-5820K CPU @ 3.30GHz  CPU @ 3.6GHz,140,6
+Intel(R) Core(TM) i7-6700 CPU @ 3.40GHz,65,4
+Intel(R) Core(TM) i7-6700 CPU @ 3.40GHz   CPU @ 3.7GHz,65,4
+Intel(R) Core(TM) i7-6700 CPU @ 3.40GHz To Be Filled By O.E.M. CPU @ 3,65,4
+Intel(R) Core(TM) i7-6700K CPU @ 4.00GHz,91,4
+Intel(R) Core(TM) i7-6700K CPU @ 4.00GHz To Be Filled By O.E.M. CPU @,91,4
+Intel(R) Core(TM) i7-6900K CPU @ 3.20GHz,140,8
+Intel(R) Core(TM) i7-7700 CPU @ 3.60GHz,65,4
+Intel(R) Core(TM) i7-7700 CPU @ 3.60GHz To Be Filled By O.E.M. CPU @ 3,65,4
+Intel(R) Core(TM) i7-7700K CPU @ 4.20GHz,91,4
+Intel(R) Core(TM) i7-7800X CPU @ 3.50GHz,140,
+Intel(R) Core(TM) i7-8700 CPU @ 3.20GHz,65,6
+Intel(R) Core(TM) i7-8700 CPU @ 3.20GHz To Be Filled By O.E.M. CPU @ 3,65,6
+Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz,95,6
+Intel(R) Core(TM) i7-9700 CPU @ 3.00GHz To Be Filled By O.E.M. CPU @ 2,65,8
+Intel(R) Core(TM) i7-9700F CPU @ 3.00GHz,65,8
+Intel(R) Core(TM) i7-9700K CPU @ 3.60GHz,95,8
+Intel(R) Core(TM) i7-9700KF CPU @ 3.60GHz,95,8
+Intel(R) Core(TM) i9-10850K CPU @ 3.60GHz,125,10
+Intel(R) Core(TM) i9-10900 CPU @ 2.80GHz,65,10
+Intel(R) Core(TM) i9-10900F CPU @ 2.80GHz,65,10
+Intel(R) Core(TM) i9-10900KF CPU @ 3.70GHz,125,10
+Intel(R) Core(TM) i9-10900KF CPU @ 3.70GHz To Be Filled By O.E.M. CPU,125,10
+Intel(R) Core(TM) i9-10900X CPU @ 3.70GHz  CPU @ 3.7GHz,165,
+Intel(R) Core(TM) i9-10940X CPU @ 3.30GHz,165,
+Intel(R) Core(TM) i9-10940X CPU @ 3.30GHz  CPU @ 3.3GHz,165,
+Intel(R) Core(TM) i9-14900K,125,
+Intel(R) Core(TM) i9-14900KF,125,
+Intel(R) Core(TM) i9-7900X CPU @ 3.30GHz,140,
+Intel(R) Core(TM) i9-9900K CPU @ 3.60GHz,95,8
+Intel(R) Core(TM) i9-9900K CPU @ 3.60GHz To Be Filled By O.E.M. CPU @,95,8
+Intel(R) Core(TM) i9-9900KF CPU @ 3.60GHz,95,8
+Intel(R) Pentium(R) CPU B940 @ 2.00GHz,35,
+Intel(R) Pentium(R) CPU G2020 @ 2.90GHz,55,2
+Intel(R) Pentium(R) CPU G2030 @ 3.00GHz,55,2
+Intel(R) Pentium(R) CPU G2030 @ 3.00GHz Fill By OEM CPU @ 3.0GHz,55,2
+Intel(R) Pentium(R) CPU G3220 @ 3.00GHz,53,2
+Intel(R) Pentium(R) CPU G3240 @ 3.10GHz,53,2
+Intel(R) Pentium(R) CPU G3240T @ 2.70GHz,35,2
+Intel(R) Pentium(R) CPU G3250 @ 3.20GHz,53,2
+Intel(R) Pentium(R) CPU G3260 @ 3.30GHz,53,2
+Intel(R) Pentium(R) CPU G3420 @ 3.20GHz,53,2
+Intel(R) Pentium(R) CPU G3440 @ 3.30GHz,53,2
+Intel(R) Pentium(R) CPU G4400 @ 3.30GHz,54,2
+Intel(R) Pentium(R) CPU G4400 @ 3.30GHz To Be Filled By O.E.M. CPU @ 3,54,2
+Intel(R) Pentium(R) CPU G4400T @ 2.90GHz,35,2
+Intel(R) Pentium(R) CPU G4500 @ 3.50GHz,51,2
+Intel(R) Pentium(R) CPU G4500 @ 3.50GHz To Be Filled By O.E.M. CPU @ 3,51,2
+Intel(R) Pentium(R) CPU G4560 @ 3.50GHz,54,2
+Intel(R) Pentium(R) CPU G4560 @ 3.50GHz To Be Filled By O.E.M. CPU @ 3,54,2
+Intel(R) Pentium(R) CPU G4560T @ 2.90GHz,35,2
+Intel(R) Pentium(R) CPU G4600 @ 3.60GHz,51,2
+Intel(R) Pentium(R) CPU G4600 @ 3.60GHz To Be Filled By O.E.M. CPU @ 3,51,2
+Intel(R) Pentium(R) CPU G4620 @ 3.70GHz,51,2
+Intel(R) Pentium(R) CPU G620 @ 2.60GHz,65,
+Intel(R) Pentium(R) CPU G630 @ 2.70GHz,65,
+Intel(R) Pentium(R) CPU G630 @ 2.70GHz Fill By OEM CPU @ 2.7GHz,65,
+Intel(R) Pentium(R) CPU G640 @ 2.80GHz,65,
+Intel(R) Pentium(R) CPU G645 @ 2.90GHz,65,
+Intel(R) Pentium(R) Gold G5400 CPU @ 3.70GHz,58,2
+Intel(R) Pentium(R) Gold G5400 CPU @ 3.70GHz To Be Filled By O.E.M. CP,58,2
+Intel(R) Pentium(R) Gold G5420 CPU @ 3.80GHz,54,2
+Intel(R) Pentium(R) Gold G5500 CPU @ 3.80GHz,54,2
+Intel(R) Pentium(R) Gold G6405 CPU @ 4.10GHz,58,2
+Intel(R) Pentium(R) Gold G6605 CPU @ 4.30GHz,58,2
+Intel(R) Xeon(R) CPU E3-1220 v5 @ 3.00GHz,80,4
+Intel(R) Xeon(R) CPU E3-1230 V2 @ 3.30GHz,69,4
+Intel(R) Xeon(R) CPU E3-1230 v3 @ 3.30GHz,80,4
+Intel(R) Xeon(R) CPU E3-1231 v3 @ 3.40GHz,80,4
+Intel(R) Xeon(R) CPU E3-1240 V2 @ 3.40GHz,69,4
+Intel(R) Xeon(R) CPU E3-1240 v3 @ 3.40GHz,80,4
+Intel(R) Xeon(R) CPU E3-1240 v5 @ 3.50GHz   CPU @ 3.7GHz,80,4
+Intel(R) Xeon(R) CPU E3-1240 v6 @ 3.70GHz,72,4
+Intel(R) Xeon(R) CPU E3-1245 v5 @ 3.50GHz,80,4
+Intel(R) Xeon(R) CPU E3-1245 v5 @ 3.50GHz To Be Filled By O.E.M. CPU @,80,4
+Intel(R) Xeon(R) CPU E3-1270 v3 @ 3.50GHz,80,4
+Intel(R) Xeon(R) CPU E3-1270 v5 @ 3.60GHz,80,4
+Intel(R) Xeon(R) CPU E3-1275 V2 @ 3.50GHz,77,4
+Intel(R) Xeon(R) CPU E31260L @ 2.40GHz,45,4
+Intel(R) Xeon(R) CPU E5-1603 v3 @ 2.80GHz  CPU @ 2.8GHz,140,
+Intel(R) Xeon(R) CPU E5-1620 v4 @ 3.50GHz,140,4
+Intel(R) Xeon(R) CPU E5-1620 v4 @ 3.50GHz  CPU @ 3.5GHz,140,4
+Intel(R) Xeon(R) CPU E5-1630 v4 @ 3.70GHz,140,4
+Intel(R) Xeon(R) CPU E5-1650 v2 @ 3.50GHz,130,6
+Intel(R) Xeon(R) CPU E5-1660 v4 @ 3.20GHz,140,8
+Intel(R) Xeon(R) CPU E5-2420 v2 @ 2.20GHz,80,6
+Intel(R) Xeon(R) CPU E5-2609 v2 @ 2.50GHz,80,4
+Intel(R) Xeon(R) CPU E5-2609 v3 @ 1.90GHz  CPU @ 1.9GHz,85,6
+Intel(R) Xeon(R) CPU E5-2620 v2 @ 2.10GHz,80,6
+Intel(R) Xeon(R) CPU E5-2620 v4 @ 2.10GHz  CPU @ 2.1GHz,85,8
+Intel(R) Xeon(R) CPU E5-2630 v3 @ 2.40GHz  CPU @ 2.4GHz,85,8
+Intel(R) Xeon(R) CPU E5-2630 v4 @ 2.20GHz,85,10
+Intel(R) Xeon(R) CPU E5-2640 v3 @ 2.60GHz,90,8
+Intel(R) Xeon(R) CPU E5-2650 v2 @ 2.60GHz,95,8
+Intel(R) Xeon(R) CPU E5-2650 v4 @ 2.20GHz,105,12
+Intel(R) Xeon(R) CPU E5-2658 v2 @ 2.40GHz,95,10
+Intel(R) Xeon(R) CPU E5-2660 v2 @ 2.20GHz,95,10
+Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz,105,10
+Intel(R) Xeon(R) CPU E5-2660 v4 @ 2.00GHz,105,14
+Intel(R) Xeon(R) CPU E5-2667 v4 @ 3.20GHz,135,8
+Intel(R) Xeon(R) CPU E5-2670 v2 @ 2.50GHz,115,10
+Intel(R) Xeon(R) CPU E5-2670 v3 @ 2.30GHz,120,12
+Intel(R) Xeon(R) CPU E5-2673 v3 @ 2.40GHz,110,12
+Intel(R) Xeon(R) CPU E5-2673 v4 @ 2.30GHz,135,20
+Intel(R) Xeon(R) CPU E5-2673 v4 @ 2.30GHz  CPU @ 2.3GHz,135,20
+Intel(R) Xeon(R) CPU E5-2680 v3 @ 2.50GHz,120,12
+Intel(R) Xeon(R) CPU E5-2680 v3 @ 2.50GHz  CPU @ 2.5GHz,120,12
+Intel(R) Xeon(R) CPU E5-2680 v4 @ 2.40GHz,120,14
+Intel(R) Xeon(R) CPU E5-2680 v4 @ 2.40GHz  CPU @ 2.4GHz,120,14
+Intel(R) Xeon(R) CPU E5-2682 v4 @ 2.50GHz,120,16
+Intel(R) Xeon(R) CPU E5-2682 v4 @ 2.50GHz  CPU @ 2.5GHz,120,16
+Intel(R) Xeon(R) CPU E5-2683 v3 @ 2.00GHz,120,14
+Intel(R) Xeon(R) CPU E5-2683 v4 @ 2.10GHz,120,16
+Intel(R) Xeon(R) CPU E5-2683 v4 @ 2.10GHz  CPU @ 2.1GHz,120,16
+Intel(R) Xeon(R) CPU E5-2686 v4 @ 2.30GHz,145,18
+Intel(R) Xeon(R) CPU E5-2686 v4 @ 2.30GHz  CPU @ 2.3GHz,145,18
+Intel(R) Xeon(R) CPU E5-2687W v4 @ 3.00GHz  CPU @ 3.0GHz,160,12
+Intel(R) Xeon(R) CPU E5-2690 v3 @ 2.60GHz,135,12
+Intel(R) Xeon(R) CPU E5-2690 v3 @ 2.60GHz  CPU @ 2.6GHz,135,12
+Intel(R) Xeon(R) CPU E5-2690 v4 @ 2.60GHz,135,14
+Intel(R) Xeon(R) CPU E5-2690 v4@ 2.60GHz,135,14
+Intel(R) Xeon(R) CPU E5-2695 v3 @ 2.30GHz,120,14
+Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz,120,18
+Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz  CPU @ 2.1GHz,120,18
+Intel(R) Xeon(R) CPU E5-2696 v2 @ 2.50GHz,120,12
+Intel(R) Xeon(R) CPU E5-2696 v4 @ 2.20GHz,150,22
+Intel(R) Xeon(R) CPU E5-2696 v4 @ 2.20GHz  CPU @ 2.2GHz,150,22
+Intel(R) Xeon(R) CPU E5-2697 v2 @ 2.70GHz,130,12
+Intel(R) Xeon(R) CPU E5-2697 v2 @ 2.70GHz  CPU @ 2.7GHz,130,12
+Intel(R) Xeon(R) CPU E5-2697 v3 @ 2.60GHz,145,14
+Intel(R) Xeon(R) CPU E5-2697 v3 @ 2.60GHz  CPU @ 2.6GHz,145,14
+Intel(R) Xeon(R) CPU E5-2697 v4 @ 2.30GHz,145,18
+Intel(R) Xeon(R) CPU E5-2697 v4 @ 2.30GHz  CPU @ 2.3GHz,145,18
+Intel(R) Xeon(R) CPU E5-2697A v4 @ 2.60GHz,145,16
+Intel(R) Xeon(R) CPU E5-2697A v4 @ 2.60GHz  CPU @ 2.6GHz,145,16
+Intel(R) Xeon(R) CPU E5-2698 v3 @ 2.30GHz,135,16
+Intel(R) Xeon(R) CPU E5-2698 v3 @ 2.30GHz  CPU @ 2.3GHz,135,16
+Intel(R) Xeon(R) CPU E5-2698 v4 @ 2.20GHz,135,20
+Intel(R) Xeon(R) CPU E5-2698 v4 @ 2.20GHz  CPU @ 2.2GHz,135,20
+Intel(R) Xeon(R) CPU E5-2699 v3 @ 2.30GHz,145,18
+Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz,145,22
+Intel(R) Xeon(R) CPU E5-4667 v4 @ 2.20GHz,135,18
+Intel(R) Xeon(R) CPU E7-8880 v3 @ 2.30GHz  CPU @ 2.1GHz,150,18
+Intel(R) Xeon(R) E-2176M  CPU @ 2.70GHz,45,6
+Intel(R) Xeon(R) E-2286M  CPU @ 2.40GHz,45,8
+Intel(R) Xeon(R) E-2378 CPU @ 2.60GHz,65,8
+Intel(R) Xeon(R) Gold 5115 CPU @ 2.40GHz,85,10
+Intel(R) Xeon(R) Gold 5320 CPU @ 2.20GHz,185,26
+Intel(R) Xeon(R) Gold 6138 CPU @ 2.00GHz,125,20
+Intel(R) Xeon(R) Gold 6140 CPU @ 2.30GHz,140,18
+Intel(R) Xeon(R) Gold 6148 CPU @ 2.40GHz  CPU @ 2.4GHz,150,20
+Intel(R) Xeon(R) Gold 6154 CPU @ 3.00GHz,200,18
+Intel(R) Xeon(R) Gold 6226R CPU @ 2.90GHz,150,16
+Intel(R) Xeon(R) Gold 6230 CPU @ 2.10GHz,125,20
+Intel(R) Xeon(R) Gold 6230 CPU @ 2.10GHz  CPU @ 2.1GHz,125,20
+Intel(R) Xeon(R) Gold 6240R CPU @ 2.40GHz,165,24
+Intel(R) Xeon(R) Gold 6248 CPU @ 2.50GHz  CPU @ 2.5GHz,150,20
+Intel(R) Xeon(R) Gold 6248R CPU @ 3.00GHz,205,24
+Intel(R) Xeon(R) Gold 6330 CPU @ 2.00GHz,205,28
+Intel(R) Xeon(R) Gold 6338 CPU @ 2.00GHz,205,32
+Intel(R) Xeon(R) Gold 6418H,185,24
+Intel(R) Xeon(R) Gold 6428N,185,32
+Intel(R) Xeon(R) Platinum 8173M CPU @ 2.00GHz,165,28
+Intel(R) Xeon(R) Platinum 8180 CPU @ 2.50GHz,205,28
+Intel(R) Xeon(R) Platinum 8180 CPU @ 2.50GHz  CPU @ 2.5GHz,205,28
+Intel(R) Xeon(R) Platinum 8263C CPU @ 2.50GHz  CPU @ 2.5GHz,165,
+Intel(R) Xeon(R) Platinum 8269CY CPU @ 2.50GHz,205,
+Intel(R) Xeon(R) Platinum 8276 CPU @ 2.20GHz  CPU @ 2.2GHz,165,28
+Intel(R) Xeon(R) Platinum 8452Y,300,36
+Intel(R) Xeon(R) Silver 4108 CPU @ 1.80GHz,85,8
+Intel(R) Xeon(R) Silver 4110 CPU @ 2.10GHz,85,8
+Intel(R) Xeon(R) Silver 4110 CPU @ 2.10GHz  CPU @ 2.1GHz,85,8
+Intel(R) Xeon(R) Silver 4210 CPU @ 2.20GHz,85,10
+Intel(R) Xeon(R) Silver 4216 CPU @ 2.10GHz,100,16
+Intel(R) Xeon(R) Silver 4410Y,150,12
+Intel(R) Xeon(R) W-2123 CPU @ 3.60GHz,120,4
+Intel(R) Xeon(R) W-2123 CPU @ 3.60GHz  CPU @ 3.6GHz,120,4
+Intel(R) Xeon(R) W-2155 CPU @ 3.30GHz  CPU @ 3.3GHz,140,10
+Intel(R) Xeon(R) W-2195 CPU @ 2.30GHz  CPU @ 2.3GHz,140,18
+Pentium G3258,53,2
+Pentium G4400,54,2
+Pentium G4520,51,2
+Pentium G4560,54,2
+Pentium Gold G5420,54,2
+Pentium Gold G6400,58,2
+Pentium(R) Dual-Core  CPU      E5700  @ 3.00GHz,65,
+XEON GOLD 6526Y,195,16
+XEON GOLD 6530,270,32
+XEON GOLD 6542Y,250,24
+XEON GOLD 6548N,250,32
+XEON GOLD 6548Y+,250,32
+XEON PLATINUM 8558,330,48
+XEON PLATINUM 8558P,350,48
+XEON PLATINUM 8562Y+,300,32
+XEON PLATINUM 8568Y+,350,48
+XEON PLATINUM 8570,350,56
+XEON PLATINUM 8580,350,60
+XEON PLATINUM 8592+,350,64
+XEON SILVER 4510,150,12
+XEON SILVER 4514Y,150,16
+Xeon 6515P,150,16
+Xeon 6517P,190,16
+Xeon 6520P,210,24
+Xeon 6521P,225,24
+Xeon 6530P,225,32
+Xeon 6710E,205,64
+Xeon 6724P,210,16
+Xeon 6730P,250,32
+Xeon 6731P,245,32
+Xeon 6740P,270,48
+Xeon 6745P,300,32
+Xeon 6747P,330,48
+Xeon 6760P,330,64
+Xeon 6767P,350,64
+Xeon 6768P,330,64
+Xeon 6776P,350,64
+Xeon 6787P,350,86
+Xeon 6952P,400,96
+Xeon 6960P,500,72
+Xeon E-2174G,71,4
+Xeon E-2246G,80,6
+Xeon E-2276G,80,6
+Xeon E3-1220 V2,69,4
+Xeon E3-1220 v3,80,4
+Xeon E3-1225 V2,77,4
+Xeon E3-1225 v3,84,4
+Xeon E3-1225 v6,73,4
+Xeon E3-1230 v3,80,4
+Xeon E3-1231 v3,80,4
+Xeon E3-1240 V2,69,4
+Xeon E3-1240 v5,80,4
+Xeon E3-1240 v6,72,4
+Xeon E3-1245 V2,77,4
+Xeon E3-1245 v3,84,4
+Xeon E3-1270 v3,80,4
+Xeon E3-1270 v6,72,4
+Xeon E5-1620 v3,140,4
+Xeon E5-1620 v4,140,4
+Xeon E5-1630 v4,140,4
+Xeon E5-1650 v2,130,6
+Xeon E5-1650 v3,140,6
+Xeon E5-1650 v4,140,6
+Xeon E5-1660 v3,140,8
+Xeon E5-1660 v4,140,8
+Xeon E5-1680 v3,140,8
+Xeon E5-1680 v4,140,8
+Xeon E5-2470 v2,95,10
+Xeon E5-2603 v3,85,6
+Xeon E5-2603 v4,85,6
+Xeon E5-2609 v3,85,6
+Xeon E5-2609 v4,85,8
+Xeon E5-2618L v4,75,10
+Xeon E5-2620 v2,80,6
+Xeon E5-2620 v3,85,6
+Xeon E5-2620 v4,85,8
+Xeon E5-2630 v2,80,6
+Xeon E5-2630 v3,85,8
+Xeon E5-2630 v4,85,10
+Xeon E5-2630L v2,60,6
+Xeon E5-2637 v3,135,4
+Xeon E5-2637 v4,135,4
+Xeon E5-2640 v3,90,8
+Xeon E5-2640 v4,90,10
+Xeon E5-2643 v4,135,6
+Xeon E5-2650 v2,95,8
+Xeon E5-2650 v3,105,10
+Xeon E5-2650 v4,105,12
+Xeon E5-2650L v4,65,14
+Xeon E5-2658 v4,105,14
+Xeon E5-2658A v3,105,12
+Xeon E5-2660 v2,95,10
+Xeon E5-2660 v3,105,10
+Xeon E5-2660 v4,105,14
+Xeon E5-2667 v3,135,8
+Xeon E5-2667 v4,135,8
+Xeon E5-2670 v2,115,10
+Xeon E5-2670 v3,120,12
+Xeon E5-2673 v3,110,12
+Xeon E5-2673 v4,135,20
+Xeon E5-2680 v2,115,10
+Xeon E5-2680 v3,120,12
+Xeon E5-2680 v4,120,14
+Xeon E5-2682 v4,120,16
+Xeon E5-2683 v3,120,14
+Xeon E5-2683 v4,120,16
+Xeon E5-2686 v4,145,18
+Xeon E5-2687W v2,150,8
+Xeon E5-2687W v3,160,10
+Xeon E5-2687W v4,160,12
+Xeon E5-2689 v4,165,
+Xeon E5-2690 v2,130,10
+Xeon E5-2690 v3,135,12
+Xeon E5-2690 v4,135,14
+Xeon E5-2695 v2,115,12
+Xeon E5-2695 v3,120,14
+Xeon E5-2695 v4,120,18
+Xeon E5-2696 v2,120,12
+Xeon E5-2696 v4,150,22
+Xeon E5-2697 v2,130,12
+Xeon E5-2697 v3,145,14
+Xeon E5-2697 v4,145,18
+Xeon E5-2697A v4,145,16
+Xeon E5-2698 v3,135,16
+Xeon E5-2698 v4,135,20
+Xeon E5-2699 v3,145,18
+Xeon E5-2699 v4,145,22
+Xeon E5-4667 v4,135,18
+Xeon E5-4669 v4,135,22
+Xeon E7-4860 v2,130,12
+Xeon E7-4880 v2,130,15
+Xeon E7-8890 v4,165,24
+Xeon Gold 5115,85,10
+Xeon Gold 5118,105,12
+Xeon Gold 5120,105,14
+Xeon Gold 5122,105,4
+Xeon Gold 5218,125,16
+Xeon Gold 5218R,125,20
+Xeon Gold 5220,125,18
+Xeon Gold 5220R,150,24
+Xeon Gold 5317,150,12
+Xeon Gold 5412U,185,24
+Xeon Gold 5415+,150,8
+Xeon Gold 5418Y,185,24
+Xeon Gold 6122,120,
+Xeon Gold 6126,125,12
+Xeon Gold 6128,115,6
+Xeon Gold 6130,125,16
+Xeon Gold 6132,140,14
+Xeon Gold 6133,150,20
+Xeon Gold 6134,130,8
+Xeon Gold 6136,150,12
+Xeon Gold 6138,125,20
+Xeon Gold 6140,140,18
+Xeon Gold 6142,150,16
+Xeon Gold 6144,150,8
+Xeon Gold 6146,165,12
+Xeon Gold 6148,150,20
+Xeon Gold 6150,165,18
+Xeon Gold 6152,140,22
+Xeon Gold 6154,200,18
+Xeon Gold 6222,115,
+Xeon Gold 6226,125,12
+Xeon Gold 6226R,150,16
+Xeon Gold 6230,125,20
+Xeon Gold 6230R,150,26
+Xeon Gold 6234,130,8
+Xeon Gold 6238R,165,28
+Xeon Gold 6240,150,18
+Xeon Gold 6240R,165,24
+Xeon Gold 6242,150,16
+Xeon Gold 6244,150,8
+Xeon Gold 6246R,205,16
+Xeon Gold 6248,150,20
+Xeon Gold 6248R,205,24
+Xeon Gold 6252,150,24
+Xeon Gold 6278C,185,
+Xeon Gold 6314U,205,32
+Xeon Gold 6326,185,16
+Xeon Gold 6330,205,28
+Xeon Gold 6330N,165,28
+Xeon Gold 6336Y,185,24
+Xeon Gold 6338,205,32
+Xeon Gold 6338N,185,32
+Xeon Gold 6342,230,24
+Xeon Gold 6348,235,28
+Xeon Gold 6430,270,32
+Xeon Gold 6434,195,8
+Xeon Gold 6438M,205,32
+Xeon Gold 6438N,205,32
+Xeon Gold 6438Y+,205,32
+Xeon Gold 6442Y,225,24
+Xeon Gold 6444Y,270,16
+Xeon Gold 6448Y,225,32
+Xeon Gold 6454S,270,32
+Xeon Phi 7210,215,64
+Xeon Phi 7250,215,68
+Xeon Platinum 6162,150,
+Xeon Platinum 8156,105,4
+Xeon Platinum 8160,150,24
+Xeon Platinum 8160M,150,
+Xeon Platinum 8163,165,24
+Xeon Platinum 8164,150,26
+Xeon Platinum 8167M,165,
+Xeon Platinum 8168,205,24
+Xeon Platinum 8173M,165,28
+Xeon Platinum 8180M,205,
+Xeon Platinum 8259CL,210,
+Xeon Platinum 8260,165,24
+Xeon Platinum 8260M,165,
+Xeon Platinum 8268,205,24
+Xeon Platinum 8272CL,195,
+Xeon Platinum 8272L,195,
+Xeon Platinum 8273CL,165,
+Xeon Platinum 8276L,165,28
+Xeon Platinum 8280M,205,
+Xeon Platinum 8347C,210,
+Xeon Platinum 8352S,205,32
+Xeon Platinum 8352V,195,36
+Xeon Platinum 8358,250,32
+Xeon Platinum 8368,270,38
+Xeon Platinum 8368Q,270,38
+Xeon Platinum 8370C,205,
+Xeon Platinum 8375C,300,
+Xeon Platinum 8380,270,40
+Xeon Platinum 8452Y,300,36
+Xeon Platinum 8462Y+,300,32
+Xeon Platinum 8468,350,48
+Xeon Platinum 8468V,330,48
+Xeon Platinum 8470,350,52
+Xeon Platinum 8470N,300,52
+Xeon Platinum 8480+,350,56
+Xeon Platinum 8490H,350,60
+Xeon Platinum 8592+,350,64
+Xeon Silver 4108,85,8
+Xeon Silver 4109T,70,8
+Xeon Silver 4110,85,8
+Xeon Silver 4114,85,10
+Xeon Silver 4116,85,12
+Xeon Silver 4210,85,10
+Xeon Silver 4210R,100,10
+Xeon Silver 4214,85,12
+Xeon Silver 4214R,100,12
+Xeon Silver 4215R,130,8
+Xeon Silver 4216,100,16
+Xeon Silver 4310,120,12
+Xeon Silver 4314,135,16
+Xeon Silver 4316,150,20
+Xeon Silver 4410Y,150,12
+Xeon W-1290P,125,10
+Xeon W-2102,120,
+Xeon W-2123,120,4
+Xeon W-2125,120,4
+Xeon W-2133,140,6
+Xeon W-2135,140,6
+Xeon W-2145,140,8
+Xeon W-2155,140,10
+Xeon W-2175,140,14
+Xeon W-2195,140,18
+Xeon W-2223,120,4
+Xeon W-2235,130,6
+Xeon W-2245,155,8
+Xeon W-2275,165,14
+Xeon W-2295,165,18
+Xeon W-3223,160,8
+Xeon W-3235,180,12
+Xeon W-3245,205,16
+Xeon W-3275M,205,28
+Xeon X5650,95,6
+Xeon X5660,95,6

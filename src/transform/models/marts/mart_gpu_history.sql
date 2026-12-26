@@ -55,6 +55,8 @@ select
     v.gpu_memory_gb,
     v.verification_flag,
     v.gpu_tdp_watts,
+    v.cpu_tdp_watts_per_gpu,
+    v.gpu_min_watts,
     v.tflops_per_gpu,
 
     v.number_of_machines,

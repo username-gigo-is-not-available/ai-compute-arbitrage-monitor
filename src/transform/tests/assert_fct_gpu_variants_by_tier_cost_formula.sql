@@ -1,7 +1,8 @@
--- Recompute fct_gpu_variants_by_tier's cost from its inputs (ADR-021, ADR-025).
+-- Recompute fct_gpu_variants_by_tier's cost from its inputs (ADR-021, ADR-025, ADR-034).
+--   kWh = (GPU TDP x GPU utilization + CPU TDP per GPU x CPU utilization) / 1000
 --   cost = kWh x (tariff + distribution fee) x (1 + VAT) / USD->MKD rate
 -- VAT applies to households only: a VAT-registered business reclaims it.
--- The TDP must be the same for every marketplace and verification value of a variant in a census (ADR-031 amendment).
+-- The kWh must be the same for every marketplace and verification value of a variant in a census.
 
 with expected as (
     select
@@ -15,9 +16,10 @@ with expected as (
         median_cost_per_gpu_usd_per_hr,
         usd_to_mkd_rate,
         case when consumer_category = 'household' then {{ var('household_vat_rate') }} else 0 end as expected_vat_rate,
-        gpu_tdp_watts / 1000 * (tariff_value + distribution_fee) as energy_mkd_per_hr,
-        min(gpu_tdp_watts) over (partition by valid_from, gpu_model_name, gpu_memory_gb) as lowest_tdp_watts,
-        max(gpu_tdp_watts) over (partition by valid_from, gpu_model_name, gpu_memory_gb) as highest_tdp_watts
+        (gpu_tdp_watts * {{ var('gpu_utilization') }} + cpu_tdp_watts_per_gpu * {{ var('cpu_utilization') }}) / 1000
+        * (tariff_value + distribution_fee) as energy_mkd_per_hr,
+        min(kwh_per_gpu_per_hr) over (partition by valid_from, gpu_model_name, gpu_memory_gb) as lowest_kwh,
+        max(kwh_per_gpu_per_hr) over (partition by valid_from, gpu_model_name, gpu_memory_gb) as highest_kwh
     from {{ ref('fct_gpu_variants_by_tier') }}
 )
 
@@ -25,7 +27,7 @@ select *
 from expected
 where
     vat_rate != expected_vat_rate
-    or lowest_tdp_watts != highest_tdp_watts
+    or lowest_kwh != highest_kwh
     or median_cost_per_gpu_usd_per_hr is null
     or median_cost_per_gpu_usd_per_hr <= 0
     or abs(

@@ -15,6 +15,10 @@ from transform_adapter import DbtAdapter
 
 class TransformStrategy(ABC):
     @abstractmethod
+    def build_seed_operator(self, tag: str, task_id: str = "seed") -> BaseOperator:
+        raise NotImplementedError
+
+    @abstractmethod
     def build_run_operator(self, tag: str, task_id: str = "process") -> BaseOperator:
         raise NotImplementedError
 
@@ -39,6 +43,9 @@ class TransformStrategy(ABC):
 class LocalTransformStrategy(TransformStrategy):
     def __init__(self, dbt_adapter: DbtAdapter) -> None:
         self.dbt_adapter = dbt_adapter
+
+    def build_seed_operator(self, tag: str, task_id: str = "seed") -> BaseOperator:
+        return BashOperator(task_id=task_id, bash_command=self.dbt_adapter.seed(tag))
 
     def build_run_operator(self, tag: str, task_id: str = "process") -> BaseOperator:
         return BashOperator(task_id=task_id, bash_command=self.dbt_adapter.run(tag))
@@ -67,6 +74,9 @@ class CloudRunTransformStrategy(TransformStrategy):
             },
             deferrable=True,
         )
+
+    def build_seed_operator(self, tag: str, task_id: str = "seed") -> BaseOperator:
+        return self.build_operator(["seed", *self.dbt_adapter.base_args, "--select", tag], task_id)
 
     def build_run_operator(self, tag: str, task_id: str = "process") -> BaseOperator:
         return self.build_operator(["run", *self.dbt_adapter.base_args, "--select", tag], task_id)

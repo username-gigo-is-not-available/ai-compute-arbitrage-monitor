@@ -20,6 +20,8 @@ select
 
     tflops_per_gpu,
     gpu_tdp_watts,
+    cpu_tdp_watts_per_gpu,
+    gpu_min_watts,
 
     number_of_machines,
 

@@ -68,6 +68,8 @@ Both were incremental, which caused three problems:
 
 ## Amendment (2026-12-22): one TDP per GPU variant, no machine-by-tier table
 
+_The median TDP is replaced by official TDPs since 2026-12-26 (ADR-034)._
+
 - **Every machine of a GPU variant is priced with the same TDP**: the median of what all hosts of that variant report
   in the census, whatever their verification. The electricity cost then depends on the variant and tier, not the
   machine.

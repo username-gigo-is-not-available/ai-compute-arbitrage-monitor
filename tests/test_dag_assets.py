@@ -20,6 +20,9 @@ from transform_strategy import LocalTransformStrategy
 
 
 class _FakeDbtAdapter:
+    def seed(self, tag: str) -> str:
+        return f"dbt seed --select {tag}"
+
     def run(self, tag: str) -> str:
         return f"dbt run --select {tag}"
 
@@ -62,3 +65,11 @@ def test_dataset_dags_leave_mart_tests_to_the_marts_dag():
 
     marts = MartsDagFactory(pipeline_configs=PIPELINE_CONFIGS, transform_strategy=TRANSFORM).build()
     assert marts.get_task("test").bash_command == "dbt test --select tag:marts"
+
+
+def test_marts_dag_loads_the_tdp_files_before_it_runs_the_models():
+    marts = MartsDagFactory(pipeline_configs=PIPELINE_CONFIGS, transform_strategy=TRANSFORM).build()
+
+    assert marts.get_task("seed").bash_command == "dbt seed --select tag:marts"
+    assert marts.get_task("seed").downstream_task_ids == {"process"}
+    assert marts.get_task("process").downstream_task_ids == {"test"}

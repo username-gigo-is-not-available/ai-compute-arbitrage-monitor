@@ -28,9 +28,10 @@ class MartsDagFactory:
             tags=DAG_TAGS,
             max_active_runs=1,
         ) as dag:
+            t_dbt_seed = self.transform_strategy.build_seed_operator(tag="tag:marts")
             t_dbt_run = self.transform_strategy.build_run_operator(tag="tag:marts")
             t_dbt_test = self.transform_strategy.build_test_operator(tag="tag:marts")
 
-            t_dbt_run >> t_dbt_test
+            t_dbt_seed >> t_dbt_run >> t_dbt_test
 
         return dag

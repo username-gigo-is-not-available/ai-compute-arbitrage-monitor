@@ -768,7 +768,7 @@ models:
   - name: fct_gpu_variants_by_tier
     description: >
       The typical machine of each GPU variant under every tariff tier (ADR-031): machine and GPU counts, the medians
-      of specs and ask, and the cost and profit at the variant's one TDP, with the tariff and exchange rate of the
+      of specs and ask, and the cost and profit at the variant's official GPU TDP plus its share of the CPU (ADR-034), with the tariff and exchange rate of the
       census day. One row per marketplace, variant, census, verification value and tariff tier. Rebuilt in full on
       every run. The only table mart_gpu_profitability, mart_gpu_history and mart_gpu_forecast read.
     tests:
@@ -826,7 +826,25 @@ models:
         tests:
           - not_null
       - name: gpu_tdp_watts
-        description: "The variant's one TDP: the median over all its machines in the census, whatever their marketplace or verification"
+        description: "Official TDP of one GPU in watts, from the gpu_tdp seed (ADR-034)"
+        tests:
+          - not_null
+      - name: cpu_tdp_watts_per_gpu
+        description: "TDP of the machine's CPUs divided by its GPUs: the median of the variant's machines in the census whose CPU is in the cpu_tdp seed (ADR-034)"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "> 0"
+      - name: gpu_min_watts
+        description: "A low GPU power limit hosts really set (10th percentile of the census, at most the TDP): the lowest position of the app's GPU slider"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "between 1 and gpu_tdp_watts"
+      - name: kwh_per_gpu_per_hr
+        description: "Power draw of one GPU and its share of the CPU: (gpu_tdp_watts x gpu_utilization + cpu_tdp_watts_per_gpu x cpu_utilization) / 1000"
         tests:
           - not_null
       - name: host_share
@@ -838,7 +856,7 @@ models:
         tests:
           - not_null
       - name: median_cost_per_gpu_usd_per_hr
-        description: "Electricity cost per GPU in USD/hr at the variant's TDP - kWh x (tariff + distribution fee) x (1 + VAT) (ADR-025)"
+        description: "Electricity cost per GPU in USD/hr - kwh_per_gpu_per_hr x (tariff + distribution fee) x (1 + VAT) (ADR-025)"
         tests:
           - not_null
       - name: pct_profitable

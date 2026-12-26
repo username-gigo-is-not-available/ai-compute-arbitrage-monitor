@@ -1,18 +1,38 @@
--- Every GPU variant of fct_machines is priced under every tariff tier in force at its census (ADR-031).
+-- Every GPU variant of fct_machines with a GPU TDP and a known CPU (ADR-034) is priced under every tariff tier in
+-- force at its census (ADR-031).
 -- Starts from fct_machines, so a census the inner joins dropped (no exchange rate or tariff that day) fails with
 -- 0 tiers. Joining on valid_to as well catches a by-tier table that is older than its machine rows.
 -- The expected tier count is NOT hardcoded: it is derived from dim_electricity_tariff_tiers as of each census, so EVN
 -- tariff regime changes (new blocks / new tariff structure) need no manual update.
 
-with variants as (
+with variants_with_tdp as (
     select distinct
-        marketplace,
-        valid_from,
-        valid_to,
-        gpu_model_name,
-        gpu_memory_gb,
-        verification_flag
-    from {{ ref('fct_machines') }}
+        m.valid_from,
+        m.gpu_model_name,
+        m.gpu_memory_gb
+    from {{ ref('fct_machines') }} as m
+    inner join {{ ref('gpu_tdp') }} as g
+        on
+            g.gpu_model_name = m.gpu_model_name
+            and g.gpu_memory_gb = m.gpu_memory_gb
+    inner join {{ ref('cpu_tdp') }} as c
+        on c.cpu_model_name = m.cpu_model_name
+),
+
+variants as (
+    select distinct
+        m.marketplace,
+        m.valid_from,
+        m.valid_to,
+        m.gpu_model_name,
+        m.gpu_memory_gb,
+        m.verification_flag
+    from {{ ref('fct_machines') }} as m
+    inner join variants_with_tdp as v
+        on
+            v.valid_from = m.valid_from
+            and v.gpu_model_name = m.gpu_model_name
+            and v.gpu_memory_gb = m.gpu_memory_gb
 ),
 
 row_counts as (

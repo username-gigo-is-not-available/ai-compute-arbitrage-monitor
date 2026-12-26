@@ -43,7 +43,7 @@ hosts and publish each machine's price and whether it is rented, or the medians 
   only the other site was collected.
 - **The marts have rows per marketplace.** Clore.ai's verification is `not_applicable`: calling its hosts `unverified`
   would mean they have yet to pass a check that doesn't exist.
-- **One TDP per GPU variant over both sites** (ADR-031). On 2026-12-22 it moved 15 of 79 shared variants by more than 5%,
+- **One TDP per GPU variant over both sites** (ADR-031; an official one since ADR-034). On 2026-12-22 it moved 15 of 79 shared variants by more than 5%,
   since Clore.ai's hosts set lower limits; the RTX 5090 went from 570 to 550 W and the RTX 4090 stayed at 450 W.
 - **Clore.ai's TFLOPS are the variant's median on Vast.ai**, as it reports none. Cards only Clore.ai lists have none.
 - **The marts DAG builds `fct_machines` and `fct_gpu_variants_by_tier`.** Two dataset DAGs would write to one table at

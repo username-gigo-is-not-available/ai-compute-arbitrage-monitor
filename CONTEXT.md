@@ -5,7 +5,7 @@ A dbt project that ingests Vast.ai GPU compute offers, joins them with Macedonia
 ## Language
 
 **Marketplace**:
-A site where hosts list their machines for rent at their own price: Vast.ai or Clore.ai. The marts have separate rows for each, but a GPU variant has one TDP across both (ADR-032).
+A site where hosts list their machines for rent at their own price: Vast.ai or Clore.ai. The marts have separate rows for each, but a GPU variant has one GPU and one CPU TDP across both (ADR-034).
 _Avoid_: Provider, platform, cloud
 
 **Machine**:
@@ -117,8 +117,16 @@ The line between the marts and the API. A **fact** has one right answer whoever 
 _Avoid_: Business logic (too vague to say which side something belongs on)
 
 **Electricity-only cost model**:
-The deliberate scope of the cost model — it covers only the electricity to run the GPU (TDP-based), not hardware capex, maintenance, or placement fees. The host is assumed to already own the GPU; this is not a break-even calculator.
+The deliberate scope of the cost model — it covers only the electricity of the GPU and its share of the CPU (TDP-based), not hardware capex, maintenance, or placement fees. The host is assumed to already own the GPU; this is not a break-even calculator.
 _Avoid_: Total-cost, ROI, break-even
+
+**TDP**:
+The manufacturer's power figure of a GPU or CPU, the most the cost model lets it draw. The same for every host.
+_Avoid_: Power limit (what one host has set on their own card, often lower)
+
+**Utilization**:
+The share of its TDP a part is assumed to draw while the machine is rented: a fixed value in the marts, a slider in the app.
+_Avoid_: Load, usage
 
 **Forecast**:
 A forward-looking, per-machine, tariff-window-aware projection of electricity cost and profit over a specific future time window (e.g., "my GTX 3080 over this weekend"). Distinct from market-scanning, which ranks current offers.
