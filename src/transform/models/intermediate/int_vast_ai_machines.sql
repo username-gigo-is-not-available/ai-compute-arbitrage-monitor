@@ -7,7 +7,7 @@
 -- A machine collapses into one row only when all of its offers agree on GPU model, machine size and per-GPU price
 -- (ADR-020). The few that don't (13-20 per census, e.g. a 5090 next to four 4090s) are dropped rather than
 -- given one model or price that is wrong for part of the machine; assert_stg_vast_ai_offers_machine_slices_agree
--- reports them. A machine without a reported power draw (0 W, one per census) can't be costed and is dropped too;
+-- reports them. A machine without a reported power draw (0 W, about 90 per census) can't be costed and is dropped too;
 -- assert_stg_vast_ai_offers_gpu_tdp_reported reports it. A $0 ask is no price, so that machine is dropped as well;
 -- assert_stg_vast_ai_offers_ask_reported reports it.
 with offers as (

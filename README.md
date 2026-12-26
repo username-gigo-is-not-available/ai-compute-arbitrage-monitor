@@ -405,11 +405,15 @@ gpu-arbitrage-monitor/
   on comma and takes the last element — malformed or unexpected formats will produce NULL country codes.
 - Vast.AI offer data is one census a day (ADR-020). A machine rented and released between two censuses is never seen
   as taken.
+- Vast.ai machines that report no GPU power limit are left out, because their cost is unknown: about 90 per census, on
+  2026-12-26 all of them the GB10 (DGX Spark).
 
 **Marts**
 
 - Vast.ai doesn't publish its fee. The 75% host share comes from two hosts' own figures, so Vast.ai profits are
   estimates. Clore.ai's 80% is official, but a host paid in CLORE keeps 95% (ADR-033).
+- Profit assumes the on-demand price. Interruptible rentals (Vast.ai bids, Clore.ai spot) can earn the host less, and
+  neither site says which kind a rented machine has.
 - The marts are unranked: ranking is left to the API (ADR-026). Sorting `mart_gpu_profitability` by profit alone puts
   single-machine GPUs on top (an RTX 4090D asked at $12.92/hr by one host); check `number_of_machines` first.
 - Profit per machine is in no mart, because cost depends on the host's tariff tier (ADR-027). A machine's ask ×

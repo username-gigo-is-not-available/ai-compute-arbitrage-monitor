@@ -78,6 +78,7 @@ across three types). Probes on 2026-10-01 and 2026-10-03 found:
   and `assert_stg_compute_offers_machine_slices_agree` warns with them.
   _Amended 2026-11-02_: machines that report no GPU power draw (0 W, one per census) can't be
   costed and are dropped as well; `assert_stg_compute_offers_gpu_tdp_reported` warns with them (#53).
+  _Amended 2026-12-26_: since 2026-11-03 it is 84-94 per census; all 94 on 2026-12-26 are the GB10 (DGX Spark).
 
 ## Considered options
 
