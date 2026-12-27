@@ -17,19 +17,75 @@ with exchange_rates as (
         and to_currency = 'MKD'
 ),
 
--- One TDP per variant and census, whatever the marketplace or verification: hosts report it per machine and one card
--- varies (a 4090 24GB reports 150-600 W), so the variant takes the median (#53). A reported 0 is no value.
+gpu_variants as (
+    select distinct
+        gpu_model_name,
+        gpu_memory_gb
+    from {{ ref('fct_machines') }}
+),
+
+-- The official TDP and TFLOPS (ADR-034), from the closest memory size GPUArk lists, since the sites can
+-- report another one (140 GB for an H200).
+gpu_specs as (
+    select
+        v.gpu_model_name,
+        v.gpu_memory_gb,
+        g.tdp_watts,
+        g.tflops
+    from gpu_variants as v
+    inner join {{ ref('dim_gpu_specs') }} as g
+        on g.gpu_model_name = v.gpu_model_name
+    qualify row_number() over (
+        partition by v.gpu_model_name, v.gpu_memory_gb
+        order by abs(g.gpu_memory_gb - v.gpu_memory_gb), g.tdp_watts
+    ) = 1
+),
+
+-- The GPUs of a machine share its CPUs. A machine whose CPU isn't in the list keeps its price and has no CPU watts.
+machines_with_specs as (
+    select
+        m.*,
+        g.tdp_watts as official_gpu_tdp_watts,
+        g.tflops as official_tflops_per_gpu,
+        c.tdp_watts
+        -- CPUs in the machine: its threads over the threads of one CPU, two per core.
+        * greatest(1, coalesce(round(m.number_of_cpu_cores / (2 * c.number_of_cores)), 1))
+        / m.number_of_machine_gpus as cpu_tdp_watts_per_gpu
+    from {{ ref('fct_machines') }} as m
+    left join gpu_specs as g
+        on
+            g.gpu_model_name = m.gpu_model_name
+            and g.gpu_memory_gb = m.gpu_memory_gb
+    left join {{ ref('dim_cpu_specs') }} as c
+        on c.cpu_key = {{ cpu_key('m.cpu_model_name') }}
+),
+
+-- One value per variant and census, whatever the marketplace or verification.
 machines as (
     select
         *,
-        percentile_disc(nullif(gpu_tdp_watts, 0), 0.5) over (
+        percentile_disc(cpu_tdp_watts_per_gpu, 0.5) over (
             partition by valid_from, gpu_model_name, gpu_memory_gb
-        ) as variant_tdp_watts,
-        -- For Clore.ai, which doesn't report TFLOPS (ADR-032).
-        percentile_disc(nullif(tflops_per_gpu, 0), 0.5) over (
+        ) as variant_cpu_tdp_watts_per_gpu,
+        -- The lowest limit hosts commonly set, without the few odd ones.
+        percentile_disc(gpu_tdp_watts, 0.1) over (
             partition by valid_from, gpu_model_name, gpu_memory_gb
-        ) as variant_tflops_per_gpu
-    from {{ ref('fct_machines') }}
+        ) as variant_low_power_limit_watts
+    from machines_with_specs
+),
+
+-- A variant without a GPU TDP or any known CPU can't be costed; assert_fct_machines_gpu_variants_have_tdp reports it.
+powered as (
+    select
+        *,
+        (
+            official_gpu_tdp_watts * {{ var('gpu_utilization') }}
+            + variant_cpu_tdp_watts_per_gpu * {{ var('cpu_utilization') }}
+        ) / 1000 as kwh_per_gpu_per_hr
+    from machines
+    where
+        official_gpu_tdp_watts is not null
+        and variant_cpu_tdp_watts_per_gpu is not null
 ),
 
 -- The rates on the census day, not today's. A census without one is dropped here, and
@@ -50,10 +106,11 @@ priced as (
         er.usd_to_mkd_rate,
 
         {{ host_share('m.marketplace') }} as host_share,
-        -- What running the GPU adds to the bill; the monthly access fee is paid whether it runs or not (ADR-025).
-        {{ cost_usd_per_hr('m.variant_tdp_watts / 1000') }} as cost_per_gpu_usd_per_hr
+        -- What running the GPU and its share of the CPU adds to the bill; the monthly access fee is paid whether it
+        -- runs or not (ADR-025).
+        {{ cost_usd_per_hr('m.kwh_per_gpu_per_hr') }} as cost_per_gpu_usd_per_hr
 
-    from machines as m
+    from powered as m
 
     inner join exchange_rates as er
         on
@@ -96,10 +153,11 @@ variants as (
         -- How often a GPU of this variant is rented: the share taken in the census (ADR-030 amendment).
         round(100.0 * (1 - sum(number_of_available_gpus) / sum(number_of_machine_gpus)), 2) as pct_taken,
 
-        any_value(variant_tdp_watts) as gpu_tdp_watts,
-        coalesce(
-            approx_quantiles(nullif(tflops_per_gpu, 0), 100)[offset(50)], any_value(variant_tflops_per_gpu)
-        ) as tflops_per_gpu,
+        any_value(official_gpu_tdp_watts) as gpu_tdp_watts,
+        any_value(variant_cpu_tdp_watts_per_gpu) as cpu_tdp_watts_per_gpu,
+        any_value(least(variant_low_power_limit_watts, official_gpu_tdp_watts)) as gpu_min_watts,
+        any_value(kwh_per_gpu_per_hr) as kwh_per_gpu_per_hr,
+        any_value(official_tflops_per_gpu) as tflops_per_gpu,
         approx_quantiles(gpu_bandwidth_gbytes_per_sec, 100)[offset(50)] as gpu_bandwidth_gbytes_per_sec,
         approx_quantiles(gpu_max_cuda_version_supported, 100)[offset(50)] as gpu_max_cuda_version_supported,
 

@@ -16,8 +16,10 @@ rates — then models them into analytical outputs that answer arbitrage questio
 | Does profitability change by time of day (high vs low tariff hours)?           | `mart_gpu_history`             |
 
 The core calculation: `profit = asking price × host share − electricity cost`. The host share is what the marketplace
-pays out (75% on Vast.ai, 80% on Clore.ai, ADR-033), and electricity cost is derived from **GPU TDP × number of GPUs ×
-applicable Macedonian tariff rate**, converted to USD at the current exchange rate.
+pays out (75% on Vast.ai, 80% on Clore.ai, ADR-033), and electricity cost is derived from **(GPU TDP + half of the
+CPU TDP per GPU) × applicable Macedonian tariff rate**, converted to USD at the current exchange rate (ADR-034).
+
+GPU TDPs are from [GPUArk](https://gpuark.com/datasets/) (CC BY 4.0, a few values corrected), CPU TDPs from [CodeCarbon](https://github.com/mlco2/codecarbon) (MIT).
 
 ---
 
@@ -404,9 +406,11 @@ gpu-arbitrage-monitor/
 
 **Data quality**
 
-- Cost counts only the GPU's power limit (TDP). The GPU itself often draws less, depending on the workload, but the
-  rest of the machine (CPU, board, fans, power-supply losses) isn't counted at all, so cost is understated, most on
-  1-GPU machines. Counting the whole machine's draw is future work (#43).
+- Cost counts the GPU at its full TDP and the CPU at half of its TDP (ADR-034). A GPU often draws less, depending on
+  the workload; the CPU's half is CodeCarbon's assumption, not a measurement. The board, RAM, fans, disks and
+  power-supply losses aren't counted (#43).
+- A GPU variant without a TDP, or without any machine whose CPU is known, is missing from the profit marts; a dbt test
+  warns with its name.
 - The tariff schedule is hardcoded based on the 2026 regulatory decision. If EVN updates their schedule and the page
   text changes, the seed will stop emitting data until manually reviewed and updated.
 - `geolocation` from Vast.AI is a free-text string (e.g. "Texas, US", "Frankfurt, DE"). Country code extraction splits
@@ -418,6 +422,9 @@ gpu-arbitrage-monitor/
 
 - GPUArk doesn't say where its TDPs come from. A GPU or CPU missing from the lists has no TDP; a few cores and TDPs the
   lists lack or have wrong are set in the code (`src/refine/seeds/`).
+
+- GPU names are matched between the sites with fixed rules, so a new spelling needs a new rule. An algorithm that suggests
+  matches (entity resolution) is future work (#205).
 
 **Marts**
 

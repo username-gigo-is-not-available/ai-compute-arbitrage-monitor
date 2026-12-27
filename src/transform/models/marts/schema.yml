@@ -70,15 +70,30 @@ models:
                 values: [ 'verified', 'unverified', 'deverified', 'not_applicable' ]
 
       - name: tflops_per_gpu
-        description: "Median TFLOPS per GPU across the variant's machines; a reported 0 is left out"
+        description: "Official TFLOPS of one GPU (FP32), from GPUArk (dim_gpu_specs, ADR-034); null when it has none"
         tests:
           - not_null:
               config:
-                where: "marketplace = 'vast_ai'"
                 severity: warn
 
       - name: gpu_tdp_watts
-        description: "Median GPU TDP in watts across the variant's machines"
+        description: "Official TDP of one GPU in watts, from GPUArk (dim_gpu_specs, ADR-034)"
+        tests:
+          - not_null
+      - name: cpu_tdp_watts_per_gpu
+        description: "TDP of the machine's CPUs divided by its GPUs: the median of the variant's machines in the census whose CPU CodeCarbon lists (dim_cpu_specs, ADR-034)"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "> 0"
+      - name: gpu_min_watts
+        description: "A low GPU power limit hosts really set (10th percentile of the census, at most the TDP): the lowest position of the app's GPU slider"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "between 1 and gpu_tdp_watts"
 
       - name: number_of_machines
         description: "Machines behind the medians; a median from a handful of machines is that handful's price"
@@ -141,9 +156,9 @@ models:
       The past-facing pair of mart_gpu_forecast, at the same grain: per-GPU market ask and profit per GPU variant
       (model + memory), hour and tariff tier (#40). The census is daily (ADR-020), so each census's machines are
       priced at every local hour of their census date, matching each tier to the EVN schedule in Macedonian local
-      time with the tariffs valid on that date (ADR-021). Every machine counts, available or taken. TDP, TFLOPS and
-      ask are medians across the variant's machines; profit is the host's share of the median ask minus the
-      electricity cost at the variant's TDP (ADR-025, ADR-031, ADR-033). Like the forecast, it carries the block
+      time with the tariffs valid on that date (ADR-021). Every machine counts, available or taken. The
+      ask is the median of the variant's machines, TDP and TFLOPS are official; profit is the host's share of the median ask minus the
+      electricity cost at the GPU and CPU TDP (ADR-025, ADR-033, ADR-034). Like the forecast, it carries the block
       bounds and pct_taken, so the app can say what a user would have made: it walks their blocks with a running kWh
       total and sums profit x pct_taken / 100 x their GPU count over the hours.
       One row per (marketplace, census_at, history_hour, gpu_model_name, gpu_memory_gb, verification_flag, tariff_tier_skey).
@@ -217,9 +232,25 @@ models:
               arguments:
                 values: [ 'verified', 'unverified', 'deverified', 'not_applicable' ]
       - name: gpu_tdp_watts
-        description: "Median TDP of the variant's machines in watts - a host-set power limit, not a spec"
+        description: "Official TDP of one GPU in watts, from GPUArk (dim_gpu_specs, ADR-034)"
+        tests:
+          - not_null
+      - name: cpu_tdp_watts_per_gpu
+        description: "TDP of the machine's CPUs divided by its GPUs: the median of the variant's machines in the census whose CPU CodeCarbon lists (dim_cpu_specs, ADR-034)"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "> 0"
+      - name: gpu_min_watts
+        description: "A low GPU power limit hosts really set (10th percentile of the census, at most the TDP): the lowest position of the app's GPU slider"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "between 1 and gpu_tdp_watts"
       - name: tflops_per_gpu
-        description: "Median measured TFLOPS per GPU of the variant's machines (zeros ignored)"
+        description: "Official TFLOPS of one GPU (FP32), from GPUArk (dim_gpu_specs, ADR-034); null when it has none"
       - name: number_of_machines
         description: "Machines of this variant and verification value in the census (ADR-020)"
         tests:
@@ -371,8 +402,7 @@ models:
       consumer category and tariff block and no per-user input: the app picks the user's category, walks the
       blocks with a running total from their billing-period consumption, and multiplies the profit by their GPU
       count. Profit and expected profit are at the market ask; a user with their own ask uses host_share,
-      the cost and pct_taken. The market ask is the current one (median per-GPU ask of the variant's machines in the latest census), per verification value. TDP, TFLOPS,
-      bandwidth and CUDA version are the medians of the variant's current machines, like mart_gpu_history (#53). Cost is electricity only:
+      the cost and pct_taken. The market ask is the current one (median per-GPU ask of the variant's machines in the latest census), per verification value. TDPs and TFLOPS are official (ADR-034). Bandwidth and CUDA version are the medians of the variant's current machines, like mart_gpu_history (#53). Cost is electricity only:
       kWh x (tariff_value + distribution_fee) x (1 + VAT; households only, business reclaims it), excluding the fixed access fee.
       Covers the next forecast_days (default 32) days.
       One row per (marketplace, gpu_model_name, gpu_memory_gb, verification_flag, forecast_hour, tariff_tier_skey).
@@ -424,18 +454,31 @@ models:
         tests:
           - not_null
       - name: gpu_tdp_watts
-        description: "Median GPU TDP in watts across the variant's current machines, reported zeros ignored"
+        description: "Official TDP of one GPU in watts, from GPUArk (dim_gpu_specs, ADR-034)"
         tests:
           - not_null
           - dbt_utils.expression_is_true:
               arguments:
                 expression: "> 0"
+      - name: cpu_tdp_watts_per_gpu
+        description: "TDP of the machine's CPUs divided by its GPUs: the median of the variant's machines in the census whose CPU CodeCarbon lists (dim_cpu_specs, ADR-034)"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "> 0"
+      - name: gpu_min_watts
+        description: "A low GPU power limit hosts really set (10th percentile of the census, at most the TDP): the lowest position of the app's GPU slider"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "between 1 and gpu_tdp_watts"
       - name: tflops_per_gpu
-        description: "Median TFLOPS per GPU across the variant's current machines, reported zeros ignored"
+        description: "Official TFLOPS of one GPU (FP32), from GPUArk (dim_gpu_specs, ADR-034); null when it has none"
         tests:
           - not_null:
               config:
-                where: "marketplace = 'vast_ai'"
                 severity: warn
       - name: gpu_memory_gb
         description: "GPU VRAM in gigabytes"
@@ -453,7 +496,7 @@ models:
       - name: gpu_max_cuda_version_supported
         description: "Maximum CUDA version supported"
       - name: kwh_per_gpu_per_hr
-        description: "Power draw of one GPU at TDP in kWh/hr (gpu_tdp_watts / 1000) - the app's running block total adds this x GPU count per high-tariff hour"
+        description: "Power draw of one GPU and its share of the CPU in kWh/hr, at the utilizations in dbt_project.yml (ADR-034) - the app's running block total adds this x GPU count per high-tariff hour"
         tests:
           - not_null
           - dbt_utils.expression_is_true:

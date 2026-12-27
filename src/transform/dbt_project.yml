@@ -37,6 +37,9 @@ vars:
   # The part of the renter's price the host is paid. Vast.ai's is measured by hosts, not official (ADR-033).
   vast_ai_host_share: 0.75
   clore_ai_host_share: 0.80
+  # How much of its TDP each part draws while rented (ADR-034). The CPU's half is CodeCarbon's assumption.
+  gpu_utilization: 1.0
+  cpu_utilization: 0.5
   # The EVN time-of-use schedule's day_of_week/hour are local time (ADR-021).
   evn_timezone: 'Europe/Skopje'
   # mart_gpu_forecast's horizon: the app's 30-day window plus the gap between rebuilds (ADR-021).

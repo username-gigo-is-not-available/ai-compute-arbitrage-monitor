@@ -115,13 +115,14 @@ When a site's next census arrives, its previous rows get an end (`valid_to`); cu
 `fct_gpu_variants_by_tier` turns those machines into one typical machine per variant and prices it. It is rebuilt on
 every run, so a corrected tariff or exchange rate reprices past censuses too (ADR-031):
 
-1. **One TDP per variant:** the median over all its machines in the census, from both sites. Hosts of an RTX 4090 24 GB report 150 to
-   600 W; the variant takes 450 W.
+1. **One GPU and one CPU TDP per variant** (ADR-034), from GPUArk and CodeCarbon, whatever power limit the hosts set. The
+   GPUs of a machine share its CPU: for an RTX 4090 24 GB that is 450 W for the GPU and 85 W of CPU, the median of its
+   machines.
 2. **One row per marketplace, variant, verification value and tariff tier.** There are 7 tiers (consumer category × low/high
    window × block).
 3. **Look up that day's values:** USD→MKD exchange rate, the tier's price per kWh, distribution fee.
 4. **Calculate, per GPU:**
-   - power: 450 W = 0.45 kWh per hour
+   - power: 450 W + half of 85 W = 492.5 W = 0.4925 kWh per hour
    - **cost** per hour (what running the GPU adds to the bill): kWh × (tariff + distribution fee), plus 18% VAT for
      households, ÷ exchange rate. The monthly access fee is left out: the host pays it whether the GPU runs or not
      (ADR-025)
