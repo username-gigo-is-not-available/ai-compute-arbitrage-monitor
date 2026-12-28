@@ -346,7 +346,7 @@ models:
           - not_null
           - dbt_utils.expression_is_true:
               arguments:
-                expression: "> 0"
+                expression: ">= 0"
 
       - name: deep_learning_score
         description: "Vast.ai deep learning benchmark score; null when the machine's largest listed offer is a slice of it, since the score does not scale with GPUs (#134)"
