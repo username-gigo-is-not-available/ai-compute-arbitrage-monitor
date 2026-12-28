@@ -85,7 +85,7 @@ The hourly cost of running the host's GPU: its electricity at the tariff rate pl
 _Avoid_: Marginal cost, average cost, running cost, total cost
 
 **Host share**:
-The part of the renter's price the host is paid after the marketplace's fee: 75% on Vast.ai (measured by hosts, not official) and 80% on Clore.ai. The asking price is always the renter's price; ask × host share is the host's earnings, and profit is earnings minus cost (ADR-033).
+The part of the renter's price the host is paid after the marketplace's fee: 80% on Vast.ai (its own typical figure, not a fixed fee) and 80% on Clore.ai. The asking price is always the renter's price; ask × host share is the host's earnings, and profit is earnings minus cost (ADR-033).
 _Avoid_: Commission, take rate, payout
 
 **Valid from / Valid to**:

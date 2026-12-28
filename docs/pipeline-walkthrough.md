@@ -127,7 +127,7 @@ every run, so a corrected tariff or exchange rate reprices past censuses too (AD
      households, ÷ exchange rate. The monthly access fee is left out: the host pays it whether the GPU runs or not
      (ADR-025)
    - ask: the median price per GPU
-   - host earnings: ask × the site's host share, 75% on Vast.ai and 80% on Clore.ai (ADR-033)
+   - host earnings: ask × the site's host share, 80% on both today (ADR-033)
    - profit: host earnings − cost, also per TFLOP
    - % profitable: the share of machines whose own ask × host share is above that cost
 

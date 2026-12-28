@@ -110,7 +110,7 @@ models:
         description: "Median per-GPU ask of the machines with a taken GPU: rented, or switched off (null when none are taken). A partly rented machine counts here and in the available median (ADR-030)"
 
       - name: host_share
-        description: "The part of the ask the host is paid, after the marketplace's fee: 0.75 on Vast.ai (measured by hosts, not official), 0.80 on Clore.ai (ADR-033)"
+        description: "The part of the ask the host is paid, after the marketplace's fee: 0.80 on Vast.ai (its own typical figure, not a fixed fee), 0.80 on Clore.ai (ADR-033)"
         tests:
           - not_null
       - name: host_earnings_per_gpu_usd_per_hr
@@ -287,7 +287,7 @@ models:
         description: "Tariff block number within the consumer category"
 
       - name: host_share
-        description: "The part of the ask the host is paid, after the marketplace's fee: 0.75 on Vast.ai (measured by hosts, not official), 0.80 on Clore.ai (ADR-033)"
+        description: "The part of the ask the host is paid, after the marketplace's fee: 0.80 on Vast.ai (its own typical figure, not a fixed fee), 0.80 on Clore.ai (ADR-033)"
         tests:
           - not_null
       - name: host_earnings_per_gpu_usd_per_hr
@@ -507,7 +507,7 @@ models:
         tests:
           - not_null
       - name: host_share
-        description: "The part of the ask the host is paid, after the marketplace's fee: 0.75 on Vast.ai (measured by hosts, not official), 0.80 on Clore.ai (ADR-033)"
+        description: "The part of the ask the host is paid, after the marketplace's fee: 0.80 on Vast.ai (its own typical figure, not a fixed fee), 0.80 on Clore.ai (ADR-033)"
         tests:
           - not_null
       - name: host_earnings_per_gpu_usd_per_hr

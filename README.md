@@ -16,7 +16,7 @@ rates — then models them into analytical outputs that answer arbitrage questio
 | Does profitability change by time of day (high vs low tariff hours)?           | `mart_gpu_history`             |
 
 The core calculation: `profit = asking price × host share − electricity cost`. The host share is what the marketplace
-pays out (75% on Vast.ai, 80% on Clore.ai, ADR-033), and electricity cost is derived from **(GPU TDP + half of the
+pays out (80% on both sites today, ADR-033), and electricity cost is derived from **(GPU TDP + half of the
 CPU TDP per GPU) × applicable Macedonian tariff rate**, converted to USD at the current exchange rate (ADR-034).
 
 GPU TDPs are from [GPUArk](https://gpuark.com/datasets/) (CC BY 4.0, a few values corrected), CPU TDPs from [CodeCarbon](https://github.com/mlco2/codecarbon) (MIT).
@@ -428,8 +428,9 @@ gpu-arbitrage-monitor/
 
 **Marts**
 
-- Vast.ai doesn't publish its fee. The 75% host share comes from two hosts' own figures, so Vast.ai profits are
-  estimates. Clore.ai's 80% is official, but a host paid in CLORE keeps 95% (ADR-033).
+- Vast.ai doesn't publish a fixed fee. The 80% host share comes from its own article, which says prices are "typically
+  about 25%" above what hosts earn; two hosts measured 75%. So Vast.ai profits are estimates. Clore.ai's
+  80% is official, but a host paid in CLORE keeps 95% (ADR-033).
 - Profit assumes the on-demand price. Interruptible rentals (Vast.ai bids, Clore.ai spot) can earn the host less, and
   neither site says which kind a rented machine has.
 - The marts are unranked: ranking is left to the API (ADR-026). Sorting `mart_gpu_profitability` by profit alone puts
