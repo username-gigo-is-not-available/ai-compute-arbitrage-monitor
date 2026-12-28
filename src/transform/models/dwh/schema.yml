@@ -464,12 +464,12 @@ models:
                 expression: "between 0 and number_of_machine_gpus"
 
       - name: reliability_score
-        description: "Host reliability score as the marketplace reports it"
+        description: "Host reliability score as the marketplace reports it; a new Clore.ai machine starts at 0"
         tests:
           - not_null
           - dbt_utils.expression_is_true:
               arguments:
-                expression: "> 0"
+                expression: ">= 0"
 
       - name: gpu_architecture
         description: "GPU architecture family e.g. nvidia, amd"

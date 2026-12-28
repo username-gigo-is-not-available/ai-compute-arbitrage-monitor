@@ -1,17 +1,35 @@
--- mart_gpu_history prices each census at every local hour of its census date, with every machine (#40).
+-- mart_gpu_history prices each census at every local hour of its census date, with every costed machine (#40).
 --   1. Each census has one row set per local hour of its date: 24 hours, or 23/25 on a DST change day.
---   2. Each (marketplace, census, hour, tier) counts every machine of the census exactly once - nothing
---      dropped.
+--   2. Each (marketplace, census, hour, tier) counts every machine of the census exactly once, except those of
+--      a variant without a cost (ADR-034).
 --   3. Each hour's window is the EVN schedule's window at that local hour, recomputed with datetime() independently
 --      of the evn_* macros (ADR-021).
 
-with census_machines as (
+-- Worked out from the specs, not read from fct_gpu_variants_by_tier, so a variant wrongly missing there fails too.
+with costed_variants as (
+    select distinct
+        m.valid_from,
+        m.gpu_model_name,
+        m.gpu_memory_gb
+    from {{ ref('fct_machines') }} as m
+    inner join {{ ref('dim_gpu_specs') }} as g
+        on g.gpu_model_name = m.gpu_model_name
+    inner join {{ ref('dim_cpu_specs') }} as c
+        on c.cpu_key = {{ cpu_key('m.cpu_model_name') }}
+),
+
+census_machines as (
     select
-        marketplace,
-        valid_from as census_at,
-        count(distinct machine_id) as expected_count
-    from {{ ref('fct_machines') }}
-    group by marketplace, valid_from
+        m.marketplace,
+        m.valid_from as census_at,
+        count(distinct if(v.gpu_model_name is not null, m.machine_id, null)) as expected_count
+    from {{ ref('fct_machines') }} as m
+    left join costed_variants as v
+        on
+            v.valid_from = m.valid_from
+            and v.gpu_model_name = m.gpu_model_name
+            and v.gpu_memory_gb = m.gpu_memory_gb
+    group by m.marketplace, m.valid_from
 ),
 
 -- Starts from the fact's censuses, so a census missing from the mart fails with 0 hours.
