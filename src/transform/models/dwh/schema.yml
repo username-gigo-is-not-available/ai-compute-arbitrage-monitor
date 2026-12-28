@@ -897,7 +897,7 @@ models:
               arguments:
                 expression: "> 0"
       - name: snapshot_at
-        description: "The day the list was fetched"
+        description: "The day of the latest list that has it"
         tests:
           - not_null
 
@@ -919,7 +919,7 @@ models:
       - name: number_of_cores
         description: "Physical cores of one CPU, null when no list has them"
       - name: snapshot_at
-        description: "The day the list was fetched"
+        description: "The day of the latest list that has it"
         tests:
           - not_null
 
