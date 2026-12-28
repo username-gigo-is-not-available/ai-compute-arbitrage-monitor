@@ -20,6 +20,8 @@ power of both parts, which needs a fixed maximum for each.
 - **CPU TDP from CodeCarbon** (MIT), in `dim_cpu_specs`, with the cores of one CPU.
 - **Both lists are datasets like EVN's**: read from the web every day, through Bronze and Silver. Silver gives the GPUs our
   names; CPUs join on the macro `cpu_key`. The latest fetch prices past censuses too, so a correction reaches them.
+- **A GPU or CPU missing from the latest list keeps its last known values** (2026-12-28), so it doesn't vanish from the
+  marts when a list drops or renames it. One removed because it was wrong stays too, until we remove it.
 - **A TDP or TFLOPS that moves more than 20% between two fetches gives a warning**, since a card's specs don't change. The
   new value is still used.
 - **CPU TDP per GPU = CPU TDP x CPUs / GPUs of the machine**, because the GPUs share the CPUs. CPUs = threads / (2 x
