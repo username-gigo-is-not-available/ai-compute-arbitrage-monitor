@@ -5,12 +5,17 @@
 --   3. Each hour's window is the EVN schedule's window at that local hour, recomputed with datetime() independently
 --      of the evn_* macros (ADR-021).
 
+-- Worked out from the specs, not read from fct_gpu_variants_by_tier, so a variant wrongly missing there fails too.
 with costed_variants as (
     select distinct
-        valid_from,
-        gpu_model_name,
-        gpu_memory_gb
-    from {{ ref('fct_gpu_variants_by_tier') }}
+        m.valid_from,
+        m.gpu_model_name,
+        m.gpu_memory_gb
+    from {{ ref('fct_machines') }} as m
+    inner join {{ ref('dim_gpu_specs') }} as g
+        on g.gpu_model_name = m.gpu_model_name
+    inner join {{ ref('dim_cpu_specs') }} as c
+        on c.cpu_key = {{ cpu_key('m.cpu_model_name') }}
 ),
 
 census_machines as (
