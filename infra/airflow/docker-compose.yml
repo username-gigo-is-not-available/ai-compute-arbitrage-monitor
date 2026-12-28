@@ -18,7 +18,7 @@ x-airflow-common: &airflow-common
     AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
     AIRFLOW__CORE__MAX_ACTIVE_RUNS_PER_DAG: "1"
     # Every dataset DAG starts at midnight UTC, and each refine starts its own Spark: more at once fill the memory.
-    AIRFLOW__CORE__PARALLELISM: "2"
+    AIRFLOW__CORE__PARALLELISM: "4"
     AIRFLOW__CORE__INTERNAL_API_URL: http://airflow-api:8080/api/v1
     AIRFLOW__CORE__EXECUTION_API_SERVER_URL: "http://airflow-api:8080/execution/"
     AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY}
