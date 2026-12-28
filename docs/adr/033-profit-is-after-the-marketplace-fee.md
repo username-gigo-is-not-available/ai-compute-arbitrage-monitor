@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-12-24).
+Accepted (2026-12-24). Amended 2026-12-28: Vast.ai's share is 0.80, not 0.75 (see the end).
 
 ## Context
 
@@ -38,3 +38,13 @@ too high and couldn't say which site pays a host more.
 - The shares also apply to past censuses, since older ones aren't known.
 - For a Clore.ai host paid in CLORE, profit is too low.
 - A user's own price in the app is the renter's price, like the asks: their profit is price x `host_share` - cost.
+
+## Amendment (2026-12-28): 80% for Vast.ai
+
+Vast.ai does give a number, in an article of 2026-05-18
+(<https://vast.ai/article/how-much-money-can-you-earn-renting-out-your-gpu-on-vast-ai>): "Live GPU prices are typically
+about 25% above what hosts earn." The host's part of the renter's price is then 1 / 1.25 = 80%.
+
+- **`vast_ai_host_share` is 0.80**, the same as Clore.ai's. Vast.ai's own figure is preferred to the two hosts' 75%.
+- It is still an estimate: "typically" is not a fixed fee, and the sentence is about GPU prices only.
+- In the census of 2026-12-28, 33 of 1,876 Vast.ai rows (variant x verification x tier) go from loss to profit.

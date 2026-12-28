@@ -848,7 +848,7 @@ models:
         tests:
           - not_null
       - name: host_share
-        description: "The part of the ask the host is paid, after the marketplace's fee: 0.75 on Vast.ai (measured by hosts, not official), 0.80 on Clore.ai (ADR-033)"
+        description: "The part of the ask the host is paid, after the marketplace's fee: 0.80 on Vast.ai (its own typical figure, not a fixed fee), 0.80 on Clore.ai (ADR-033)"
         tests:
           - not_null
       - name: host_earnings_per_gpu_usd_per_hr
