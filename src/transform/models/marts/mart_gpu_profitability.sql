@@ -36,10 +36,10 @@ select
     median_profit_per_tflop_usd,
     pct_profitable,
 
-    -- The profit above is per rented hour; a host earns it only while rented, and nothing while idle (ADR-030
-    -- amendment).
+    -- The profit above is per rented hour at the median ask; the expected one is per hour, at the taken ask, with
+    -- nothing earned while idle (ADR-030 amendment).
     pct_taken,
-    median_profit_per_gpu_usd_per_hr * pct_taken / 100 as expected_profit_per_gpu_usd_per_hr,
+    expected_profit_per_gpu_usd_per_hr,
 
     valid_from
 from {{ ref('fct_gpu_variants_by_tier') }}

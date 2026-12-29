@@ -865,6 +865,10 @@ models:
         description: "host_earnings_per_gpu_usd_per_hr minus the variant's cost, per GPU in USD/hr for this tariff tier"
         tests:
           - not_null
+      - name: expected_profit_per_gpu_usd_per_hr
+        description: "(taken_market_ask_per_gpu_usd_per_hr x host_share - cost) x pct_taken / 100: the profit per GPU per hour, idle hours counted as 0; 0 when none are taken (ADR-030 amendment)"
+        tests:
+          - not_null
 
   - name: dim_gpu_specs
     description: "The current TDP and TFLOPS of each NVIDIA GPU, from GPUArk"
