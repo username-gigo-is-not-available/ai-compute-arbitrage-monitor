@@ -130,6 +130,7 @@ every run, so a corrected tariff or exchange rate reprices past censuses too (AD
    - host earnings: ask × the site's host share, 80% on both today (ADR-033)
    - profit: host earnings − cost, also per TFLOP
    - % profitable: the share of machines whose own ask × host share is above that cost
+   - expected profit: (the median price of the taken machines × host share − cost) × the share of GPUs taken (ADR-030)
 
 ### 3d. The marts: the answers
 

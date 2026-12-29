@@ -88,6 +88,10 @@ _Avoid_: Marginal cost, average cost, running cost, total cost
 The part of the renter's price the host is paid after the marketplace's fee: 80% on Vast.ai (its own typical figure, not a fixed fee) and 80% on Clore.ai. The asking price is always the renter's price; ask × host share is the host's earnings, and profit is earnings minus cost (ADR-033).
 _Avoid_: Commission, take rate, payout
 
+**Expected profit**:
+What a GPU earns per hour on average, rented or not: the profit at the median ask of the taken machines × the share of GPUs taken. An idle hour counts as 0, and a loss stays negative. Profit without "expected" is per rented hour, at the median ask of all machines (ADR-030).
+_Avoid_: Average profit, real profit, net profit
+
 **Valid from / Valid to**:
 SCD Type 2 validity endpoints. Provenance is per-entity: for the four EVN tariff
 tables `valid_from` is a date parsed from the source text during refine

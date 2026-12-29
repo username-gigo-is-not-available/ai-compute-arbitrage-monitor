@@ -209,5 +209,12 @@ earnings as (
 select
     *,
     host_earnings_per_gpu_usd_per_hr - median_cost_per_gpu_usd_per_hr as median_profit_per_gpu_usd_per_hr,
-    (host_earnings_per_gpu_usd_per_hr - median_cost_per_gpu_usd_per_hr) / tflops_per_gpu as median_profit_per_tflop_usd
+    (host_earnings_per_gpu_usd_per_hr - median_cost_per_gpu_usd_per_hr) / tflops_per_gpu as median_profit_per_tflop_usd,
+    -- A host earns only while rented, so it takes the price of the taken machines, which is null when none are
+    -- (ADR-030 amendment).
+    if(
+        pct_taken = 0,
+        0,
+        (taken_market_ask_per_gpu_usd_per_hr * host_share - median_cost_per_gpu_usd_per_hr) * pct_taken / 100
+    ) as expected_profit_per_gpu_usd_per_hr
 from earnings

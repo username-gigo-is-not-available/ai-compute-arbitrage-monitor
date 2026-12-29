@@ -60,6 +60,8 @@ at most ~4% (RTX 5070 Ti $0.206 → $0.214 per GPU).
 
 ## Amendment (2026-12-21): the taken share stands in for utilization
 
+Its expected profit formula was replaced on 2026-12-29, see below.
+
 - **Profit is per rented hour.** `median_profit_per_gpu_usd_per_hr` assumes the GPU is rented the whole hour; a
   host earns it only while rented, and nothing while idle.
 - **`pct_taken`** = `1 - sum(number_of_available_gpus) / sum(number_of_machine_gpus)`, per variant, census and
@@ -69,3 +71,14 @@ at most ~4% (RTX 5070 Ti $0.206 → $0.214 per GPU).
   with their own ask uses its cost and `pct_taken`.
 - **It is a proxy.** It is the share of the market rented at the census, not one machine's uptime: RTX 4090 24GB
   was 95% taken on 10-21 and 77% on 10-05. An idle GPU is counted as 0, not as the small loss of its idle power.
+
+## Amendment (2026-12-29): expected profit takes the taken ask
+
+- **Expected profit = (taken ask x host share - cost) x `pct_taken` / 100**, and 0 when no GPU is taken. It was the median
+  profit x `pct_taken`, at the median ask of all machines. A host earns only while rented, so the price of the taken
+  machines fits better.
+- **It is calculated once, in `fct_gpu_variants_by_tier`**; the profitability, history and forecast marts read it.
+  `median_profit_per_gpu_usd_per_hr` stays at the median ask of all machines.
+- **Every variant takes its own taken ask, however few machines are taken**: a cutoff would be one more number to defend,
+  and `number_of_machines` shows how solid a row is.
+- **A loss stays negative.** Stopping at 0 would make a GPU that loses money look like one nobody rents.
